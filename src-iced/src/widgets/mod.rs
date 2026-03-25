@@ -3,12 +3,17 @@ pub mod ai;
 pub mod debug;
 pub mod editor;
 pub mod extensions;
+pub mod footer;
 pub mod git;
+pub mod header;
 pub mod lsp;
 pub mod panel;
 pub mod settings;
+pub mod shared;
 pub mod sidebar;
 pub mod terminal;
+pub mod toggle;
+pub mod welcome;
 pub mod workspace;
 
 pub use a11y::{
@@ -33,11 +38,13 @@ pub use extensions::{
     ExtensionCard, ExtensionCardStyle, ExtensionInfo, ExtensionStatus, Marketplace,
     MarketplaceMessage, MarketplaceState,
 };
+pub use footer::{dimensions, Footer, FooterMessage, FooterVariant};
 pub use git::{
     CommitMessage, CommitPanel, CommitState, DiffFile, DiffHunk, DiffLine, DiffLineType,
     DiffMessage, DiffState, DiffViewer, GitFile, GitFileStatus, GitStatusMessage, GitStatusPanel,
     GitStatusState,
 };
+pub use header::{Header, HEADER_GAP, LOGO_CONTAINER_SIZE, LOGO_RADIUS};
 pub use lsp::{
     Completion, CompletionItem, CompletionKind, CompletionMessage, CompletionState, Diagnostic,
     DiagnosticSeverity, Diagnostics, DiagnosticsMessage, DiagnosticsState, Hover, HoverContent,
@@ -50,11 +57,18 @@ pub use settings::{
     SettingsMessage, SettingsPanel, SettingsPanelState, ThemeDefinition, ThemePreviewColors,
     ThemeSelector, ThemeSelectorMessage, ThemeSelectorState,
 };
+pub use shared::{EmptyState, EmptyStateAction, EmptyStateBuilder};
 pub use sidebar::Sidebar;
+pub use sidebar::SidebarContainer;
 pub use terminal::{
     Key, KeyModifiers, ScrollMessage, ScrollState, ScrollbackBuffer, TerminalCell, TerminalColor,
     TerminalGrid, TerminalGridMessage, TerminalGridState, TerminalInput, TerminalInputMessage,
     TerminalInputState, TerminalLine, TerminalMode, TerminalScroll,
+};
+pub use toggle::{ToggleHoverState, ToggleState, VibeIdeToggle};
+pub use welcome::{
+    QuickAction, RecentProject, WelcomeScreen, BODY_SIZE, HEADING_SIZE, MAX_RECENT_PROJECTS,
+    MOCK_RECENT_PROJECTS, PROJECT_SIZE,
 };
 pub use workspace::{
     fuzzy_filter_items, ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState,

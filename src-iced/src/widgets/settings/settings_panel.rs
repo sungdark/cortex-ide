@@ -66,7 +66,10 @@ pub struct SettingsPanel {
 
 impl SettingsPanel {
     pub fn new(state: SettingsPanelState) -> Self {
-        Self { state, theme: CortexTheme::default() }
+        Self {
+            state,
+            theme: CortexTheme::default(),
+        }
     }
 
     pub fn state(&self) -> &SettingsPanelState {

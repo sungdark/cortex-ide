@@ -65,7 +65,10 @@ pub struct Watch {
 
 impl Watch {
     pub fn new(state: WatchState) -> Self {
-        Self { state, theme: CortexTheme::default() }
+        Self {
+            state,
+            theme: CortexTheme::default(),
+        }
     }
 
     pub fn state(&self) -> &WatchState {
@@ -107,7 +110,8 @@ impl Watch {
                 .padding(4)
                 .width(Length::Fill),
             button("+").on_press(WatchMessage::AddExpression).padding(4),
-        ].spacing(4);
+        ]
+        .spacing(4);
 
         let mut content = column![input].spacing(2);
 
@@ -115,8 +119,11 @@ impl Watch {
             content = content.push(
                 row![
                     text(&expr.expression).size(12),
-                    button("×").on_press(WatchMessage::RemoveExpression(expr.id)).padding(2),
-                ].spacing(8)
+                    button("×")
+                        .on_press(WatchMessage::RemoveExpression(expr.id))
+                        .padding(2),
+                ]
+                .spacing(8),
             );
         }
 

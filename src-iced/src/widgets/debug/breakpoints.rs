@@ -309,6 +309,71 @@ impl Default for Breakpoints {
     }
 }
 
+impl From<cortex_dap_ui::BreakpointInfo> for Breakpoint {
+    fn from(bp: cortex_dap_ui::BreakpointInfo) -> Self {
+        let bp_type = match bp.bp_type {
+            cortex_dap_ui::BreakpointType::Source => {
+                if let Some(ref cond) = bp.condition {
+                    BreakpointType::Conditional(cond.clone())
+                } else {
+                    BreakpointType::Line
+                }
+            }
+            cortex_dap_ui::BreakpointType::Function => BreakpointType::Line,
+            cortex_dap_ui::BreakpointType::Data => {
+                // Data breakpoint - use condition as expression if available
+                BreakpointType::Data(bp.condition.clone().unwrap_or_default())
+            }
+            cortex_dap_ui::BreakpointType::Exception => BreakpointType::Exception,
+            cortex_dap_ui::BreakpointType::Instruction => BreakpointType::Line,
+        };
+
+        Self {
+            id: bp.id.to_string(),
+            file: bp.path.unwrap_or_default(),
+            line: bp.line.unwrap_or(0) as usize,
+            enabled: bp.state == cortex_dap_ui::BreakpointState::Enabled,
+            condition: bp.condition,
+            hit_count: 0,
+            bp_type,
+            verified: bp.state != cortex_dap_ui::BreakpointState::Pending,
+        }
+    }
+}
+
+impl From<Breakpoint> for cortex_dap_ui::BreakpointInfo {
+    fn from(bp: Breakpoint) -> Self {
+        let (bp_type, condition) = match bp.bp_type {
+            BreakpointType::Line => (cortex_dap_ui::BreakpointType::Source, None),
+            BreakpointType::Conditional(cond) => {
+                (cortex_dap_ui::BreakpointType::Source, Some(cond))
+            }
+            BreakpointType::Logpoint(msg) => (cortex_dap_ui::BreakpointType::Source, Some(msg)),
+            BreakpointType::Data(expr) => (cortex_dap_ui::BreakpointType::Data, Some(expr)),
+            BreakpointType::Exception => (cortex_dap_ui::BreakpointType::Exception, None),
+        };
+
+        let state = if bp.enabled {
+            cortex_dap_ui::BreakpointState::Enabled
+        } else {
+            cortex_dap_ui::BreakpointState::Disabled
+        };
+
+        cortex_dap_ui::BreakpointInfo {
+            id: bp.id.parse().unwrap_or(0),
+            bp_type,
+            path: if bp.file.is_empty() {
+                None
+            } else {
+                Some(bp.file)
+            },
+            line: Some(bp.line as u32),
+            condition,
+            state,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

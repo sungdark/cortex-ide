@@ -1,6 +1,14 @@
-use crate::message::AppMessage;
+use crate::message::{
+    AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction, FileMessage,
+    FooterAction, GitMessage, HeaderAction, SidebarAction, SystemMessage, TerminalMessage,
+};
 use crate::theme::CortexTheme;
+use crate::widgets::debug::{
+    BreakpointInfo, BreakpointManager, DapCallStackState, DapVariablesState, WatchPanelState,
+};
+use crate::widgets::git::GitStatusState;
 use cortex_app::design::tokens;
+use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
 use iced::{Alignment, Color, Element, Length, Task, Theme};
 
@@ -9,6 +17,18 @@ pub struct CortexApp {
     workspace: Option<String>,
     active_tab: Tab,
     editor_states: Vec<EditorState>,
+    debug_state: DebugState,
+    git_state: GitStatusState,
+}
+
+#[derive(Debug, Default)]
+pub struct DebugState {
+    pub breakpoints: BreakpointManager,
+    pub call_stack: DapCallStackState,
+    pub variables: DapVariablesState,
+    pub watches: WatchPanelState,
+    pub is_running: bool,
+    pub current_thread_id: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -21,11 +41,34 @@ pub enum Tab {
     Extensions,
 }
 
-#[derive(Debug, Clone)]
 pub struct EditorState {
     pub path: String,
     pub language: String,
     pub modified: bool,
+    /// The text buffer for this editor tab.
+    pub buffer: EditorBuffer,
+}
+
+impl EditorState {
+    /// Creates a new EditorState with an empty buffer.
+    pub fn new(path: String, language: String) -> Self {
+        Self {
+            path,
+            language,
+            modified: false,
+            buffer: EditorBuffer::new(),
+        }
+    }
+
+    /// Creates an EditorState with pre-loaded text content.
+    pub fn with_content(path: String, language: String, content: &str) -> Self {
+        Self {
+            path,
+            language,
+            modified: false,
+            buffer: EditorBuffer::from_text(content),
+        }
+    }
 }
 
 impl Default for CortexApp {
@@ -35,29 +78,41 @@ impl Default for CortexApp {
             workspace: None,
             active_tab: Tab::default(),
             editor_states: Vec::new(),
+            debug_state: DebugState::default(),
+            git_state: GitStatusState::default(),
         }
     }
 }
 
 impl CortexApp {
+    /// Central message router - dispatches messages to domain-specific handlers.
+    ///
+    /// All UI events flow through this method. Each branch calls a handler
+    /// that returns a Task for async operations (none currently use async tasks).
     pub fn update(&mut self, message: AppMessage) -> Task<AppMessage> {
         match message {
+            // Core domains (existing)
             AppMessage::File(msg) => self.handle_file_message(msg),
             AppMessage::Editor(msg) => self.handle_editor_message(msg),
             AppMessage::Terminal(msg) => self.handle_terminal_message(msg),
             AppMessage::Git(msg) => self.handle_git_message(msg),
             AppMessage::System(msg) => self.handle_system_message(msg),
+
+            // Panel domains (new)
+            AppMessage::Sidebar(msg) => self.handle_sidebar_message(msg),
+            AppMessage::Header(msg) => self.handle_header_message(msg),
+            AppMessage::Footer(msg) => self.handle_footer_message(msg),
+            AppMessage::Debug(msg) => self.handle_debug_message(msg),
+            AppMessage::Extensions(msg) => self.handle_extensions_message(msg),
+            AppMessage::Chat(msg) => self.handle_chat_message(msg),
         }
     }
 
     fn handle_file_message(&mut self, msg: FileMessage) -> Task<AppMessage> {
         match msg {
             FileMessage::Open(path) => {
-                self.editor_states.push(EditorState {
-                    path: path.clone(),
-                    language: detect_language(&path),
-                    modified: false,
-                });
+                let language = detect_language(&path);
+                self.editor_states.push(EditorState::new(path, language));
                 self.active_tab = Tab::Editor;
             }
             FileMessage::Close(path) => {
@@ -73,11 +128,83 @@ impl CortexApp {
                     editor.modified = false;
                 }
             }
+            FileMessage::Rename { old_path, new_path } => {
+                if let Some(editor) = self.editor_states.iter_mut().find(|e| e.path == old_path) {
+                    editor.path = new_path;
+                }
+            }
+            FileMessage::Delete(path) => {
+                self.editor_states.retain(|e| e.path != path);
+            }
+            FileMessage::NewFile => {
+                let mut state = EditorState::new(String::new(), "Plain Text".to_string());
+                state.modified = true;
+                self.editor_states.push(state);
+                self.active_tab = Tab::Editor;
+            }
+            FileMessage::OpenAtLine { path, line } => {
+                if !self.editor_states.iter().any(|e| e.path == path) {
+                    let language = detect_language(&path);
+                    self.editor_states
+                        .push(EditorState::new(path.clone(), language));
+                }
+                if let Some(editor) = self.editor_states.iter_mut().find(|e| e.path == path) {
+                    editor.buffer.set_cursor_position(line, 0);
+                }
+                self.active_tab = Tab::Editor;
+            }
         }
         Task::none()
     }
 
-    fn handle_editor_message(&mut self, _msg: EditorMessage) -> Task<AppMessage> {
+    fn handle_editor_message(&mut self, msg: EditorMessage) -> Task<AppMessage> {
+        let active_editor = match self
+            .editor_states
+            .iter_mut()
+            .find(|_e| self.active_tab == Tab::Editor)
+        {
+            Some(editor) => editor,
+            None => return Task::none(),
+        };
+
+        match msg {
+            EditorMessage::CursorMove { line, column } => {
+                active_editor.buffer.set_cursor_position(line, column);
+            }
+            EditorMessage::InsertText { text } => {
+                active_editor.buffer.insert_text(&text);
+                active_editor.modified = true;
+            }
+            EditorMessage::DeleteText { start: _, end: _ } => {
+                active_editor.buffer.backspace();
+                active_editor.modified = true;
+            }
+            EditorMessage::FoldToggle { line: _ } => {}
+            EditorMessage::Select {
+                start_line,
+                start_col,
+                end_line: _,
+                end_col: _,
+            } => {
+                active_editor
+                    .buffer
+                    .set_cursor_position(start_line, start_col);
+                active_editor.buffer.set_selection_anchor();
+            }
+            EditorMessage::Undo => if active_editor.buffer.undo() {},
+            EditorMessage::Redo => if active_editor.buffer.redo() {},
+            EditorMessage::Find {
+                query: _,
+                case_sensitive: _,
+            } => {}
+            EditorMessage::Replace {
+                query: _,
+                replacement: _,
+            } => {}
+            EditorMessage::Format => {}
+            EditorMessage::GoToDefinition => {}
+            EditorMessage::Hover { line: _, column: _ } => {}
+        }
         Task::none()
     }
 
@@ -85,7 +212,38 @@ impl CortexApp {
         Task::none()
     }
 
-    fn handle_git_message(&mut self, _msg: GitMessage) -> Task<AppMessage> {
+    fn handle_git_message(&mut self, msg: GitMessage) -> Task<AppMessage> {
+        match msg {
+            GitMessage::Commit { message: _ } => {
+                self.git_state.staged.clear();
+            }
+            GitMessage::Stage { path } => {
+                self.git_state.stage_file(&path);
+            }
+            GitMessage::Unstage { path } => {
+                self.git_state.unstage_file(&path);
+            }
+            GitMessage::Pull => {}
+            GitMessage::Push => {}
+            GitMessage::CreateBranch { name } => {
+                self.git_state.branch = name;
+            }
+            GitMessage::Checkout { branch } => {
+                self.git_state.branch = branch;
+            }
+            GitMessage::Discard { path } => {
+                self.git_state.unstaged.retain(|f| f.path != path);
+                self.git_state.untracked.retain(|f| f.path != path);
+            }
+            GitMessage::Diff { path: _ } => {}
+            GitMessage::Refresh => {}
+            GitMessage::Stash { message: _ } => {
+                self.git_state.staged.clear();
+                self.git_state.unstaged.clear();
+                self.git_state.untracked.clear();
+            }
+            GitMessage::StashPop => {}
+        }
         Task::none()
     }
 
@@ -104,6 +262,181 @@ impl CortexApp {
                 self.workspace = None;
                 self.editor_states.clear();
             }
+            SystemMessage::Shutdown
+            | SystemMessage::Resize { .. }
+            | SystemMessage::FocusChanged { .. }
+            | SystemMessage::Shortcut { .. } => {}
+        }
+        Task::none()
+    }
+
+    fn handle_sidebar_message(&mut self, msg: SidebarAction) -> Task<AppMessage> {
+        match msg {
+            SidebarAction::Home => {}
+            SidebarAction::FolderExpand { .. } => {}
+            SidebarAction::FolderCollapse { .. } => {}
+            SidebarAction::FileSelect { .. } => {}
+            SidebarAction::Toggle => {}
+            SidebarAction::SetSection { .. } => {}
+            SidebarAction::Search { .. } => {}
+            SidebarAction::RefreshTree => {}
+            SidebarAction::NewFolder { .. } => {}
+            SidebarAction::ContextMenu { .. } => {}
+        }
+        Task::none()
+    }
+
+    fn handle_header_message(&mut self, msg: HeaderAction) -> Task<AppMessage> {
+        match msg {
+            HeaderAction::NavigateBack => {}
+            HeaderAction::NavigateForward => {}
+            HeaderAction::Minimize => {}
+            HeaderAction::Maximize => {}
+            HeaderAction::Close => {}
+            HeaderAction::QuickOpen => {}
+            HeaderAction::CommandPalette => {}
+            HeaderAction::ToggleFullscreen => {}
+            HeaderAction::ToggleMenuBar => {}
+            HeaderAction::RecentFiles => {}
+        }
+        Task::none()
+    }
+
+    fn handle_footer_message(&mut self, msg: FooterAction) -> Task<AppMessage> {
+        match msg {
+            FooterAction::LineInfo => {}
+            FooterAction::SetEncoding { .. } => {}
+            FooterAction::SetLineEnding { .. } => {}
+            FooterAction::SetLanguage { .. } => {}
+            FooterAction::ShowDiagnostics => {}
+            FooterAction::NextDiagnostic => {}
+            FooterAction::PrevDiagnostic => {}
+            FooterAction::Notification { .. } => {}
+            FooterAction::DismissNotification { .. } => {}
+            FooterAction::ToggleGitStatus => {}
+        }
+        Task::none()
+    }
+
+    fn handle_debug_message(&mut self, msg: DebugAction) -> Task<AppMessage> {
+        match msg {
+            DebugAction::Start => {
+                self.debug_state.is_running = true;
+            }
+            DebugAction::Stop => {
+                self.debug_state.is_running = false;
+                self.debug_state.call_stack.clear();
+                self.debug_state.variables.clear();
+            }
+            DebugAction::Continue => {
+                self.debug_state.is_running = true;
+            }
+            DebugAction::StepOver | DebugAction::StepInto | DebugAction::StepOut => {}
+            DebugAction::ToggleBreakpoint { path, line } => {
+                let existing = self.debug_state.breakpoints.all().find(|bp| {
+                    bp.path.as_deref() == Some(path.as_str()) && bp.line == Some(line as u32)
+                });
+
+                if let Some(bp) = existing {
+                    self.debug_state.breakpoints.remove(bp.id);
+                } else {
+                    self.debug_state.breakpoints.add_source(path, line as u32);
+                }
+            }
+            DebugAction::AddConditionalBreakpoint {
+                path,
+                line,
+                condition,
+            } => {
+                let bp = BreakpointInfo::new_source(0, path, line as u32).with_condition(condition);
+                self.debug_state.breakpoints.add(bp);
+            }
+            DebugAction::AddLogpoint {
+                path,
+                line,
+                message,
+            } => {
+                let bp = BreakpointInfo::new_source(0, path, line as u32)
+                    .with_condition(format!("log: {}", message));
+                self.debug_state.breakpoints.add(bp);
+            }
+            DebugAction::ClearAllBreakpoints => {
+                let ids: Vec<u64> = self.debug_state.breakpoints.all().map(|bp| bp.id).collect();
+                for id in ids {
+                    self.debug_state.breakpoints.remove(id);
+                }
+            }
+            DebugAction::ExpandVariable { name } => {
+                self.debug_state.variables.toggle_expand(&name);
+            }
+            DebugAction::AddWatch { expression } => {
+                self.debug_state.watches.add(expression);
+            }
+            DebugAction::RemoveWatch { expression } => {
+                let watch_id = self
+                    .debug_state
+                    .watches
+                    .all()
+                    .find(|w| w.expression == expression)
+                    .map(|w| w.id);
+                if let Some(id) = watch_id {
+                    self.debug_state.watches.remove(id);
+                }
+            }
+            DebugAction::SelectFrame { frame_index } => {
+                let frame_id = self
+                    .debug_state
+                    .call_stack
+                    .frames()
+                    .get(frame_index)
+                    .map(|f| f.id);
+                if let Some(id) = frame_id {
+                    self.debug_state.call_stack.select(id);
+                }
+            }
+            DebugAction::SetThread { thread_id } => {
+                self.debug_state.current_thread_id = Some(thread_id as u64);
+            }
+            DebugAction::Restart => {
+                self.debug_state.call_stack.clear();
+                self.debug_state.variables.clear();
+            }
+        }
+        Task::none()
+    }
+
+    fn handle_extensions_message(&mut self, msg: ExtensionsAction) -> Task<AppMessage> {
+        match msg {
+            ExtensionsAction::OpenMarketplace => {}
+            ExtensionsAction::Search { .. } => {}
+            ExtensionsAction::Install { .. } => {}
+            ExtensionsAction::Uninstall { .. } => {}
+            ExtensionsAction::Enable { .. } => {}
+            ExtensionsAction::Disable { .. } => {}
+            ExtensionsAction::Update { .. } => {}
+            ExtensionsAction::UpdateAll => {}
+            ExtensionsAction::OpenSettings { .. } => {}
+            ExtensionsAction::ShowDetails { .. } => {}
+            ExtensionsAction::Reload => {}
+        }
+        Task::none()
+    }
+
+    fn handle_chat_message(&mut self, msg: ChatAction) -> Task<AppMessage> {
+        match msg {
+            ChatAction::Send { .. } => {}
+            ChatAction::Clear => {}
+            ChatAction::NewThread => {}
+            ChatAction::SwitchThread { .. } => {}
+            ChatAction::DeleteThread { .. } => {}
+            ChatAction::Cancel => {}
+            ChatAction::Regenerate => {}
+            ChatAction::Copy { .. } => {}
+            ChatAction::SlashCommand { .. } => {}
+            ChatAction::InsertCode { .. } => {}
+            ChatAction::SetMode { .. } => {}
+            ChatAction::AddContext { .. } => {}
+            ChatAction::RemoveContext { .. } => {}
         }
         Task::none()
     }
@@ -238,9 +571,36 @@ impl CortexApp {
             tabs_col = tabs_col.push(text(label).size(12));
         }
 
-        container(column![tabs_col, text("Editor content...").size(14)].spacing(8))
-            .padding(toks.spacing.three)
-            .into()
+        let active_editor = self.editor_states.last();
+        let content_info = active_editor
+            .map(|e| {
+                let cursor = e.buffer.cursor();
+                let line_count = e.buffer.line_count();
+                let preview: String = e.buffer.text().chars().take(100).collect();
+                format!(
+                    "Lines: {} | Cursor: {}:{}\nPreview: {}",
+                    line_count,
+                    cursor.line,
+                    cursor.column,
+                    if preview.is_empty() {
+                        "(empty)"
+                    } else {
+                        &preview
+                    }
+                )
+            })
+            .unwrap_or_else(|| "No active buffer".to_string());
+
+        container(
+            column![
+                tabs_col,
+                text("Editor content:").size(14),
+                text(content_info).size(12),
+            ]
+            .spacing(8),
+        )
+        .padding(toks.spacing.three)
+        .into()
     }
 
     fn view_terminal_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
@@ -360,49 +720,10 @@ impl ColorExt for Color {
     }
 }
 
-#[derive(Debug, Clone)]
-pub enum FileMessage {
-    Open(String),
-    Close(String),
-    Save(String),
-    SaveAll,
-}
-
-#[derive(Debug, Clone)]
-pub enum EditorMessage {
-    CursorMove { line: usize, column: usize },
-    InsertText { text: String },
-    DeleteText { start: usize, end: usize },
-    FoldToggle { line: usize },
-}
-
-#[derive(Debug, Clone)]
-pub enum TerminalMessage {
-    Input(String),
-    Resize { width: usize, height: usize },
-    Scroll { lines: isize },
-}
-
-#[derive(Debug, Clone)]
-pub enum GitMessage {
-    Commit { message: String },
-    Stage { path: String },
-    Unstage { path: String },
-    Pull,
-    Push,
-}
-
-#[derive(Debug, Clone)]
-pub enum SystemMessage {
-    SwitchTab(Tab),
-    ToggleTheme,
-    OpenWorkspace(String),
-    CloseWorkspace,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::message::{FileMessage, SystemMessage};
 
     #[test]
     fn test_cortex_app_default() {
@@ -425,22 +746,22 @@ mod tests {
     #[test]
     fn test_file_message_handling() {
         let mut app = CortexApp::default();
-        app.update(AppMessage::File(FileMessage::Open("test.rs".into())));
+        let _ = app.update(AppMessage::File(FileMessage::Open("test.rs".into())));
         assert_eq!(app.editor_states.len(), 1);
         assert_eq!(app.editor_states[0].path, "test.rs");
         assert!(!app.editor_states[0].modified);
 
-        app.update(AppMessage::File(FileMessage::Close("test.rs".into())));
+        let _ = app.update(AppMessage::File(FileMessage::Close("test.rs".into())));
         assert!(app.editor_states.is_empty());
     }
 
     #[test]
     fn test_switch_tab() {
         let mut app = CortexApp::default();
-        app.update(AppMessage::System(SystemMessage::SwitchTab(Tab::Git)));
+        let _ = app.update(AppMessage::System(SystemMessage::SwitchTab(Tab::Git)));
         assert!(matches!(app.active_tab, Tab::Git));
 
-        app.update(AppMessage::System(SystemMessage::SwitchTab(Tab::Terminal)));
+        let _ = app.update(AppMessage::System(SystemMessage::SwitchTab(Tab::Terminal)));
         assert!(matches!(app.active_tab, Tab::Terminal));
     }
 
@@ -448,14 +769,14 @@ mod tests {
     fn test_toggle_theme() {
         let mut app = CortexApp::default();
         let initial_is_dark = app.theme.is_dark();
-        app.update(AppMessage::System(SystemMessage::ToggleTheme));
+        let _ = app.update(AppMessage::System(SystemMessage::ToggleTheme));
         assert_ne!(app.theme.is_dark(), initial_is_dark);
     }
 
     #[test]
     fn test_open_workspace() {
         let mut app = CortexApp::default();
-        app.update(AppMessage::System(SystemMessage::OpenWorkspace(
+        let _ = app.update(AppMessage::System(SystemMessage::OpenWorkspace(
             "/home/user/project".into(),
         )));
         assert_eq!(app.workspace, Some("/home/user/project".to_string()));
@@ -465,12 +786,10 @@ mod tests {
     fn test_close_workspace() {
         let mut app = CortexApp::default();
         app.workspace = Some("/test/workspace".into());
-        app.editor_states.push(EditorState {
-            path: "test.rs".into(),
-            language: "Rust".into(),
-            modified: true,
-        });
-        app.update(AppMessage::System(SystemMessage::CloseWorkspace));
+        let mut state = EditorState::new("test.rs".into(), "Rust".into());
+        state.modified = true;
+        app.editor_states.push(state);
+        let _ = app.update(AppMessage::System(SystemMessage::CloseWorkspace));
         assert!(app.workspace.is_none());
         assert!(app.editor_states.is_empty());
     }
@@ -481,5 +800,40 @@ mod tests {
         assert!((color.r * 255.0 - 178.0).abs() < 1.0);
         assert!((color.g * 255.0 - 255.0).abs() < 1.0);
         assert!((color.b * 255.0 - 34.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn test_editor_state_has_buffer() {
+        let state = EditorState::new("test.rs".into(), "Rust".into());
+        assert_eq!(state.buffer.text(), "");
+        assert_eq!(state.buffer.cursor().line, 0);
+        assert_eq!(state.buffer.cursor().column, 0);
+    }
+
+    #[test]
+    fn test_editor_state_with_content() {
+        let state = EditorState::with_content("test.rs".into(), "Rust".into(), "fn main() {}");
+        assert_eq!(state.buffer.text(), "fn main() {}");
+        assert_eq!(state.buffer.line_count(), 1);
+    }
+
+    #[test]
+    fn test_editor_buffer_operations() {
+        let mut state = EditorState::new("test.rs".into(), "Rust".into());
+        state.buffer.insert_text("Hello");
+        assert_eq!(state.buffer.text(), "Hello");
+        state.buffer.insert_text(" World");
+        assert_eq!(state.buffer.text(), "Hello World");
+    }
+
+    #[test]
+    fn test_editor_buffer_cursor_movement() {
+        let mut state = EditorState::with_content("test.rs".into(), "Rust".into(), "Hello\nWorld");
+        assert_eq!(state.buffer.cursor().line, 0);
+        assert_eq!(state.buffer.cursor().column, 0);
+
+        state.buffer.set_cursor_position(1, 2);
+        assert_eq!(state.buffer.cursor().line, 1);
+        assert_eq!(state.buffer.cursor().column, 2);
     }
 }

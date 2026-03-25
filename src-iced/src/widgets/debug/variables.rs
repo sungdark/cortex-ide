@@ -13,7 +13,11 @@ pub struct Variable {
 }
 
 impl Variable {
-    pub fn new(name: impl Into<String>, value: impl Into<String>, var_type: impl Into<String>) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        value: impl Into<String>,
+        var_type: impl Into<String>,
+    ) -> Self {
         Self {
             name: name.into(),
             value: value.into(),
@@ -40,7 +44,10 @@ pub struct Scope {
 
 impl Scope {
     pub fn new(name: impl Into<String>) -> Self {
-        Self { name: name.into(), variables: Vec::new() }
+        Self {
+            name: name.into(),
+            variables: Vec::new(),
+        }
     }
 
     pub fn with_variables(mut self, variables: Vec<Variable>) -> Self {
@@ -82,7 +89,10 @@ pub struct Variables {
 
 impl Variables {
     pub fn new(state: VariablesState) -> Self {
-        Self { state, theme: CortexTheme::default() }
+        Self {
+            state,
+            theme: CortexTheme::default(),
+        }
     }
 
     pub fn state(&self) -> &VariablesState {
@@ -152,7 +162,7 @@ mod tests {
     fn test_variables_state_total() {
         let mut state = VariablesState::new();
         state.set_scopes(vec![
-            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")]),
+            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")])
         ]);
         assert_eq!(state.total_variables(), 1);
     }

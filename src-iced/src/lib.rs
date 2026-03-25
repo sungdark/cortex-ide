@@ -1,8 +1,12 @@
 pub mod app;
+pub mod fonts;
+pub mod icons;
+pub mod layout;
 pub mod message;
 pub mod theme;
 pub mod widgets;
 
 pub use app::CortexApp;
+pub use fonts::{FONT_FIGTREE, FONT_JETBRAINS_MONO, FONT_SYSTEM};
 pub use message::AppMessage;
 pub use theme::CortexTheme;

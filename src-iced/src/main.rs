@@ -1,4 +1,7 @@
 mod app;
+mod fonts;
+mod icons;
+mod layout;
 mod message;
 mod theme;
 mod widgets;

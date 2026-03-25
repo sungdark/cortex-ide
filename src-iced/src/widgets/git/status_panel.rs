@@ -1,6 +1,9 @@
 //! Git status list panel
 
 use crate::theme::{CortexTheme, ThemeColors};
+use cortex_git_ui::status::{
+    FileStatus as CrateFileStatus, GitStatusState as CrateGitStatusState, WorktreeStatus,
+};
 use iced::widget::{button, column, container, row, scrollable, text};
 use iced::{Color, Element, Length};
 
@@ -59,6 +62,34 @@ impl GitFileStatus {
             GitFileStatus::Conflicted => "X",
         }
     }
+
+    pub fn from_crate(status: CrateFileStatus) -> Self {
+        match status {
+            CrateFileStatus::Unmodified => GitFileStatus::Unmodified,
+            CrateFileStatus::Modified => GitFileStatus::Modified,
+            CrateFileStatus::Added => GitFileStatus::Added,
+            CrateFileStatus::Deleted => GitFileStatus::Deleted,
+            CrateFileStatus::Renamed => GitFileStatus::Renamed,
+            CrateFileStatus::Copied => GitFileStatus::Copied,
+            CrateFileStatus::Untracked => GitFileStatus::Untracked,
+            CrateFileStatus::Ignored => GitFileStatus::Ignored,
+            CrateFileStatus::Conflicted => GitFileStatus::Conflicted,
+        }
+    }
+
+    pub fn to_crate(self) -> CrateFileStatus {
+        match self {
+            GitFileStatus::Unmodified => CrateFileStatus::Unmodified,
+            GitFileStatus::Modified => CrateFileStatus::Modified,
+            GitFileStatus::Added => CrateFileStatus::Added,
+            GitFileStatus::Deleted => CrateFileStatus::Deleted,
+            GitFileStatus::Renamed => CrateFileStatus::Renamed,
+            GitFileStatus::Copied => CrateFileStatus::Copied,
+            GitFileStatus::Untracked => CrateFileStatus::Untracked,
+            GitFileStatus::Ignored => CrateFileStatus::Ignored,
+            GitFileStatus::Conflicted => CrateFileStatus::Conflicted,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -90,6 +121,24 @@ impl GitFile {
         self.old_path = Some(old_path.into());
         self
     }
+
+    pub fn from_worktree_status(ws: &WorktreeStatus) -> Self {
+        let status = if ws.worktree_status != CrateFileStatus::Unmodified {
+            GitFileStatus::from_crate(ws.worktree_status)
+        } else if ws.index_status != CrateFileStatus::Unmodified {
+            GitFileStatus::from_crate(ws.index_status)
+        } else {
+            GitFileStatus::from_crate(ws.head_status)
+        };
+
+        Self {
+            path: ws.path.clone(),
+            status,
+            staged: ws.has_staged_changes(),
+            has_conflicts: ws.worktree_status == CrateFileStatus::Conflicted,
+            old_path: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -102,6 +151,7 @@ pub struct GitStatusState {
     pub behind: usize,
     pub has_merge_conflicts: bool,
     pub selected_file: Option<String>,
+    pub(crate) inner: Option<CrateGitStatusState>,
 }
 
 impl GitStatusState {
@@ -112,6 +162,40 @@ impl GitStatusState {
     pub fn with_branch(mut self, branch: impl Into<String>) -> Self {
         self.branch = branch.into();
         self
+    }
+
+    pub fn from_crate(state: CrateGitStatusState) -> Self {
+        let mut staged = Vec::new();
+        let mut unstaged = Vec::new();
+        let mut untracked = Vec::new();
+        let mut has_merge_conflicts = false;
+
+        for file in &state.files {
+            let git_file = GitFile::from_worktree_status(file);
+            if git_file.status == GitFileStatus::Conflicted {
+                has_merge_conflicts = true;
+            }
+
+            if git_file.staged {
+                staged.push(git_file);
+            } else if git_file.status == GitFileStatus::Untracked {
+                untracked.push(git_file);
+            } else {
+                unstaged.push(git_file);
+            }
+        }
+
+        Self {
+            staged,
+            unstaged,
+            untracked,
+            branch: state.branch.name.clone(),
+            ahead: state.ahead as usize,
+            behind: state.behind as usize,
+            has_merge_conflicts,
+            selected_file: None,
+            inner: Some(state),
+        }
     }
 
     pub fn set_files(
@@ -203,6 +287,10 @@ impl GitStatusState {
 
     pub fn total_changes(&self) -> usize {
         self.staged.len() + self.unstaged.len() + self.untracked.len()
+    }
+
+    pub fn inner(&self) -> Option<&CrateGitStatusState> {
+        self.inner.as_ref()
     }
 }
 
@@ -456,5 +544,49 @@ mod tests {
     fn test_git_status_panel_view() {
         let panel = GitStatusPanel::new(GitStatusState::new());
         let _view = panel.view();
+    }
+
+    #[test]
+    fn test_git_file_status_from_crate() {
+        assert_eq!(
+            GitFileStatus::from_crate(CrateFileStatus::Modified),
+            GitFileStatus::Modified
+        );
+        assert_eq!(
+            GitFileStatus::from_crate(CrateFileStatus::Added),
+            GitFileStatus::Added
+        );
+        assert_eq!(
+            GitFileStatus::from_crate(CrateFileStatus::Untracked),
+            GitFileStatus::Untracked
+        );
+    }
+
+    #[test]
+    fn test_git_file_status_to_crate() {
+        assert_eq!(
+            GitFileStatus::Modified.to_crate(),
+            CrateFileStatus::Modified
+        );
+        assert_eq!(GitFileStatus::Added.to_crate(), CrateFileStatus::Added);
+    }
+
+    #[test]
+    fn test_git_status_state_from_crate() {
+        let mut crate_state = CrateGitStatusState::new();
+        crate_state.files.push(WorktreeStatus {
+            path: "test.rs".into(),
+            head_status: CrateFileStatus::Unmodified,
+            index_status: CrateFileStatus::Added,
+            worktree_status: CrateFileStatus::Unmodified,
+        });
+        crate_state.branch.name = "main".into();
+        crate_state.ahead = 2;
+
+        let ui_state = GitStatusState::from_crate(crate_state);
+        assert_eq!(ui_state.branch, "main");
+        assert_eq!(ui_state.ahead, 2);
+        assert_eq!(ui_state.staged.len(), 1);
+        assert!(ui_state.staged[0].staged);
     }
 }

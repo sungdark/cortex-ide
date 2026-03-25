@@ -1,4 +1,10 @@
-use iced::widget::{button, column, container, text};
+pub mod container;
+pub mod item;
+
+pub use container::SidebarContainer;
+pub use item::{SidebarItem, SidebarItemKind, SidebarItemState};
+
+use iced::widget::{button, column, container as iced_container, text};
 use iced::{Element, Length, Theme};
 
 pub struct Sidebar;
@@ -13,11 +19,11 @@ impl Sidebar {
         ]
         .spacing(2);
 
-        container(items)
+        iced_container(items)
             .padding(4)
             .width(Length::Fill)
             .height(Length::Fill)
-            .style(|_theme: &Theme| container::Style {
+            .style(|_theme: &Theme| iced_container::Style {
                 background: Some(iced::Background::Color(iced::Color::from_rgb8(
                     0x1C, 0x1C, 0x1D,
                 ))),
@@ -32,7 +38,7 @@ impl Sidebar {
     }
 
     fn item<Message: Clone + 'static>(label: &'static str) -> Element<'static, Message> {
-        container(button(text(label).size(12)))
+        iced_container(button(text(label).size(12)))
             .padding([8, 12])
             .width(Length::Fill)
             .into()
