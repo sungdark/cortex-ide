@@ -1,0 +1,19 @@
+[package]
+name = "cortex-editor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cortex IDE - Custom code editor widget with xi-rope and tree-sitter"
+
+[dependencies]
+xi-rope.workspace = true
+tree-sitter.workspace = true
+tree-sitter-rust = "0.23"
+tree-sitter-typescript = "0.23"
+tree-sitter-python = "0.23"
+regex = "1"
+
+[dev-dependencies]

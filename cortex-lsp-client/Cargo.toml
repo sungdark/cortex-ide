@@ -1,0 +1,25 @@
+[package]
+name = "cortex-lsp-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cortex IDE - LSP client implementation"
+
+[dependencies]
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+lsp-types = "0.97"
+futures = "0.3"
+parking_lot = "0.12"
+url = "2"
+
+[dev-dependencies]
+tempfile = "3"

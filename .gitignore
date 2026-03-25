@@ -6,7 +6,16 @@ public/kit-a943e80cf4-desktop/
 
 # Build outputs
 dist/
+target/
 src-tauri/target/
+.cargo/registry/
+.cargo/git/
+
+# Internal agent files
+.sisyphus/
+
+# External projects
+platform/
 
 # Logs
 *.log

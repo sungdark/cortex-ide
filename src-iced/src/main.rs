@@ -1,0 +1,16 @@
+mod app;
+mod message;
+mod theme;
+mod widgets;
+
+use app::CortexApp;
+use iced::window;
+
+fn main() -> iced::Result {
+    iced::application("Cortex IDE", CortexApp::update, CortexApp::view)
+        .window(window::Settings {
+            size: iced::Size::new(1200.0, 800.0),
+            ..Default::default()
+        })
+        .run()
+}

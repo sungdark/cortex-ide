@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "cortex-editor",
+    "cortex-terminal",
+    "cortex-git-ui",
+    "cortex-lsp-ui",
+    "cortex-dap-ui",
+    "cortex-extensions",
+    "cortex-backend",
+    "cortex-lsp-client",
+    "cortex-dap-client",
+    "cortex-pty",
+    "cortex-app",
+    "src-iced",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Cortex Team <team@cortex.foundation>"]
+license = "MIT"
+repository = "https://github.com/CortexLM/cortex-gui"
+
+[workspace.dependencies]
+# Core editor dependencies
+xi-rope = "0.3"
+tree-sitter = "0.24"
+
+# GUI framework
+iced = { version = "0.13", features = ["wgpu", "canvas"] }
+
+# Accessibility
+accesskit = "0.24"
+accesskit_winit = "0.32"
+
+# Shared utilities
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util", "net", "fs", "process", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"

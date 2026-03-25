@@ -1,0 +1,34 @@
+[package]
+name = "cortex-iced"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cortex IDE - Iced GUI application shell"
+
+[dependencies]
+# Iced GUI framework
+iced = { workspace = true }
+
+# Async runtime
+tokio = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+
+# Workspace crates
+cortex-editor = { path = "../cortex-editor" }
+cortex-lsp-ui = { path = "../cortex-lsp-ui" }
+cortex-terminal = { path = "../cortex-terminal" }
+cortex-git-ui = { path = "../cortex-git-ui" }
+cortex-dap-ui = { path = "../cortex-dap-ui" }
+cortex-extensions = { path = "../cortex-extensions" }
+cortex-app = { path = "../cortex-app" }
+
+[dev-dependencies]
+
+[[bin]]
+name = "cortex-iced"
+path = "src/main.rs"

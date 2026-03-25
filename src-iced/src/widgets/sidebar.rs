@@ -1,0 +1,50 @@
+use iced::widget::{button, column, container, text};
+use iced::{Element, Length, Theme};
+
+pub struct Sidebar;
+
+impl Sidebar {
+    pub fn view<Message: Clone + 'static>() -> Element<'static, Message> {
+        let items = column![
+            Sidebar::item("Files"),
+            Sidebar::item("Search"),
+            Sidebar::item("Source Control"),
+            Sidebar::item("Extensions"),
+        ]
+        .spacing(2);
+
+        container(items)
+            .padding(4)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(|_theme: &Theme| container::Style {
+                background: Some(iced::Background::Color(iced::Color::from_rgb8(
+                    0x1C, 0x1C, 0x1D,
+                ))),
+                border: iced::Border {
+                    radius: iced::border::Radius::default(),
+                    width: 0.0,
+                    color: iced::Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .into()
+    }
+
+    fn item<Message: Clone + 'static>(label: &'static str) -> Element<'static, Message> {
+        container(button(text(label).size(12)))
+            .padding([8, 12])
+            .width(Length::Fill)
+            .into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_sidebar_view() {
+        let _view: Element<'static, ()> = Sidebar::view();
+    }
+}

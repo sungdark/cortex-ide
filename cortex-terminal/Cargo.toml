@@ -1,0 +1,15 @@
+[package]
+name = "cortex-terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cortex IDE - Terminal widget with PTY support"
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
