@@ -176,9 +176,10 @@ impl MarketplaceState {
             .filter(|e| {
                 let matches_search =
                     self.search_query.is_empty() || e.match_query(&self.search_query);
-                let matches_category = self.category_filter.is_none()
-                    || e.categories
-                        .contains(self.category_filter.as_ref().unwrap());
+                let matches_category = self
+                    .category_filter
+                    .as_ref()
+                    .map_or(true, |cat| e.categories.contains(cat));
                 let matches_installed = !self.installed_only || e.status.is_installed();
 
                 matches_search && matches_category && matches_installed

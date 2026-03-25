@@ -1,0 +1,21 @@
+[package]
+name = "cortex-render-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cortex IDE - Pixel-perfect UI widgets rendered from Figma specs"
+
+[dependencies]
+# Iced GUI framework
+iced = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+
+[dev-dependencies]
+
+[features]
+default = []

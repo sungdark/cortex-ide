@@ -118,8 +118,12 @@ pub fn fuzzy_match(pattern: &str, text: &str) -> bool {
     let mut pattern_idx = 0;
     for c in text_chars {
         if pattern_idx < pattern_chars.len() {
-            let p = pattern_chars[pattern_idx].to_lowercase().next().unwrap();
-            let t = c.to_lowercase().next().unwrap();
+            // SAFETY: char::to_lowercase() always yields at least one character for valid Unicode
+            let p = pattern_chars[pattern_idx]
+                .to_lowercase()
+                .next()
+                .unwrap_or(pattern_chars[pattern_idx]);
+            let t = c.to_lowercase().next().unwrap_or(c);
             if p == t {
                 pattern_idx += 1;
             }

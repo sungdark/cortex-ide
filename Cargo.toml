@@ -12,6 +12,7 @@ members = [
     "cortex-dap-client",
     "cortex-pty",
     "cortex-app",
+    "cortex-render-ui",
     "src-iced",
 ]
 

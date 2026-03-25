@@ -33,6 +33,12 @@ impl TerminalPane {
     }
 }
 
+impl Default for TerminalPane {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// A split containing two child nodes
 #[derive(Debug, Clone)]
 pub struct Split {
@@ -57,9 +63,7 @@ impl PaneNode {
     pub fn pane_count(&self) -> usize {
         match self {
             PaneNode::Pane(_) => 1,
-            PaneNode::Split(split) => {
-                split.first.pane_count() + split.second.pane_count()
-            }
+            PaneNode::Split(split) => split.first.pane_count() + split.second.pane_count(),
         }
     }
 
@@ -67,9 +71,10 @@ impl PaneNode {
         match self {
             PaneNode::Pane(pane) if pane.id == id => Some(pane),
             PaneNode::Pane(_) => None,
-            PaneNode::Split(split) => {
-                split.first.find_pane(id).or_else(|| split.second.find_pane(id))
-            }
+            PaneNode::Split(split) => split
+                .first
+                .find_pane(id)
+                .or_else(|| split.second.find_pane(id)),
         }
     }
 
@@ -77,9 +82,10 @@ impl PaneNode {
         match self {
             PaneNode::Pane(pane) if pane.id == id => Some(pane),
             PaneNode::Pane(_) => None,
-            PaneNode::Split(split) => {
-                split.first.find_pane_mut(id).or_else(|| split.second.find_pane_mut(id))
-            }
+            PaneNode::Split(split) => split
+                .first
+                .find_pane_mut(id)
+                .or_else(|| split.second.find_pane_mut(id)),
         }
     }
 
@@ -87,9 +93,10 @@ impl PaneNode {
         match self {
             PaneNode::Pane(pane) if pane.active => Some(pane),
             PaneNode::Pane(_) => None,
-            PaneNode::Split(split) => {
-                split.first.active_pane().or_else(|| split.second.active_pane())
-            }
+            PaneNode::Split(split) => split
+                .first
+                .active_pane()
+                .or_else(|| split.second.active_pane()),
         }
     }
 
