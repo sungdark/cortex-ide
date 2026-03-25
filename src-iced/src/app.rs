@@ -1,8 +1,10 @@
 use crate::message::{
-    AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction, FileMessage,
-    FooterAction, GitMessage, HeaderAction, SidebarAction, SystemMessage, TerminalMessage,
+    AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
+    FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SystemMessage,
+    TerminalMessage,
 };
 use crate::theme::CortexTheme;
+use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
 use crate::widgets::debug::{
     BreakpointInfo, BreakpointManager, DapCallStackState, DapVariablesState, WatchPanelState,
 };
@@ -19,6 +21,7 @@ pub struct CortexApp {
     editor_states: Vec<EditorState>,
     debug_state: DebugState,
     git_state: GitStatusState,
+    focus_state: FocusState,
 }
 
 #[derive(Debug, Default)]
@@ -80,6 +83,7 @@ impl Default for CortexApp {
             editor_states: Vec::new(),
             debug_state: DebugState::default(),
             git_state: GitStatusState::default(),
+            focus_state: FocusState::default(),
         }
     }
 }
@@ -105,6 +109,9 @@ impl CortexApp {
             AppMessage::Debug(msg) => self.handle_debug_message(msg),
             AppMessage::Extensions(msg) => self.handle_extensions_message(msg),
             AppMessage::Chat(msg) => self.handle_chat_message(msg),
+
+            // Accessibility
+            AppMessage::Accessibility(msg) => self.handle_accessibility_message(msg),
         }
     }
 
@@ -437,6 +444,45 @@ impl CortexApp {
             ChatAction::SetMode { .. } => {}
             ChatAction::AddContext { .. } => {}
             ChatAction::RemoveContext { .. } => {}
+        }
+        Task::none()
+    }
+
+    fn handle_accessibility_message(&mut self, msg: AccessibilityMessage) -> Task<AppMessage> {
+        match msg {
+            AccessibilityMessage::Focus(focus_msg) => match focus_msg {
+                FocusRingMessage::Focus(id) => self.focus_state.set_focus(&id),
+                FocusRingMessage::ClearFocus => self.focus_state.clear_focus(),
+                FocusRingMessage::FocusNext => {
+                    self.focus_state.focus_next();
+                }
+                FocusRingMessage::FocusPrevious => {
+                    self.focus_state.focus_previous();
+                }
+                FocusRingMessage::FocusFirst => {
+                    self.focus_state.focus_first();
+                }
+                FocusRingMessage::FocusLast => {
+                    self.focus_state.focus_last();
+                }
+                FocusRingMessage::ToggleHighContrast => self.focus_state.toggle_high_contrast(),
+                FocusRingMessage::SetHighContrast(enabled) => {
+                    self.focus_state.set_high_contrast(enabled)
+                }
+                FocusRingMessage::RegisterWidget(id) => self.focus_state.register_widget(&id),
+                FocusRingMessage::UnregisterWidget(id) => self.focus_state.unregister_widget(&id),
+            },
+            AccessibilityMessage::KeyboardNav(nav_msg) => match nav_msg {
+                KeyboardNavMessage::Action(_) => {}
+                KeyboardNavMessage::KeyPressed(_, _, _, _) => {}
+                KeyboardNavMessage::SetContext(_) => {}
+                KeyboardNavMessage::Enable => {}
+                KeyboardNavMessage::Disable => {}
+                KeyboardNavMessage::Toggle => {}
+                KeyboardNavMessage::SetStickyKeys(_) => {}
+                KeyboardNavMessage::AddBinding(_) => {}
+                KeyboardNavMessage::RemoveBinding(_) => {}
+            },
         }
         Task::none()
     }

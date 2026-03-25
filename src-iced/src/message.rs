@@ -21,6 +21,7 @@
 //! 4. **No circular loops**: Messages cannot trigger other messages directly
 
 use crate::app::Tab;
+use crate::widgets::a11y::{FocusRingMessage, KeyboardNavMessage};
 
 // =============================================================================
 // Top-Level Message Enum
@@ -58,6 +59,8 @@ pub enum AppMessage {
     Extensions(ExtensionsAction),
     /// AI Chat panel: messages, commands, thread management
     Chat(ChatAction),
+    /// Accessibility: focus management, keyboard navigation
+    Accessibility(AccessibilityMessage),
 }
 
 // =============================================================================
@@ -480,6 +483,17 @@ pub enum ChatMode {
     Review,
     /// Inline edit mode
     InlineEdit,
+}
+
+// =============================================================================
+// Accessibility Domain
+// =============================================================================
+
+/// Accessibility operations for focus management and keyboard navigation.
+#[derive(Debug, Clone)]
+pub enum AccessibilityMessage {
+    Focus(FocusRingMessage),
+    KeyboardNav(KeyboardNavMessage),
 }
 
 // =============================================================================
