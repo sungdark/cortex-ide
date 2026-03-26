@@ -7,7 +7,7 @@ pub mod button;
 pub mod empty_state;
 
 pub use button::{
-    centered_icon_button, ghost_button, icon_button, primary_button, secondary_button, ButtonState,
-    ButtonStyle, ButtonStyleFn, IconRadius, IconSize,
+    ButtonState, ButtonStyle, ButtonStyleFn, IconRadius, IconSize, centered_icon_button,
+    ghost_button, icon_button, primary_button, secondary_button,
 };
 pub use empty_state::{EmptyState, EmptyStateAction, EmptyStateBuilder};

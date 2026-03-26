@@ -162,7 +162,7 @@ mod tests {
     fn test_variables_state_total() {
         let mut state = VariablesState::new();
         state.set_scopes(vec![
-            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")])
+            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")]),
         ]);
         assert_eq!(state.total_variables(), 1);
     }

@@ -11,7 +11,7 @@ use crate::icons::sidebar;
 use crate::theme::tokens::{
     BG_ELEVATED, ICON_SIZE, RADIUS_8, SIDEBAR_ITEM_SIZE, TEXT_PRIMARY, TEXT_SECONDARY,
 };
-use iced::widget::{button, svg, Button};
+use iced::widget::{Button, button, svg};
 use iced::{Element, Length, Theme};
 
 // ============================================================================
