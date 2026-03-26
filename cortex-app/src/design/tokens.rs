@@ -67,8 +67,8 @@ pub const LIME: LimeScale = LimeScale {
     v200: "#DDFF99",
     v300: "#CCFF66",
     v400: "#BBFF33",
-    v500: "#B2FF22",
-    v600: "#A6E600",
+    v500: "#B1FF22",
+    v600: "#A5E600",
     v700: "#8FCC00",
     v800: "#739900",
     v900: "#5C7A00",
@@ -178,12 +178,12 @@ pub struct FigmaColors {
 pub const FIGMA: FigmaColors = FigmaColors {
     bg: "#141415",
     surface: "#1C1C1D",
-    elevated: "#252628",
-    border: "#2E2F31",
-    border_hover: "#3C3D40",
+    elevated: "#252528",
+    border: "#2E2E31",
+    border_hover: "#3C3C40",
     border_strong: "#4C4C4D",
-    border_alt: "#4E4F54",
-    text_secondary: "#8C8D8F",
+    border_alt: "#4E4E54",
+    text_secondary: "#8C8C8F",
     text_surface: "#FCFCFC",
     open_bg: "#E9E9EA",
 };
@@ -212,19 +212,19 @@ pub const fn colors() -> ColorTokens {
         background: "#141415",
         background_secondary: "#1C1C1D",
         background_tertiary: "#222222",
-        background_elevated: "#252628",
+        background_elevated: "#252528",
         foreground: "#FCFCFC",
-        foreground_muted: "#8C8D8F",
-        accent: "#B2FF22",
-        accent_hover: "#A6E600",
-        accent_active: "#8FCC00",
+        foreground_muted: "#8C8C8F",
+        accent: "#B1FF22",
+        accent_hover: "#A5E600",
+        accent_active: "#8FC200",
         accent_muted: "rgba(178, 255, 34, 0.15)",
         error: "#EF4444",
         warning: "#F59E0B",
         success: "#10B981",
         info: "#3B82F6",
-        border: "#2E2F31",
-        border_hover: "#3C3D40",
+        border: "#2E2E31",
+        border_hover: "#3C3C40",
     }
 }
 
@@ -604,7 +604,7 @@ mod tests {
         assert_eq!(c.background, "#141415");
         assert_eq!(c.background_secondary, "#1C1C1D");
         assert_eq!(c.foreground, "#FCFCFC");
-        assert_eq!(c.accent, "#B2FF22");
+        assert_eq!(c.accent, "#B1FF22");
         assert_eq!(c.error, "#EF4444");
         assert_eq!(c.success, "#10B981");
         assert_eq!(c.warning, "#F59E0B");
@@ -697,8 +697,8 @@ mod tests {
 
     #[test]
     fn test_lime_accent_primary() {
-        assert_eq!(LIME.v500, "#B2FF22");
-        assert_eq!(LIME.v600, "#A6E600");
+        assert_eq!(LIME.v500, "#B1FF22");
+        assert_eq!(LIME.v600, "#A5E600");
         assert_eq!(LIME.v700, "#8FCC00");
     }
 
@@ -715,8 +715,8 @@ mod tests {
     fn test_figma_colors() {
         assert_eq!(FIGMA.bg, "#141415");
         assert_eq!(FIGMA.surface, "#1C1C1D");
-        assert_eq!(FIGMA.elevated, "#252628");
-        assert_eq!(FIGMA.border, "#2E2F31");
+        assert_eq!(FIGMA.elevated, "#252528");
+        assert_eq!(FIGMA.border, "#2E2E31");
         assert_eq!(FIGMA.text_surface, "#FCFCFC");
     }
 

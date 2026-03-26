@@ -56,12 +56,12 @@ impl ThemeColors {
         Self {
             background: Color::from_rgb8(0x14, 0x14, 0x15),
             surface: Color::from_rgb8(0x1C, 0x1C, 0x1D),
-            elevated: Color::from_rgb8(0x25, 0x26, 0x28),
-            border: Color::from_rgb8(0x2E, 0x2F, 0x31),
+            elevated: Color::from_rgb8(0x25, 0x25, 0x28),
+            border: Color::from_rgb8(0x2E, 0x2E, 0x31),
             text: Color::from_rgb8(0xFC, 0xFC, 0xFC),
-            text_muted: Color::from_rgb8(0x8C, 0x8D, 0x8F),
-            accent: Color::from_rgb8(0xB2, 0xFF, 0x22),
-            accent_hover: Color::from_rgb8(0xA6, 0xE6, 0x00),
+            text_muted: Color::from_rgb8(0x8C, 0x8C, 0x8F),
+            accent: Color::from_rgb8(0xB1, 0xFF, 0x22),
+            accent_hover: Color::from_rgb8(0xA5, 0xE6, 0x00),
             error: Color::from_rgb8(0xEF, 0x44, 0x44),
             warning: Color::from_rgb8(0xF5, 0x9E, 0x0B),
             success: Color::from_rgb8(0x10, 0xB9, 0x81),
@@ -139,7 +139,7 @@ mod tests {
     fn test_dark_colors() {
         let colors = ThemeColors::dark();
         assert_eq!(colors.background, Color::from_rgb8(0x14, 0x14, 0x15));
-        assert_eq!(colors.accent, Color::from_rgb8(0xB2, 0xFF, 0x22));
+        assert_eq!(colors.accent, Color::from_rgb8(0xB1, 0xFF, 0x22));
         assert_eq!(colors.text, Color::from_rgb8(0xFC, 0xFC, 0xFC));
     }
 

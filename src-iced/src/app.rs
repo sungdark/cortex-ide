@@ -501,6 +501,7 @@ impl CortexApp {
 
     pub fn view(&self) -> Element<'_, AppMessage> {
         let toks = tokens::tokens();
+        let bg_hex = toks.colors.background;
 
         let titlebar = self.view_titlebar(&toks);
         let sidebar = self.view_sidebar(&toks);
@@ -509,10 +510,18 @@ impl CortexApp {
 
         let body = row![sidebar, main_content].spacing(0).height(Length::Fill);
 
-        column![titlebar, body, statusbar]
-            .spacing(0)
-            .height(Length::Fill)
-            .into()
+        container(
+            column![titlebar, body, statusbar]
+                .spacing(0)
+                .height(Length::Fill)
+        )
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .style(move |_theme: &Theme| iced::widget::container::Style {
+            background: Some(iced::Background::Color(parse_color_static(bg_hex))),
+            ..Default::default()
+        })
+        .into()
     }
 
     fn view_titlebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
