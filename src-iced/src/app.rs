@@ -9,6 +9,7 @@ use crate::widgets::debug::{
     BreakpointInfo, BreakpointManager, DapCallStackState, DapVariablesState, WatchPanelState,
 };
 use crate::widgets::git::GitStatusState;
+use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
@@ -533,11 +534,15 @@ impl CortexApp {
         toks: &tokens::Tokens,
     ) -> Element<'static, AppMessage> {
         let is_active = self.active_tab == tab;
-        let btn = button(text(label).size(12)).on_press_maybe(if is_active {
-            None
-        } else {
-            Some(AppMessage::System(SystemMessage::SwitchTab(tab)))
-        });
+        let btn = button(text(label).size(12))
+            .on_press_maybe(if is_active {
+                None
+            } else {
+                Some(AppMessage::System(SystemMessage::SwitchTab(tab)))
+            })
+            .style(|_theme: &Theme, status: button::Status| {
+                ButtonStyleFn::appearance(ButtonStyle::Ghost, status)
+            });
 
         let radius = toks.radius.xs;
         let accent_hex = toks.colors.accent;
