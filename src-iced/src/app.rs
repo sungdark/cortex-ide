@@ -10,6 +10,7 @@ use crate::widgets::debug::{
 };
 use crate::widgets::git::GitStatusState;
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
+use crate::widgets::sidebar::SidebarItemKind;
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
@@ -570,22 +571,35 @@ impl CortexApp {
             .into()
     }
 
-    fn view_sidebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        let bg_hex = toks.colors.background_secondary;
-        container(text("Sidebar"))
-            .padding(toks.spacing.three)
-            .width(Length::Fixed(toks.dimensions.sidebar_sm))
-            .height(Length::Fill)
-            .style(move |_theme: &Theme| iced::widget::container::Style {
-                background: Some(iced::Background::Color(parse_color_static(bg_hex))),
-                border: iced::Border {
-                    radius: iced::border::Radius::default(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
+    fn view_sidebar(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+        use crate::widgets::sidebar::SidebarContainer;
+
+        SidebarContainer::new()
+            .push(self.sidebar_item(SidebarItemKind::Home, SidebarSection::Explorer))
+            .push(self.sidebar_item(SidebarItemKind::Folder, SidebarSection::Explorer))
+            .push(self.sidebar_item(SidebarItemKind::Search, SidebarSection::Search))
+            .push(self.sidebar_item(SidebarItemKind::Git, SidebarSection::SourceControl))
+            .push(self.sidebar_item(SidebarItemKind::Play, SidebarSection::Tests))
+            .push(self.sidebar_item(SidebarItemKind::Plugins, SidebarSection::AI))
+            .view()
+    }
+
+    fn sidebar_item(
+        &self,
+        kind: SidebarItemKind,
+        section: SidebarSection,
+    ) -> Element<'static, AppMessage> {
+        use crate::widgets::sidebar::{SidebarItem, SidebarItemState};
+
+        let is_selected = self.active_sidebar_section == section;
+        SidebarItem::new(kind)
+            .state(if is_selected {
+                SidebarItemState::Selected
+            } else {
+                SidebarItemState::Default
             })
-            .into()
+            .on_press(AppMessage::Sidebar(SidebarAction::SetSection { section }))
+            .view()
     }
 
     fn view_main_content(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
