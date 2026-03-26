@@ -287,12 +287,16 @@ impl CortexApp {
 
     fn handle_sidebar_message(&mut self, msg: SidebarAction) -> Task<AppMessage> {
         match msg {
-            SidebarAction::Home => {}
+            SidebarAction::SetSection { section } => {
+                self.active_sidebar_section = section;
+            }
+            SidebarAction::Home => {
+                self.active_sidebar_section = SidebarSection::Explorer;
+            }
             SidebarAction::FolderExpand { .. } => {}
             SidebarAction::FolderCollapse { .. } => {}
             SidebarAction::FileSelect { .. } => {}
             SidebarAction::Toggle => {}
-            SidebarAction::SetSection { .. } => {}
             SidebarAction::Search { .. } => {}
             SidebarAction::RefreshTree => {}
             SidebarAction::NewFolder { .. } => {}
