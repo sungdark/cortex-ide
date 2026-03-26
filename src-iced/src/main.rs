@@ -15,5 +15,6 @@ fn main() -> iced::Result {
             size: iced::Size::new(1200.0, 800.0),
             ..Default::default()
         })
+        .theme(CortexApp::theme)
         .run()
 }

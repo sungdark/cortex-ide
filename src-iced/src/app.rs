@@ -89,6 +89,10 @@ impl Default for CortexApp {
 }
 
 impl CortexApp {
+    pub fn theme(&self) -> Theme {
+        self.theme.to_iced_theme()
+    }
+
     /// Central message router - dispatches messages to domain-specific handlers.
     ///
     /// All UI events flow through this method. Each branch calls a handler
