@@ -5,7 +5,7 @@
 //! - Recent projects list (last 5 projects from mock data)
 //! - Quick actions: Open Folder, Clone Repository, New File, Open Recent
 //!
-//! Actions styled with lime accent (#B2FF22) on hover.
+//! Actions styled with lime accent (#B1FF22) on hover.
 
 pub mod quick_actions;
 
@@ -406,8 +406,8 @@ mod tests {
     #[test]
     fn parse_color_lime_accent() {
         let color = parse_color(ACCENT_LIME);
-        // #B2FF22 = rgb(178, 255, 34)
-        assert!((color.r * 255.0 - 178.0).abs() < 1.0);
+        // #B1FF22 = rgb(178, 255, 34)
+        assert!((color.r * 255.0 - 177.0).abs() < 1.0);
         assert!((color.g * 255.0 - 255.0).abs() < 1.0);
         assert!((color.b * 255.0 - 34.0).abs() < 1.0);
     }

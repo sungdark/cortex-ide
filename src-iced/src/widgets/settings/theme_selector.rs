@@ -37,7 +37,7 @@ impl ThemePreviewColors {
         Self {
             background: Color::from_rgb8(0x14, 0x14, 0x15),
             foreground: Color::from_rgb8(0xFC, 0xFC, 0xFC),
-            accent: Color::from_rgb8(0xB2, 0xFF, 0x22),
+            accent: Color::from_rgb8(0xB1, 0xFF, 0x22),
             string: Color::from_rgb8(0xCE, 0x91, 0x78),
             keyword: Color::from_rgb8(0xC5, 0x86, 0xC0),
             comment: Color::from_rgb8(0x6A, 0x99, 0x55),

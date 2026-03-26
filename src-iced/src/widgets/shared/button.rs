@@ -1,8 +1,8 @@
 //! Button/Action Components from Figma Specs
 //!
 //! Implements button variants from Figma design:
-//! - Primary: bg #B2FF22, text #141415, padding 8px 16px, radius 8px
-//! - Secondary: bg transparent, border #2E2F31, text #FCFCFC
+//! - Primary: bg #B1FF22, text #141415, padding 8px 16px, radius 8px
+//! - Secondary: bg transparent, border #2E2E31, text #FCFCFC
 //! - Ghost: transparent, no border, subtle hover
 //! - Icon: 32×32px or 24×24px, radius 8px or 12px, centered icon
 //!
@@ -19,7 +19,7 @@ use iced::{Background, Border, Color, Element, Length, Theme};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ButtonStyle {
     /// Primary action button.
-    /// - Background: #B2FF22 (lime accent)
+    /// - Background: #B1FF22 (lime accent)
     /// - Text: #141415 (dark)
     /// - Padding: 8px 16px
     /// - Radius: 8px
@@ -27,7 +27,7 @@ pub enum ButtonStyle {
 
     /// Secondary button with border.
     /// - Background: transparent
-    /// - Border: 1px #2E2F31
+    /// - Border: 1px #2E2E31
     /// - Text: #FCFCFC
     /// - Radius: 8px
     #[default]
@@ -131,7 +131,7 @@ impl ButtonStyleFn {
     /// Primary button appearance.
     fn primary_appearance(state: ButtonState) -> button::Style {
         let base_bg =
-            Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB2, 0xFF, 0x22));
+            Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB1, 0xFF, 0x22));
         let base_text =
             Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15));
 
@@ -385,7 +385,7 @@ mod tests {
 
     #[test]
     fn primary_button_color_matches_figma() {
-        assert_eq!(ACCENT_LIME, "#B2FF22");
+        assert_eq!(ACCENT_LIME, "#B1FF22");
     }
 
     #[test]
@@ -395,7 +395,7 @@ mod tests {
 
     #[test]
     fn secondary_button_border_color_matches_figma() {
-        assert_eq!(BORDER_DEFAULT, "#2E2F31");
+        assert_eq!(BORDER_DEFAULT, "#2E2E31");
     }
 
     #[test]

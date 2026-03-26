@@ -299,11 +299,11 @@ mod tests {
         let color = parse_color("#FFFFFF");
         assert_eq!(color, iced::Color::from_rgb8(255, 255, 255));
 
-        let color = parse_color("#8C8D8F");
-        assert_eq!(color, iced::Color::from_rgb8(0x8C, 0x8D, 0x8F));
+        let color = parse_color("#8C8C8F");
+        assert_eq!(color, iced::Color::from_rgb8(0x8C, 0x8C, 0x8F));
 
-        let color = parse_color("#B2FF22");
-        assert_eq!(color, iced::Color::from_rgb8(0xB2, 0xFF, 0x22));
+        let color = parse_color("#B1FF22");
+        assert_eq!(color, iced::Color::from_rgb8(0xB1, 0xFF, 0x22));
     }
 
     #[test]

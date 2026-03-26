@@ -237,7 +237,7 @@ impl GitPanel {
             .padding([SPACE_8, SPACE_16])
             .style(move |_theme: &Theme, status: button::Status| {
                 let accent =
-                    Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB2, 0xFF, 0x22));
+                    Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB1, 0xFF, 0x22));
                 let dark_text =
                     Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15));
 
@@ -338,8 +338,8 @@ mod tests {
     #[test]
     fn commit_button_color_matches_figma() {
         assert_eq!(
-            ACCENT_LIME, "#B2FF22",
-            "Commit button must use #B2FF22 (ACCENT_LIME) color"
+            ACCENT_LIME, "#B1FF22",
+            "Commit button must use #B1FF22 (ACCENT_LIME) color"
         );
     }
 
@@ -416,13 +416,13 @@ mod tests {
 
         assert_eq!(BG_PRIMARY, "#141415", "Background must match Figma");
         assert_eq!(BG_SURFACE, "#1C1C1D", "Surface must match Figma");
-        assert_eq!(BG_ELEVATED, "#252628", "Elevated must match Figma");
+        assert_eq!(BG_ELEVATED, "#252528", "Elevated must match Figma");
         assert_eq!(TEXT_PRIMARY, "#FCFCFC", "Primary text must match Figma");
-        assert_eq!(TEXT_SECONDARY, "#8C8D8F", "Secondary text must match Figma");
-        assert_eq!(BORDER_DEFAULT, "#2E2F31", "Border must match Figma");
+        assert_eq!(TEXT_SECONDARY, "#8C8C8F", "Secondary text must match Figma");
+        assert_eq!(BORDER_DEFAULT, "#2E2E31", "Border must match Figma");
         assert_eq!(
-            ACCENT_LIME, "#B2FF22",
-            "Commit button accent must be #B2FF22"
+            ACCENT_LIME, "#B1FF22",
+            "Commit button accent must be #B1FF22"
         );
         assert_eq!(RADIUS_8, 8.0, "Border radius must be 8px");
         assert_eq!(SPACE_8, 8, "Spacing 8 must be 8px");
@@ -477,7 +477,7 @@ mod tests {
     #[test]
     fn commit_button_uses_lime_accent() {
         let lime = ACCENT_LIME;
-        assert_eq!(lime, "#B2FF22", "Commit button color MUST be #B2FF22");
+        assert_eq!(lime, "#B1FF22", "Commit button color MUST be #B1FF22");
 
         let parsed = Color::parse(ACCENT_LIME);
         assert!(parsed.is_some(), "ACCENT_LIME must be parseable");
@@ -486,7 +486,7 @@ mod tests {
             let r = (color.r * 255.0) as u8;
             let g = (color.g * 255.0) as u8;
             let b = (color.b * 255.0) as u8;
-            assert_eq!(r, 0xB2, "Red channel must be 0xB2");
+            assert_eq!(r, 0xB1, "Red channel must be 0xB2");
             assert_eq!(g, 0xFF, "Green channel must be 0xFF");
             assert_eq!(b, 0x22, "Blue channel must be 0x22");
         }

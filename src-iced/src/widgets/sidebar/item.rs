@@ -3,9 +3,9 @@
 //! Implements the sidebar item from Figma specs:
 //! - Size: 32×32px fixed (SIDEBAR_ITEM_SIZE)
 //! - Border radius: 8px (RADIUS_8)
-//! - States: Default (transparent), Hover (#252628), Selected (#252628)
+//! - States: Default (transparent), Hover (#252528), Selected (#252528)
 //! - Icon: 20×20px centered (ICON_SIZE)
-//! - Icon color: #8C8D8F (default/hover), #FCFCFC (selected)
+//! - Icon color: #8C8C8F (default/hover), #FCFCFC (selected)
 
 use crate::icons::sidebar;
 use crate::theme::tokens::{
@@ -24,9 +24,9 @@ use iced::{Element, Length, Theme};
 ///
 /// | State      | Background  | Icon Color |
 /// |------------|-------------|------------|
-/// | Default    | transparent | #8C8D8F    |
-/// | Hover      | #252628     | #8C8D8F    |
-/// | Selected   | #252628     | #FCFCFC    |
+/// | Default    | transparent | #8C8C8F    |
+/// | Hover      | #252528     | #8C8C8F    |
+/// | Selected   | #252528     | #FCFCFC    |
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SidebarItemState {
     /// Default state - no interaction.
@@ -284,18 +284,18 @@ mod tests {
     // Color tests
     // -------------------------------------------------------------------------
 
-    /// Test background color for hover/selected: #252628.
+    /// Test background color for hover/selected: #252528.
     #[test]
     fn elevated_background_matches_figma() {
-        assert_eq!(BG_ELEVATED, "#252628", "BG_ELEVATED must be #252628");
+        assert_eq!(BG_ELEVATED, "#252528", "BG_ELEVATED must be #252528");
     }
 
-    /// Test icon default color: #8C8D8F.
+    /// Test icon default color: #8C8C8F.
     #[test]
     fn default_icon_color_matches_figma() {
         assert_eq!(
-            TEXT_SECONDARY, "#8C8D8F",
-            "Icon default color must be #8C8D8F"
+            TEXT_SECONDARY, "#8C8C8F",
+            "Icon default color must be #8C8C8F"
         );
     }
 

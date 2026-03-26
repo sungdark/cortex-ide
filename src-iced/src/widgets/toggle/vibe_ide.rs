@@ -1,6 +1,6 @@
 //! Vibe/IDE toggle widget (Figma Node 20:3251).
 //!
-//! Container: 113x32px, radius 12px, border 1px #3C3D40
+//! Container: 113x32px, radius 12px, border 1px #3C3C40
 //! Segments: 46x32px each, bg #1A1B1F
 //! Indicator: 42x28px
 //! Active bg: #266FCF, Hover bg: rgba(255,255,255,0.05)
@@ -124,7 +124,7 @@ impl VibeIdeToggle {
         Color::parse(BG_SEGMENT).unwrap_or(Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0))
     }
 
-    /// Parses border color (#3C3D40).
+    /// Parses border color (#3C3C40).
     fn parse_border_color() -> Color {
         Color::parse(BORDER_HOVER).unwrap_or(Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0))
     }
@@ -453,7 +453,7 @@ mod tests {
     fn border_color_matches_token() {
         let color = VibeIdeToggle::parse_border_color();
         let expected = Color::parse(BORDER_HOVER).unwrap();
-        assert_eq!(color, expected, "Border must be #3C3D40");
+        assert_eq!(color, expected, "Border must be #3C3C40");
     }
 
     #[test]

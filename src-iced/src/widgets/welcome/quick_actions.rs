@@ -8,7 +8,7 @@
 //!
 //! Styling:
 //! - Each action: row with icon + label
-//! - Hover: rgba(178,255,34,0.1) background glow (10% opacity of #B2FF22)
+//! - Hover: rgba(177,255,34,0.1) background glow (10% opacity of #B1FF22)
 //! - Padding: 12px 16px
 //! - Border radius: 8px
 
@@ -21,9 +21,9 @@ use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
 
 /// Returns the hover background glow color: rgba(178, 255, 34, 0.1)
-/// This is 10% opacity of #B2FF22 (ACCENT_LIME)
+/// This is 10% opacity of #B1FF22 (ACCENT_LIME)
 fn hover_glow() -> Color {
-    Color::from_rgba8(0xB2, 0xFF, 0x22, 0.1)
+    Color::from_rgba8(0xB1, 0xFF, 0x22, 0.1)
 }
 
 /// Quick actions available on the welcome screen.
@@ -318,7 +318,7 @@ mod tests {
     fn hover_glow_color_correct() {
         let color = hover_glow();
         // hover_glow should be rgba(178, 255, 34, 0.1)
-        assert!((color.r * 255.0 - 178.0).abs() < 1.0);
+        assert!((color.r * 255.0 - 177.0).abs() < 1.0);
         assert!((color.g * 255.0 - 255.0).abs() < 1.0);
         assert!((color.b * 255.0 - 34.0).abs() < 1.0);
         // Alpha should be 0.1 (approximately)
@@ -328,8 +328,8 @@ mod tests {
     #[test]
     fn parse_color_lime_accent() {
         let color = parse_color(ACCENT_LIME);
-        // #B2FF22 = rgb(178, 255, 34)
-        assert!((color.r * 255.0 - 178.0).abs() < 1.0);
+        // #B1FF22 = rgb(178, 255, 34)
+        assert!((color.r * 255.0 - 177.0).abs() < 1.0);
         assert!((color.g * 255.0 - 255.0).abs() < 1.0);
         assert!((color.b * 255.0 - 34.0).abs() < 1.0);
     }

@@ -80,7 +80,7 @@ impl FocusRing {
     pub fn new() -> Self {
         Self {
             style: FocusRingStyle::Solid,
-            color: Color::from_rgb8(0xB2, 0xFF, 0x22),
+            color: Color::from_rgb8(0xB1, 0xFF, 0x22),
             visible: false,
             offset: 2.0,
             priority: FocusPriority::Normal,

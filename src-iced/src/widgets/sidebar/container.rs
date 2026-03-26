@@ -2,14 +2,14 @@
 //!
 //! Implements the sidebar container from Figma specs:
 //! - Background: #1C1C1D (BG_SURFACE)
-//! - Border: 1px #3C3D40 (BORDER_HOVER)
+//! - Border: 1px #3C3C40 (BORDER_HOVER)
 //! - Border radius: 12px (RADIUS_12)
 //! - Padding: 4px
 //! - Gap: 8px between items
 //! - Item size: 32x32px (SIDEBAR_ITEM_SIZE)
 
 use crate::theme::tokens::{
-    BG_SURFACE, BORDER_HOVER, RADIUS_12, SIDEBAR_ITEM_SIZE, SPACE_4, SPACE_8,
+    BG_SURFACE, BORDER_HOVER, RADIUS_12, SIDEBAR_CONTAINER_WIDTH, SIDEBAR_CONTAINER_HEIGHT, SIDEBAR_ITEM_SIZE, SPACE_4, SPACE_8,
 };
 use iced::widget::{column, container, row};
 use iced::{Element, Length, Theme};
@@ -56,8 +56,8 @@ impl<'a, Message: 'a + Clone> SidebarContainer<'a, Message> {
         // Layout is row mode, justify center, but we use Shrink for auto-fit
         container(items_column)
             .padding(SPACE_4)
-            .width(Length::Shrink)
-            .height(Length::Shrink)
+            .width(Length::Fixed(SIDEBAR_CONTAINER_WIDTH))
+            .height(Length::Fixed(SIDEBAR_CONTAINER_HEIGHT))
             .style(Self::container_style)
             .into()
     }
@@ -125,12 +125,12 @@ mod tests {
         assert_eq!(RADIUS_12, 12.0, "Container border radius must be 12px");
     }
 
-    /// Test border color matches Figma spec: #3C3D40.
+    /// Test border color matches Figma spec: #3C3C40.
     #[test]
     fn test_border_color_matches_figma() {
         assert_eq!(
-            BORDER_HOVER, "#3C3D40",
-            "Container border color must be #3C3D40"
+            BORDER_HOVER, "#3C3C40",
+            "Container border color must be #3C3C40"
         );
     }
 
@@ -155,15 +155,15 @@ mod tests {
         assert_eq!(style.border.width, 1.0, "Border width should be 1px");
     }
 
-    /// Test container shrink sizing for auto-fit content.
+    /// Test container fixed dimensions from Figma spec.
     #[test]
-    fn test_container_auto_fit_sizing() {
+    fn test_container_fixed_dimensions() {
         let item: Element<'_, ()> = text("Test").into();
         let container = SidebarContainer::new().push(item);
         let view = container.view();
 
-        // View should be created successfully with shrink sizing
-        // The actual sizing is handled by Iced runtime
+        // Container uses fixed 40x480px dimensions from Figma
+        // SIDEBAR_CONTAINER_WIDTH=40.0, SIDEBAR_CONTAINER_HEIGHT=480.0
         drop(view); // Just verify compilation and creation
     }
 

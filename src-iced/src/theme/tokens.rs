@@ -14,43 +14,49 @@ pub const BG_PRIMARY: &str = "#141415";
 pub const BG_SURFACE: &str = "#1C1C1D";
 
 /// Elevated background for sidebar item hover/selected states
-pub const BG_ELEVATED: &str = "#252628";
+pub const BG_ELEVATED: &str = "#252528";
 
 /// Segment background for toggle components
 pub const BG_SEGMENT: &str = "#1A1B1F";
+
+/// Card background color
+pub const BG_CARD: &str = "#2A2A2A";
 
 /// Primary accent color for active states (blue)
 pub const ACCENT_BLUE: &str = "#266FCF";
 
 /// Secondary accent color (lime) - primary brand accent
-pub const ACCENT_LIME: &str = "#B2FF22";
+pub const ACCENT_LIME: &str = "#B1FF22";
 
 /// Primary text color for labels and active content
 pub const TEXT_PRIMARY: &str = "#FCFCFC";
 
 /// Secondary text color for breadcrumbs, muted labels
-pub const TEXT_SECONDARY: &str = "#8C8D8F";
+pub const TEXT_SECONDARY: &str = "#8C8C8F";
 
 /// Input placeholder text color
 pub const TEXT_INPUT: &str = "#E9E9EA";
 
 /// Default border color for panels and dividers
-pub const BORDER_DEFAULT: &str = "#2E2F31";
+pub const BORDER_DEFAULT: &str = "#2E2E31";
 
 /// Border color for hover states and toggle borders
-pub const BORDER_HOVER: &str = "#3C3D40";
+pub const BORDER_HOVER: &str = "#3C3C40";
 
 /// Alternative border color for section dividers (terminal)
-pub const BORDER_ALT: &str = "#4E4F54";
+pub const BORDER_ALT: &str = "#4E4E54";
+
+/// Dropdown border color
+pub const BORDER_DROPDOWN: &str = "#4C4C4D";
 
 /// Chat bubble background
-pub const CHAT_BUBBLE_BG: &str = "#2E2F31";
+pub const CHAT_BUBBLE_BG: &str = "#2E2E31";
 
 /// Send button background
 pub const SEND_BUTTON_BG: &str = "#FCFCFC";
 
 /// Icon color in default state
-pub const ICON_DEFAULT: &str = "#8C8D8F";
+pub const ICON_DEFAULT: &str = "#8C8C8F";
 
 /// Icon color in selected state
 pub const ICON_SELECTED: &str = "#FCFCFC";
@@ -157,6 +163,18 @@ pub const CONTENT_HEIGHT: u16 = 831;
 /// Sidebar item size (both width and height)
 pub const SIDEBAR_ITEM_SIZE: u16 = 32;
 
+/// Sidebar container width (40px from Figma)
+pub const SIDEBAR_CONTAINER_WIDTH: f32 = 40.0;
+
+/// Sidebar container height (480px from Figma)
+pub const SIDEBAR_CONTAINER_HEIGHT: f32 = 480.0;
+
+/// Header height (56px from Figma)
+pub const HEADER_HEIGHT: f32 = 56.0;
+
+/// Footer height (42px from Figma)
+pub const FOOTER_HEIGHT: f32 = 42.0;
+
 /// Sidebar icon size
 pub const ICON_SIZE: u16 = 20;
 
@@ -242,27 +260,27 @@ mod tests {
         // Background colors
         assert_eq!(BG_PRIMARY, "#141415", "BG_PRIMARY must match Figma");
         assert_eq!(BG_SURFACE, "#1C1C1D", "BG_SURFACE must match Figma");
-        assert_eq!(BG_ELEVATED, "#252628", "BG_ELEVATED must match Figma");
+        assert_eq!(BG_ELEVATED, "#252528", "BG_ELEVATED must match Figma");
         assert_eq!(BG_SEGMENT, "#1A1B1F", "BG_SEGMENT must match Figma");
 
         // Accent colors
         assert_eq!(ACCENT_BLUE, "#266FCF", "ACCENT_BLUE must match Figma");
-        assert_eq!(ACCENT_LIME, "#B2FF22", "ACCENT_LIME must match Figma");
+        assert_eq!(ACCENT_LIME, "#B1FF22", "ACCENT_LIME must match Figma");
 
         // Text colors
         assert_eq!(TEXT_PRIMARY, "#FCFCFC", "TEXT_PRIMARY must match Figma");
-        assert_eq!(TEXT_SECONDARY, "#8C8D8F", "TEXT_SECONDARY must match Figma");
+        assert_eq!(TEXT_SECONDARY, "#8C8C8F", "TEXT_SECONDARY must match Figma");
         assert_eq!(TEXT_INPUT, "#E9E9EA", "TEXT_INPUT must match Figma");
 
         // Border colors
-        assert_eq!(BORDER_DEFAULT, "#2E2F31", "BORDER_DEFAULT must match Figma");
-        assert_eq!(BORDER_HOVER, "#3C3D40", "BORDER_HOVER must match Figma");
-        assert_eq!(BORDER_ALT, "#4E4F54", "BORDER_ALT must match Figma");
+        assert_eq!(BORDER_DEFAULT, "#2E2E31", "BORDER_DEFAULT must match Figma");
+        assert_eq!(BORDER_HOVER, "#3C3C40", "BORDER_HOVER must match Figma");
+        assert_eq!(BORDER_ALT, "#4E4E54", "BORDER_ALT must match Figma");
 
         // Additional colors
-        assert_eq!(CHAT_BUBBLE_BG, "#2E2F31", "CHAT_BUBBLE_BG must match Figma");
+        assert_eq!(CHAT_BUBBLE_BG, "#2E2E31", "CHAT_BUBBLE_BG must match Figma");
         assert_eq!(SEND_BUTTON_BG, "#FCFCFC", "SEND_BUTTON_BG must match Figma");
-        assert_eq!(ICON_DEFAULT, "#8C8D8F", "ICON_DEFAULT must match Figma");
+        assert_eq!(ICON_DEFAULT, "#8C8C8F", "ICON_DEFAULT must match Figma");
         assert_eq!(ICON_SELECTED, "#FCFCFC", "ICON_SELECTED must match Figma");
         assert_eq!(ICON_ACTION, "#FFFFFF", "ICON_ACTION must match Figma");
     }

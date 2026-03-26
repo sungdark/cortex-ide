@@ -8,7 +8,7 @@
 //! - Tabs: filename + close button
 //!
 //! Active tab:
-//! - Background: #252628 (BG_ELEVATED)
+//! - Background: #252528 (BG_ELEVATED)
 //! - Border bottom: 2px #266FCF (ACCENT_BLUE)
 //!
 //! Inactive tab:
@@ -17,7 +17,7 @@
 //!
 //! Close button:
 //! - Icon: ×
-//! - Color: #8C8D8F (TEXT_SECONDARY) default
+//! - Color: #8C8C8F (TEXT_SECONDARY) default
 //! - Hover: #FCFCFC (TEXT_PRIMARY)
 //!
 //! Editor area:
@@ -386,7 +386,7 @@ impl EditorPanel {
         }
     }
 
-    /// Editor area styling (matches Figma BG_ELEVATED #252628).
+    /// Editor area styling (matches Figma BG_ELEVATED #252528).
     fn editor_area_style(_theme: &Theme) -> container::Style {
         container::Style {
             background: Some(Background::Color(
@@ -421,7 +421,7 @@ mod tests {
     /// Test active tab background matches Figma.
     #[test]
     fn test_active_tab_background() {
-        assert_eq!(BG_ELEVATED, "#252628", "Active tab bg must be #252628");
+        assert_eq!(BG_ELEVATED, "#252528", "Active tab bg must be #252528");
     }
 
     /// Test accent color for active border.
@@ -440,8 +440,8 @@ mod tests {
     #[test]
     fn test_close_button_color() {
         assert_eq!(
-            TEXT_SECONDARY, "#8C8D8F",
-            "Close button default color must be #8C8D8F"
+            TEXT_SECONDARY, "#8C8C8F",
+            "Close button default color must be #8C8C8F"
         );
     }
 
