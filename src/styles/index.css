@@ -89,6 +89,7 @@
    ============================================================================= */
 @import "./components.css";
 @import "./titlebar.css";
+@import "./panel-animations.css";
 
 /* =============================================================================
    THEMES - Optional theme overrides (loaded conditionally)

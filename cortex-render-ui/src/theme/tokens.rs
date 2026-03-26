@@ -3,8 +3,13 @@ pub const BG_SURFACE: &str = "#1C1C1D";
 pub const BG_ELEVATED: &str = "#252628";
 pub const BG_SEGMENT: &str = "#1A1B1F";
 
-pub const ACCENT_BLUE: &str = "#266FCF";
+pub const ACCENT_BLUE: &str = "#2A7CE6";
 pub const ACCENT_LIME: &str = "#B2FF22";
+
+// Button state colors (from Figma VariableIDs)
+pub const ACCENT_PURPLE: &str = "#8A38F5";
+pub const ACCENT_LIME_HOVER: &str = "#6C8A2C";
+pub const ACCENT_LIME_DISABLED: &str = "#314214";
 
 pub const TEXT_PRIMARY: &str = "#FCFCFC";
 pub const TEXT_SECONDARY: &str = "#8C8D8F";
@@ -12,7 +17,7 @@ pub const TEXT_INPUT: &str = "#E9E9EA";
 
 pub const BORDER_DEFAULT: &str = "#2E2F31";
 pub const BORDER_HOVER: &str = "#3C3D40";
-pub const BORDER_ALT: &str = "#4E4F54";
+pub const BORDER_ALT: &str = "#4C4C4D";
 
 pub const ICON_DEFAULT: &str = "#8C8D8F";
 pub const ICON_SELECTED: &str = "#FCFCFC";
@@ -45,8 +50,8 @@ pub const VIBE_SIDEBAR_HEIGHT: u16 = 831;
 pub const TERMINAL_PANEL_WIDTH: u16 = 419;
 pub const TERMINAL_PANEL_HEIGHT: u16 = 186;
 
-pub const SIDEBAR_CONTAINER_WIDTH: u16 = 32;
-pub const SIDEBAR_CONTAINER_HEIGHT: u16 = 472;
+pub const SIDEBAR_CONTAINER_WIDTH: u16 = 40;
+pub const SIDEBAR_CONTAINER_HEIGHT: u16 = 480;
 pub const SIDEBAR_ITEM_SIZE: u16 = 32;
 pub const SIDEBAR_ITEM_SPACING: u16 = 8;
 pub const SIDEBAR_ICON_SIZE: u16 = 20;
@@ -119,7 +124,7 @@ pub const TAB_BG_ACTIVE: &str = "#252628";
 pub const TAB_BG_HOVER: &str = "#1C1C1D";
 
 /// Active tab indicator color
-pub const TAB_INDICATOR_COLOR: &str = "#266FCF";
+pub const TAB_INDICATOR_COLOR: &str = "#2A7CE6";
 
 /// Current line highlight background
 pub const CURRENT_LINE_BG: &str = "rgba(178,255,34,0.15)";
@@ -188,6 +193,118 @@ pub const TERMINAL_LINE_HEIGHT: f32 = 20.0;
 pub const TERMINAL_SCROLLBAR_WIDTH: u16 = 8;
 pub const TERMINAL_TITLEBAR_HEIGHT: u16 = 32;
 
+// =============================================================================
+// VIBE SCREEN DIMENSIONS (from Figma node 262:7668)
+// =============================================================================
+
+/// Vibe screen width - exact from Figma
+pub const VIBE_SCREEN_WIDTH: u16 = 1543;
+
+/// Vibe screen height - exact from Figma
+pub const VIBE_SCREEN_HEIGHT: u16 = 929;
+
+/// Vibe screen background color
+pub const VIBE_SCREEN_BG: &str = "#141415";
+
+/// Vibe screen border color
+pub const VIBE_SCREEN_BORDER: &str = "#2E2F31";
+
+/// Vibe screen corner radius
+pub const VIBE_SCREEN_RADIUS: f32 = 24.0;
+
+/// Vibe header height
+pub const VIBE_HEADER_HEIGHT: u16 = 56;
+
+/// Vibe content area height
+pub const VIBE_CONTENT_HEIGHT: u16 = 831;
+
+/// Vibe footer height
+pub const VIBE_FOOTER_HEIGHT: u16 = 42;
+
+/// Vibe drop shadow color (rgba(38,36,37,0.38))
+pub const VIBE_DROP_SHADOW_COLOR: &str = "rgba(38,36,37,0.38)";
+
+/// Vibe drop shadow offset Y
+pub const VIBE_DROP_SHADOW_OFFSET_Y: f32 = 4.0;
+
+/// Vibe drop shadow blur radius
+pub const VIBE_DROP_SHADOW_BLUR: f32 = 26.0;
+
+/// Vibe inner shadow color (rgba(25,23,24,0.2))
+pub const VIBE_INNER_SHADOW_COLOR: &str = "rgba(25,23,24,0.2)";
+
+/// Vibe inner shadow blur radius
+pub const VIBE_INNER_SHADOW_BLUR: f32 = 13.1;
+
+// =============================================================================
+// SOURCE CONTROL PANEL DIMENSIONS (from Figma node 262:5945)
+// =============================================================================
+
+/// Source control panel width - exact from Figma
+pub const SOURCE_CONTROL_PANEL_WIDTH: u16 = 1543;
+
+/// Source control panel height - exact from Figma
+pub const SOURCE_CONTROL_PANEL_HEIGHT: u16 = 929;
+
+/// Source control header height
+pub const SOURCE_CONTROL_HEADER_HEIGHT: u16 = 56;
+
+/// Source control sidebar width
+pub const SOURCE_CONTROL_SIDEBAR_WIDTH: u16 = 40;
+
+/// Empty state illustration size
+pub const EMPTY_STATE_ICON_SIZE: u16 = 64;
+
+// =============================================================================
+// MODEL SELECTOR DIMENSIONS (from Figma node 2522:78629)
+// =============================================================================
+
+/// Model selector container width - exact from Figma
+pub const MODEL_SELECTOR_WIDTH: u16 = 280;
+
+/// Model selector container height
+pub const MODEL_SELECTOR_HEIGHT: u16 = 400;
+
+/// Category tab height - exact from Figma (32px)
+pub const MODEL_SELECTOR_TAB_HEIGHT: u16 = 32;
+
+/// Reasoning level slider width - exact from Figma (200px)
+pub const MODEL_SELECTOR_SLIDER_WIDTH: u16 = 200;
+
+/// Model selector dropdown width (from Figma: 300px)
+pub const MODEL_SELECTOR_DROPDOWN_WIDTH: u16 = 300;
+
+/// Model selector item height - exact from Figma (32px)
+pub const MODEL_SELECTOR_ITEM_HEIGHT: u16 = 32;
+
+/// Model icon size - exact from Figma (16x16)
+pub const MODEL_ICON_SIZE: u16 = 16;
+
+// =============================================================================
+// MODAL/POPUP DIMENSIONS
+// =============================================================================
+
+/// Default modal width in pixels
+pub const MODAL_DEFAULT_WIDTH: u16 = 400;
+
+/// Modal padding in pixels
+pub const MODAL_PADDING: u16 = 24;
+
+/// Modal title height in pixels
+pub const MODAL_TITLE_HEIGHT: u16 = 24;
+
+/// Modal action button height in pixels
+pub const MODAL_ACTION_HEIGHT: u16 = 40;
+
+/// Modal action button spacing in pixels
+pub const MODAL_ACTION_SPACING: u16 = 12;
+
+/// Modal backdrop color (semi-transparent black)
+pub const MODAL_BACKDROP_COLOR: &str = "rgba(0,0,0,0.5)";
+
+/// Modal destructive action color (reuses TERMINAL_RED)
+pub const MODAL_DESTRUCTIVE_COLOR: &str = "#EF4444";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,6 +314,7 @@ mod tests {
         assert!(BG_PRIMARY.starts_with('#'));
         assert!(ACCENT_BLUE.starts_with('#'));
         assert!(TEXT_PRIMARY.starts_with('#'));
+        assert!(ACCENT_PURPLE.starts_with('#'));
     }
 
     #[test]
@@ -239,10 +357,10 @@ mod tests {
 
     #[test]
     fn sidebar_container_dimensions_match_figma() {
-        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 32, "Sidebar width must be 32px");
+        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 40, "Sidebar width must be 40px");
         assert_eq!(
-            SIDEBAR_CONTAINER_HEIGHT, 472,
-            "Sidebar height must be 472px"
+            SIDEBAR_CONTAINER_HEIGHT, 480,
+            "Sidebar height must be 480px"
         );
     }
 
@@ -261,5 +379,69 @@ mod tests {
         assert!(CHAT_BUBBLE_BG.starts_with('#'));
         assert!(SEND_BUTTON_BG.starts_with('#'));
         assert!(SEND_BUTTON_BORDER.starts_with("rgba"));
+    }
+
+    #[test]
+    fn vibe_screen_dimensions_match_figma() {
+        assert_eq!(VIBE_SCREEN_WIDTH, 1543, "Vibe screen width must be 1543px");
+        assert_eq!(VIBE_SCREEN_HEIGHT, 929, "Vibe screen height must be 929px");
+        assert_eq!(VIBE_SCREEN_RADIUS, 24.0, "Vibe screen radius must be 24px");
+    }
+
+    #[test]
+    fn vibe_screen_colors_match_figma() {
+        assert_eq!(
+            VIBE_SCREEN_BG, "#141415",
+            "Vibe screen background must be #141415"
+        );
+        assert_eq!(
+            VIBE_SCREEN_BORDER, "#2E2F31",
+            "Vibe screen border must be #2E2F31"
+        );
+    }
+
+    #[test]
+    fn vibe_screen_layout_heights_match_figma() {
+        let total = VIBE_HEADER_HEIGHT + VIBE_CONTENT_HEIGHT + VIBE_FOOTER_HEIGHT;
+        assert_eq!(
+            total, VIBE_SCREEN_HEIGHT,
+            "Header + Content + Footer must equal screen height"
+        );
+        assert_eq!(VIBE_HEADER_HEIGHT, 56, "Header must be 56px");
+        assert_eq!(VIBE_CONTENT_HEIGHT, 831, "Content must be 831px");
+        assert_eq!(VIBE_FOOTER_HEIGHT, 42, "Footer must be 42px");
+    }
+
+    #[test]
+    fn vibe_shadow_colors_format() {
+        assert!(
+            VIBE_DROP_SHADOW_COLOR.starts_with("rgba"),
+            "Drop shadow must be rgba format"
+        );
+        assert!(
+            VIBE_INNER_SHADOW_COLOR.starts_with("rgba"),
+            "Inner shadow must be rgba format"
+        );
+        assert!(
+            VIBE_DROP_SHADOW_COLOR.contains("0.38"),
+            "Drop shadow alpha must be 0.38"
+        );
+        assert!(
+            VIBE_INNER_SHADOW_COLOR.contains("0.2"),
+            "Inner shadow alpha must be 0.2"
+        );
+    }
+
+    #[test]
+    fn vibe_shadow_params_match_figma() {
+        assert_eq!(
+            VIBE_DROP_SHADOW_OFFSET_Y, 4.0,
+            "Drop shadow offset Y must be 4px"
+        );
+        assert_eq!(VIBE_DROP_SHADOW_BLUR, 26.0, "Drop shadow blur must be 26px");
+        assert_eq!(
+            VIBE_INNER_SHADOW_BLUR, 13.1,
+            "Inner shadow blur must be 13.1px"
+        );
     }
 }

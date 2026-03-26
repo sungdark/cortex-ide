@@ -1,0 +1,265 @@
+.cortex-panel-animations {
+  --panel-enter-duration: 200ms;
+  --panel-exit-duration: 150ms;
+  --panel-easing-enter: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --panel-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --panel-shadow: 0px 4px 26px 15px rgba(38, 36, 37, 0.38), inset 0px 0px 13px 6px rgba(26, 24, 25, 0.2);
+}
+
+/* Panel entrance animation */
+@keyframes cortex-panel-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Panel exit animation */
+@keyframes cortex-panel-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+/* Panel slide in from right */
+@keyframes cortex-panel-slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Panel slide out to right */
+@keyframes cortex-panel-slide-out-right {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Panel slide in from bottom */
+@keyframes cortex-panel-slide-in-bottom {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Panel slide out to bottom */
+@keyframes cortex-panel-slide-out-bottom {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* Fade in */
+@keyframes cortex-panel-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Fade out */
+@keyframes cortex-panel-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Scale in */
+@keyframes cortex-panel-scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Scale out */
+@keyframes cortex-panel-scale-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Pulse effect for notifications */
+@keyframes cortex-panel-pulse {
+  0%, 100% {
+    box-shadow: var(--panel-shadow);
+  }
+  50% {
+    box-shadow: var(--panel-shadow), 0 0 0 4px var(--cortex-accent-muted);
+  }
+}
+
+/* Entrance classes */
+.cortex-panel-enter {
+  animation: cortex-panel-enter var(--panel-enter-duration, 200ms) var(--panel-easing-enter, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+}
+
+.cortex-panel-slide-in-right {
+  animation: cortex-panel-slide-in-right var(--panel-enter-duration, 200ms) var(--panel-easing-enter, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+}
+
+.cortex-panel-slide-in-bottom {
+  animation: cortex-panel-slide-in-bottom var(--panel-enter-duration, 200ms) var(--panel-easing-enter, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+}
+
+.cortex-panel-fade-in {
+  animation: cortex-panel-fade-in var(--panel-enter-duration, 200ms) ease-out forwards;
+}
+
+.cortex-panel-scale-in {
+  animation: cortex-panel-scale-in var(--panel-enter-duration, 200ms) var(--panel-easing-enter, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+}
+
+/* Exit classes */
+.cortex-panel-exit {
+  animation: cortex-panel-exit var(--panel-exit-duration, 150ms) var(--panel-easing-exit, cubic-bezier(0.4, 0, 1, 1)) forwards;
+}
+
+.cortex-panel-slide-out-right {
+  animation: cortex-panel-slide-out-right var(--panel-exit-duration, 150ms) var(--panel-easing-exit, cubic-bezier(0.4, 0, 1, 1)) forwards;
+}
+
+.cortex-panel-slide-out-bottom {
+  animation: cortex-panel-slide-out-bottom var(--panel-exit-duration, 150ms) var(--panel-easing-exit, cubic-bezier(0.4, 0, 1, 1)) forwards;
+}
+
+.cortex-panel-fade-out {
+  animation: cortex-panel-fade-out var(--panel-exit-duration, 150ms) ease-in forwards;
+}
+
+.cortex-panel-scale-out {
+  animation: cortex-panel-scale-out var(--panel-exit-duration, 150ms) var(--panel-easing-exit, cubic-bezier(0.4, 0, 1, 1)) forwards;
+}
+
+/* Pulse effect */
+.cortex-panel-pulse {
+  animation: cortex-panel-pulse 2s ease-in-out infinite;
+}
+
+/* Staggered children animation */
+@keyframes cortex-panel-child-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cortex-panel-stagger-children > * {
+  animation: cortex-panel-child-enter 150ms ease-out forwards;
+  opacity: 0;
+}
+
+.cortex-panel-stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.cortex-panel-stagger-children > *:nth-child(2) { animation-delay: 25ms; }
+.cortex-panel-stagger-children > *:nth-child(3) { animation-delay: 50ms; }
+.cortex-panel-stagger-children > *:nth-child(4) { animation-delay: 75ms; }
+.cortex-panel-stagger-children > *:nth-child(5) { animation-delay: 100ms; }
+.cortex-panel-stagger-children > *:nth-child(6) { animation-delay: 125ms; }
+.cortex-panel-stagger-children > *:nth-child(7) { animation-delay: 150ms; }
+.cortex-panel-stagger-children > *:nth-child(8) { animation-delay: 175ms; }
+.cortex-panel-stagger-children > *:nth-child(9) { animation-delay: 200ms; }
+.cortex-panel-stagger-children > *:nth-child(10) { animation-delay: 225ms; }
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .cortex-panel-enter,
+  .cortex-panel-exit,
+  .cortex-panel-slide-in-right,
+  .cortex-panel-slide-out-right,
+  .cortex-panel-slide-in-bottom,
+  .cortex-panel-slide-out-bottom,
+  .cortex-panel-fade-in,
+  .cortex-panel-fade-out,
+  .cortex-panel-scale-in,
+  .cortex-panel-scale-out,
+  .cortex-panel-pulse,
+  .cortex-panel-stagger-children > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Loading spinner animation */
+@keyframes cortex-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cortex-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cortex-border-default);
+  border-top-color: var(--cortex-accent-primary);
+  border-radius: 50%;
+  animation: cortex-spinner 1s linear infinite;
+}
+
+/* Shimmer effect for loading states */
+@keyframes cortex-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cortex-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--cortex-bg-tertiary) 0%,
+    var(--cortex-bg-hover) 50%,
+    var(--cortex-bg-tertiary) 100%
+  );
+  background-size: 200% 100%;
+  animation: cortex-shimmer 1.5s ease-in-out infinite;
+}

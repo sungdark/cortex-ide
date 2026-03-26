@@ -4,7 +4,7 @@
 //! - Tab bar height: 32px (TAB_HEIGHT)
 //! - Tab gap: 2px (SPACE_2)
 //! - Active tab bg: #252628 (BG_ELEVATED)
-//! - Active indicator: 2px #266FCF (TAB_INDICATOR_COLOR)
+//! - Active indicator: 2px #2A7CE6 (TAB_INDICATOR_COLOR)
 //! - Inactive/hover: #1C1C1D (TAB_BG_HOVER)
 //! - Editor bg: #141415 (BG_PRIMARY)
 

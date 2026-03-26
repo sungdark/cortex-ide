@@ -349,8 +349,14 @@ impl GitPanel {
             .width(Length::Fill);
 
         // ACCENT_LIME commit button - exact Figma spec
+        // Enabled: #B2FF22 background with #141415 dark text
+        // Disabled: BORDER_DEFAULT background with TEXT_SECONDARY text
         let accent_lime = Color::parse(ACCENT_LIME).unwrap_or(Color::from_rgb8(0xB2, 0xFF, 0x22));
         let dark_text = Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15));
+        let border_default =
+            Color::parse(BORDER_DEFAULT).unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31));
+        let text_secondary =
+            Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F));
 
         let commit_button = button(text("Commit").size(13))
             .on_press_maybe(if self.commit.is_valid() {
@@ -360,29 +366,56 @@ impl GitPanel {
             })
             .padding([SPACE_8, SPACE_16])
             .style(move |_theme: &Theme, status: button::Status| {
-                let bg = match status {
-                    button::Status::Hovered => Color::from_rgb(
-                        accent_lime.r * 0.92,
-                        accent_lime.g * 0.92,
-                        accent_lime.b * 0.92,
-                    ),
-                    button::Status::Pressed => Color::from_rgb(
-                        accent_lime.r * 0.85,
-                        accent_lime.g * 0.85,
-                        accent_lime.b * 0.85,
-                    ),
-                    _ => accent_lime,
-                };
-
-                button::Style {
-                    background: Some(Background::Color(bg)),
-                    text_color: dark_text,
-                    border: Border {
-                        radius: RADIUS_8.into(),
-                        width: 0.0,
-                        color: Color::TRANSPARENT,
+                match status {
+                    button::Status::Disabled => button::Style {
+                        background: Some(Background::Color(border_default)),
+                        text_color: text_secondary,
+                        border: Border {
+                            radius: RADIUS_8.into(),
+                            width: 0.0,
+                            color: Color::TRANSPARENT,
+                        },
+                        ..Default::default()
                     },
-                    ..Default::default()
+                    button::Status::Hovered => button::Style {
+                        background: Some(Background::Color(Color::from_rgb(
+                            accent_lime.r * 0.92,
+                            accent_lime.g * 0.92,
+                            accent_lime.b * 0.92,
+                        ))),
+                        text_color: dark_text,
+                        border: Border {
+                            radius: RADIUS_8.into(),
+                            width: 0.0,
+                            color: Color::TRANSPARENT,
+                        },
+                        ..Default::default()
+                    },
+                    button::Status::Pressed => button::Style {
+                        background: Some(Background::Color(Color::from_rgb(
+                            accent_lime.r * 0.85,
+                            accent_lime.g * 0.85,
+                            accent_lime.b * 0.85,
+                        ))),
+                        text_color: dark_text,
+                        border: Border {
+                            radius: RADIUS_8.into(),
+                            width: 0.0,
+                            color: Color::TRANSPARENT,
+                        },
+                        ..Default::default()
+                    },
+                    _ => button::Style {
+                        // Active state - ACCENT_LIME (#B2FF22)
+                        background: Some(Background::Color(accent_lime)),
+                        text_color: dark_text,
+                        border: Border {
+                            radius: RADIUS_8.into(),
+                            width: 0.0,
+                            color: Color::TRANSPARENT,
+                        },
+                        ..Default::default()
+                    },
                 }
             });
 

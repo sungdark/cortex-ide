@@ -1,16 +1,17 @@
-use iced::widget::{container, text};
+use iced::widget::{container, svg};
 use iced::{Element, Length};
 
-use crate::theme::tokens::{ICON_DEFAULT, ICON_SELECTED, SIDEBAR_ITEM_SIZE};
+use super::icons_svg::IconName;
+use crate::theme::tokens::{ICON_DEFAULT, ICON_SELECTED, SIDEBAR_ICON_SIZE, SIDEBAR_ITEM_SIZE};
 
 #[derive(Debug, Clone)]
 pub struct SidebarIcon {
-    icon: char,
+    icon: IconName,
     selected: bool,
 }
 
 impl SidebarIcon {
-    pub fn new(icon: char) -> Self {
+    pub fn new(icon: IconName) -> Self {
         Self {
             icon,
             selected: false,
@@ -22,6 +23,10 @@ impl SidebarIcon {
         self
     }
 
+    pub fn is_selected(&self) -> bool {
+        self.selected
+    }
+
     pub fn view<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let color = if self.selected {
             ICON_SELECTED
@@ -29,14 +34,19 @@ impl SidebarIcon {
             ICON_DEFAULT
         };
 
-        container(text(self.icon).size(18 as f32).style(move |_theme| {
-            text::Style {
-                color: Some(
-                    iced::Color::parse(color)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                ),
-            }
-        }))
+        let svg_handle = svg::Handle::from_memory(
+            self.icon
+                .svg()
+                .replace("currentColor", color)
+                .as_bytes()
+                .to_vec(),
+        );
+
+        container(
+            svg(svg_handle)
+                .width(Length::Fixed(SIDEBAR_ICON_SIZE as f32))
+                .height(Length::Fixed(SIDEBAR_ICON_SIZE as f32)),
+        )
         .width(Length::Fixed(SIDEBAR_ITEM_SIZE as f32))
         .height(Length::Fixed(SIDEBAR_ITEM_SIZE as f32))
         .align_x(iced::Alignment::Center)
@@ -54,19 +64,19 @@ mod tests {
 
     #[test]
     fn test_sidebar_icon_new() {
-        let icon = SidebarIcon::new('📁');
+        let icon = SidebarIcon::new(IconName::Folder);
         assert!(!icon.selected);
     }
 
     #[test]
     fn test_sidebar_icon_selected() {
-        let icon = SidebarIcon::new('📁').selected();
+        let icon = SidebarIcon::new(IconName::Folder).selected();
         assert!(icon.selected);
     }
 
     #[test]
     fn test_sidebar_icon_view() {
-        let icon = SidebarIcon::new('📁');
+        let icon = SidebarIcon::new(IconName::Folder);
         let _view: Element<'_, ()> = icon.view();
     }
 }

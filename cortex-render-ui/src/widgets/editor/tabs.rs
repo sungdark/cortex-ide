@@ -4,7 +4,7 @@
 //! - Tab gap: 2px (SPACE_2)
 //! - Tab height: 32px
 //! - Active tab bg: #252628
-//! - Active tab border-bottom: 2px #266FCF
+//! - Active tab border-bottom: 2px #2A7CE6
 //! - Inactive tab: transparent bg
 //! - Hover: #1C1C1D
 //! - Close button: ×, color #8C8D8F, hover #FCFCFC

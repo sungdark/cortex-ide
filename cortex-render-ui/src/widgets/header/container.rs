@@ -1,6 +1,6 @@
 use crate::theme::tokens::{
-    ACCENT_BLUE, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_10, RADIUS_12, RADIUS_6, SPACE_12,
-    SPACE_44, TOGGLE_HEIGHT, TOGGLE_SEGMENT_WIDTH,
+    ACCENT_BLUE, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_10, RADIUS_12, RADIUS_6, SPACE_44,
+    SPACE_8, TOGGLE_HEIGHT, TOGGLE_SEGMENT_WIDTH,
 };
 use iced::border::Radius;
 use iced::widget::{container, row, text};
@@ -8,7 +8,7 @@ use iced::{Background, Border, Color, Element, Length, Theme};
 
 pub const HEADER_HEIGHT: u16 = 56;
 pub const HEADER_GAP: u16 = SPACE_44;
-pub const LEFT_SECTION_GAP: u16 = SPACE_12;
+pub const LEFT_SECTION_GAP: u16 = SPACE_8;
 pub const TOGGLE_WIDTH: u16 = 92;
 pub const INDICATOR_WIDTH: u16 = 42;
 pub const INDICATOR_HEIGHT: u16 = 28;

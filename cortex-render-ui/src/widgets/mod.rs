@@ -1,10 +1,15 @@
 pub mod chat;
 pub mod debug;
+pub mod dropdown;
 pub mod editor;
 pub mod extensions;
 pub mod git;
+pub mod git_full;
 pub mod header;
+pub mod modal;
+pub mod model_selector;
 pub mod sidebar;
+pub mod source_control;
 
 pub use chat::{
     ChatInput, ChatMessage, ChatPanel, ChatRole, InlineTerminal, MessageBubble, VibeSidebar,
@@ -13,6 +18,7 @@ pub use debug::{
     Breakpoint, BreakpointsState, CallStackFrame, CallStackState, DebugPanel, DebugPanelMessage,
     VariablesState, WatchExpression, WatchState,
 };
+pub use dropdown::{Dropdown, DropdownItem, DropdownMessage, DROPDOWN_ITEM_HEIGHT};
 pub use editor::{
     gutter::{FoldRegion, FoldState, Gutter, GutterMessage, GutterState},
     minimap::{Minimap, MinimapMessage, MinimapState},
@@ -27,7 +33,16 @@ pub use extensions::{
     MarketplaceState,
 };
 pub use git::{CommitState, GitFile, GitFileStatus, GitPanel, GitPanelMessage, GitStatusState};
+pub use git_full::{
+    BranchSelector, CommitAuthor, CommitInfo, DiffFile, DiffHunk, DiffLine, DiffLineType,
+    DiffMessage, DiffState, DiffViewer, GitFullPanel, GitPanelMessage as GitFullPanelMessage,
+    GitPanelView, GitStatusState as GitFullStatusState, GitToolbar, HistoryMessage, HistoryState,
+    HistoryTimeline, HistoryViewMode,
+};
 pub use header::{
     Header, ToggleState, HEADER_GAP, HEADER_HEIGHT, TOGGLE_WIDTH, WINDOW_BUTTON_SIZE,
 };
+pub use modal::{ActionStyle, Modal, ModalAction, ModalMessage};
+pub use model_selector::{ModelCategory, ModelId, ModelInfo, ModelSelector, ReasoningLevel};
 pub use sidebar::{SidebarContainer, SidebarIcon, SidebarItem};
+pub use source_control::{EmptyState, SourceControlMessage, SourceControlPanel};

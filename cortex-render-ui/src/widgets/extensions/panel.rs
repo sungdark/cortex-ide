@@ -3,7 +3,7 @@
 //! Design specifications from Figma:
 //! - Extension card background: #1C1C1D (BG_SURFACE)
 //! - Extension card border radius: 12px (RADIUS_12)
-//! - Install button: ACCENT_BLUE (#266FCF)
+//! - Install button: ACCENT_BLUE (#2A7CE6)
 //! - Search bar with filter controls
 
 use crate::theme::tokens::{
@@ -532,7 +532,7 @@ mod tests {
 
     #[test]
     fn install_button_uses_accent_blue() {
-        assert_eq!(ACCENT_BLUE, "#266FCF");
+        assert_eq!(ACCENT_BLUE, "#2A7CE6");
     }
 
     #[test]
@@ -667,7 +667,7 @@ mod tests {
     fn extensions_panel_tokens_match_figma() {
         assert_eq!(BG_PRIMARY, "#141415");
         assert_eq!(BG_SURFACE, "#1C1C1D");
-        assert_eq!(ACCENT_BLUE, "#266FCF");
+        assert_eq!(ACCENT_BLUE, "#2A7CE6");
         assert_eq!(BORDER_DEFAULT, "#2E2F31");
         assert_eq!(TEXT_PRIMARY, "#FCFCFC");
         assert_eq!(TEXT_SECONDARY, "#8C8D8F");
