@@ -12,7 +12,9 @@ use iced::window;
 fn main() -> iced::Result {
     iced::application("Cortex IDE", CortexApp::update, CortexApp::view)
         .window(window::Settings {
-            size: iced::Size::new(1200.0, 800.0),
+            size: iced::Size::new(1920.0, 1080.0),
+            position: window::Position::default(),
+            resizable: true,
             ..Default::default()
         })
         .theme(CortexApp::theme)
