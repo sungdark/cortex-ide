@@ -1,7 +1,7 @@
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
-    FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SystemMessage,
-    TerminalMessage,
+    FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SidebarSection,
+    SystemMessage, TerminalMessage,
 };
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
@@ -23,6 +23,7 @@ pub struct CortexApp {
     debug_state: DebugState,
     git_state: GitStatusState,
     focus_state: FocusState,
+    active_sidebar_section: SidebarSection,
 }
 
 #[derive(Debug, Default)]
@@ -85,6 +86,7 @@ impl Default for CortexApp {
             debug_state: DebugState::default(),
             git_state: GitStatusState::default(),
             focus_state: FocusState::default(),
+            active_sidebar_section: SidebarSection::Explorer,
         }
     }
 }
