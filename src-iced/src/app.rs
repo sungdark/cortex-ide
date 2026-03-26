@@ -911,4 +911,77 @@ mod tests {
         assert_eq!(state.buffer.cursor().line, 1);
         assert_eq!(state.buffer.cursor().column, 2);
     }
+
+    #[test]
+    fn default_sidebar_section_is_explorer() {
+        let app = CortexApp::default();
+        assert_eq!(app.active_sidebar_section, SidebarSection::Explorer);
+    }
+
+    #[test]
+    fn set_section_updates_state() {
+        let mut app = CortexApp::default();
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::SetSection {
+            section: SidebarSection::SourceControl,
+        }));
+        assert_eq!(app.active_sidebar_section, SidebarSection::SourceControl);
+    }
+
+    #[test]
+    fn home_resets_to_explorer() {
+        let mut app = CortexApp::default();
+        app.active_sidebar_section = SidebarSection::Search;
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::Home));
+        assert_eq!(app.active_sidebar_section, SidebarSection::Explorer);
+    }
+
+    #[test]
+    fn sidebar_section_equality() {
+        assert_ne!(SidebarSection::Explorer, SidebarSection::Search);
+        assert_ne!(SidebarSection::SourceControl, SidebarSection::AI);
+        assert_ne!(SidebarSection::Outline, SidebarSection::Tests);
+        assert_eq!(SidebarSection::Explorer, SidebarSection::Explorer);
+    }
+
+    #[test]
+    fn set_section_to_all_variants() {
+        let mut app = CortexApp::default();
+
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::SetSection {
+            section: SidebarSection::Search,
+        }));
+        assert_eq!(app.active_sidebar_section, SidebarSection::Search);
+
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::SetSection {
+            section: SidebarSection::Outline,
+        }));
+        assert_eq!(app.active_sidebar_section, SidebarSection::Outline);
+
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::SetSection {
+            section: SidebarSection::AI,
+        }));
+        assert_eq!(app.active_sidebar_section, SidebarSection::AI);
+
+        let _ = app.update(AppMessage::Sidebar(SidebarAction::SetSection {
+            section: SidebarSection::Tests,
+        }));
+        assert_eq!(app.active_sidebar_section, SidebarSection::Tests);
+    }
+
+    #[test]
+    fn home_works_from_all_sections() {
+        for section in [
+            SidebarSection::Explorer,
+            SidebarSection::Search,
+            SidebarSection::SourceControl,
+            SidebarSection::Outline,
+            SidebarSection::AI,
+            SidebarSection::Tests,
+        ] {
+            let mut app = CortexApp::default();
+            app.active_sidebar_section = section;
+            let _ = app.update(AppMessage::Sidebar(SidebarAction::Home));
+            assert_eq!(app.active_sidebar_section, SidebarSection::Explorer);
+        }
+    }
 }
