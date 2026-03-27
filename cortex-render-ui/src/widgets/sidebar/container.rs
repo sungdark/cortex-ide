@@ -45,16 +45,15 @@ impl SidebarContainer {
             .padding(4.0)
             .align_x(iced::Alignment::Center)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_SURFACE,
+                ))),
                 border: iced::Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_HOVER)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x3C, 0x3D, 0x40)),
+                    color: crate::theme::tokens::parse_color(BORDER_HOVER),
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()

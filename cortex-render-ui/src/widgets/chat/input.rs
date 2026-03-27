@@ -1,5 +1,5 @@
 use iced::widget::{button, container, row, text, text_input};
-use iced::{Element, Length};
+use iced::{Color, Element, Length};
 
 use crate::theme::tokens::{
     BG_SURFACE, BORDER_DEFAULT, CHAT_INPUT_WIDTH, FONT_SIZE_BODY, RADIUS_12, RADIUS_16,
@@ -10,6 +10,18 @@ use crate::theme::tokens::{
 pub enum ChatInputMessage {
     InputChanged(String),
     Send,
+}
+
+fn parse_color(hex: &str) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0xFC);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0xFC);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0xFC);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::from_rgb8(0xFC, 0xFC, 0xFC)
+    }
 }
 
 pub struct ChatInput {
@@ -52,45 +64,40 @@ impl ChatInput {
                     .width(Length::Fixed(SEND_BUTTON_SIZE as f32))
                     .height(Length::Fixed(SEND_BUTTON_SIZE as f32))
                     .style(|_theme| container::Style {
-                        background: Some(iced::Background::Color(
-                            iced::Color::parse(SEND_BUTTON_BG)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
-                        )),
+                        background: Some(iced::Background::Color(parse_color(SEND_BUTTON_BG))),
                         border: iced::Border {
                             radius: RADIUS_16.into(),
                             width: 1.0,
-                            color: iced::Color::from_rgba8(255, 255, 255, 0.16),
+                            color: Color::from_rgba8(255, 255, 255, 0.16),
                         },
+                        snap: true,
                         ..Default::default()
                     }),
             )
             .on_press(ChatInputMessage::Send)
             .padding(0)
             .style(|_theme, _status| button::Style {
-                background: Some(iced::Background::Color(iced::Color::TRANSPARENT)),
+                background: Some(iced::Background::Color(Color::TRANSPARENT)),
                 ..Default::default()
             }),
         )
         .width(Length::Fixed(SEND_BUTTON_SIZE as f32))
         .height(Length::Fixed(SEND_BUTTON_SIZE as f32));
 
-        let content = row![input_field, send_button].spacing(SPACE_12);
+        let content = row![input_field, send_button].spacing(SPACE_12 as f32);
 
         container(content)
             .padding(SPACE_12)
             .width(Length::Fixed(CHAT_INPUT_WIDTH as f32))
             .height(Length::Shrink)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(iced::Background::Color(parse_color(BG_SURFACE))),
                 border: iced::Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: parse_color(BORDER_DEFAULT),
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()

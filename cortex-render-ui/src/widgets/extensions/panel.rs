@@ -7,8 +7,8 @@
 //! - Search bar with filter controls
 
 use crate::theme::tokens::{
-    ACCENT_BLUE, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, RADIUS_8, RADIUS_12,
-    SPACE_4, SPACE_8, SPACE_12, SPACE_16, TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color_or, ACCENT_BLUE, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, RADIUS_12,
+    RADIUS_8, SPACE_12, SPACE_16, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -141,9 +141,13 @@ impl ExtensionCard {
 
     pub fn view(&self) -> Element<'_, ExtensionsPanelMessage> {
         let name = text(&self.extension.name).size(FONT_SIZE_BODY);
-        let publisher = text(&self.extension.publisher)
-            .size(11)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+        let publisher =
+            text(&self.extension.publisher)
+                .size(11)
+                .color(crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ));
 
         let action_btn = button(text(self.extension.status.button_label()).size(12))
             .on_press(ExtensionsPanelMessage::ToggleExtension(
@@ -151,9 +155,11 @@ impl ExtensionCard {
             ))
             .padding([SPACE_8, SPACE_12])
             .style(|_theme: &Theme, status: button::Status| {
-                let accent =
-                    Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgb8(0x26, 0x6F, 0xCF));
-                let text_color = Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE);
+                let accent = crate::theme::tokens::parse_color_or(
+                    ACCENT_BLUE,
+                    Color::from_rgb8(0x26, 0x6F, 0xCF),
+                );
+                let text_color = crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE);
 
                 let bg = match status {
                     button::Status::Hovered => {
@@ -184,7 +190,10 @@ impl ExtensionCard {
         let stats_row = row![
             text(self.extension.display_downloads())
                 .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F))),
+                .color(parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F)
+                )),
             text("★".repeat(self.extension.rating as usize))
                 .size(11)
                 .color(Color::from_rgb8(0xFB, 0xBF, 0x24)),
@@ -335,15 +344,18 @@ impl ExtensionsPanel {
             .on_press(ExtensionsPanelMessage::ToggleInstalledOnly)
             .padding([SPACE_8, SPACE_12])
             .style(|_theme: &Theme, _status: button::Status| button::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
-                text_color: Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
+                text_color: crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             });
@@ -358,15 +370,20 @@ impl ExtensionsPanel {
         let name = text(&ext.name).size(FONT_SIZE_BODY);
         let publisher = text(&ext.publisher)
             .size(11)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         let action_btn = button(text(ext.status.button_label()).size(12))
             .on_press(ExtensionsPanelMessage::ToggleExtension(ext.id.clone()))
             .padding([SPACE_8, SPACE_12])
             .style(|_theme: &Theme, status: button::Status| {
-                let accent =
-                    Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgb8(0x26, 0x6F, 0xCF));
-                let text_color = Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE);
+                let accent = crate::theme::tokens::parse_color_or(
+                    ACCENT_BLUE,
+                    Color::from_rgb8(0x26, 0x6F, 0xCF),
+                );
+                let text_color = crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE);
 
                 let bg = match status {
                     button::Status::Hovered => {
@@ -395,9 +412,10 @@ impl ExtensionsPanel {
             .align_y(Alignment::Center);
 
         let stats_row = row![
-            text(ext.display_downloads())
-                .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F))),
+            text(ext.display_downloads()).size(11).color(parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F)
+            )),
             text("★".repeat(ext.rating as usize))
                 .size(11)
                 .color(Color::from_rgb8(0xFB, 0xBF, 0x24)),
@@ -414,14 +432,17 @@ impl ExtensionsPanel {
         container(card_content)
             .width(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })
@@ -443,14 +464,18 @@ impl ExtensionsPanel {
             } else {
                 "No matching extensions"
             };
-            ext_list = ext_list.push(
-                container(text(empty_text).size(13).color(
-                    Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                ))
-                .padding(SPACE_16)
-                .width(Length::Fill)
-                .align_x(iced::alignment::Horizontal::Center),
-            );
+            ext_list =
+                ext_list.push(
+                    container(text(empty_text).size(13).color(
+                        crate::theme::tokens::parse_color_or(
+                            TEXT_SECONDARY,
+                            Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                        ),
+                    ))
+                    .padding(SPACE_16)
+                    .width(Length::Fill)
+                    .align_x(iced::alignment::Horizontal::Center),
+                );
         }
 
         let content = column![search, scrollable(ext_list)]
@@ -462,17 +487,21 @@ impl ExtensionsPanel {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 text_color: None,
                 border: Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 shadow: Default::default(),
+                snap: true,
             })
             .into()
     }

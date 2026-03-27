@@ -1,3 +1,5 @@
+use iced::Color;
+
 pub const BG_PRIMARY: &str = "#141415";
 pub const BG_SURFACE: &str = "#1C1C1D";
 pub const BG_ELEVATED: &str = "#252628";
@@ -5,6 +7,33 @@ pub const BG_SEGMENT: &str = "#1A1B1F";
 
 pub const ACCENT_BLUE: &str = "#2A7CE6";
 pub const ACCENT_LIME: &str = "#B2FF22";
+
+/// Parse a hex color string to a Color.
+/// In Iced 0.14, Color::parse was removed, so we implement our own.
+pub fn parse_color(hex: &str) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::BLACK
+    }
+}
+
+/// Parse a hex color string with a fallback color.
+pub fn parse_color_or(hex: &str, fallback: Color) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+        Color::from_rgb8(r, g, b)
+    } else {
+        fallback
+    }
+}
 
 // Button state colors (from Figma VariableIDs)
 pub const ACCENT_PURPLE: &str = "#8A38F5";
@@ -23,13 +52,13 @@ pub const ICON_DEFAULT: &str = "#8C8D8F";
 pub const ICON_SELECTED: &str = "#FCFCFC";
 pub const ICON_ACTION: &str = "#FFFFFF";
 
-pub const SPACE_2: u16 = 2;
-pub const SPACE_4: u16 = 4;
-pub const SPACE_8: u16 = 8;
-pub const SPACE_12: u16 = 12;
-pub const SPACE_16: u16 = 16;
-pub const SPACE_20: u16 = 20;
-pub const SPACE_44: u16 = 44;
+pub const SPACE_2: f32 = 2.0;
+pub const SPACE_4: f32 = 4.0;
+pub const SPACE_8: f32 = 8.0;
+pub const SPACE_12: f32 = 12.0;
+pub const SPACE_16: f32 = 16.0;
+pub const SPACE_20: f32 = 20.0;
+pub const SPACE_44: f32 = 44.0;
 
 pub const RADIUS_4: f32 = 4.0;
 pub const RADIUS_6: f32 = 6.0;
@@ -50,11 +79,11 @@ pub const VIBE_SIDEBAR_HEIGHT: u16 = 831;
 pub const TERMINAL_PANEL_WIDTH: u16 = 419;
 pub const TERMINAL_PANEL_HEIGHT: u16 = 186;
 
-pub const SIDEBAR_CONTAINER_WIDTH: u16 = 40;
-pub const SIDEBAR_CONTAINER_HEIGHT: u16 = 480;
-pub const SIDEBAR_ITEM_SIZE: u16 = 32;
-pub const SIDEBAR_ITEM_SPACING: u16 = 8;
-pub const SIDEBAR_ICON_SIZE: u16 = 20;
+pub const SIDEBAR_CONTAINER_WIDTH: f32 = 40.0;
+pub const SIDEBAR_CONTAINER_HEIGHT: f32 = 480.0;
+pub const SIDEBAR_ITEM_SIZE: f32 = 32.0;
+pub const SIDEBAR_ITEM_SPACING: f32 = 8.0;
+pub const SIDEBAR_ICON_SIZE: f32 = 20.0;
 
 pub const CHAT_BUBBLE_BG: &str = "#2E2F31";
 pub const SEND_BUTTON_BG: &str = "#FCFCFC";
@@ -63,10 +92,10 @@ pub const SEND_BUTTON_BORDER: &str = "rgba(255,255,255,0.16)";
 pub const RADIUS_16: f32 = 16.0;
 pub const RADIUS_24: f32 = 24.0;
 
-pub const SPACE_10: u16 = 10;
-pub const SPACE_24: u16 = 24;
-pub const SPACE_32: u16 = 32;
-pub const SPACE_40: u16 = 40;
+pub const SPACE_10: f32 = 10.0;
+pub const SPACE_24: f32 = 24.0;
+pub const SPACE_32: f32 = 32.0;
+pub const SPACE_40: f32 = 40.0;
 
 pub const FONT_SIZE_CODE: f32 = 12.0;
 pub const FONT_SIZE_BODY: f32 = 14.0;
@@ -241,19 +270,19 @@ pub const VIBE_INNER_SHADOW_BLUR: f32 = 13.1;
 // =============================================================================
 
 /// Source control panel width - exact from Figma
-pub const SOURCE_CONTROL_PANEL_WIDTH: u16 = 1543;
+pub const SOURCE_CONTROL_PANEL_WIDTH: f32 = 1543.0;
 
 /// Source control panel height - exact from Figma
-pub const SOURCE_CONTROL_PANEL_HEIGHT: u16 = 929;
+pub const SOURCE_CONTROL_PANEL_HEIGHT: f32 = 929.0;
 
 /// Source control header height
-pub const SOURCE_CONTROL_HEADER_HEIGHT: u16 = 56;
+pub const SOURCE_CONTROL_HEADER_HEIGHT: f32 = 56.0;
 
 /// Source control sidebar width
-pub const SOURCE_CONTROL_SIDEBAR_WIDTH: u16 = 40;
+pub const SOURCE_CONTROL_SIDEBAR_WIDTH: f32 = 40.0;
 
 /// Empty state illustration size
-pub const EMPTY_STATE_ICON_SIZE: u16 = 64;
+pub const EMPTY_STATE_ICON_SIZE: f32 = 64.0;
 
 // =============================================================================
 // MODEL SELECTOR DIMENSIONS (from Figma node 2522:78629)
@@ -285,19 +314,19 @@ pub const MODEL_ICON_SIZE: u16 = 16;
 // =============================================================================
 
 /// Default modal width in pixels
-pub const MODAL_DEFAULT_WIDTH: u16 = 400;
+pub const MODAL_DEFAULT_WIDTH: f32 = 400.0;
 
 /// Modal padding in pixels
-pub const MODAL_PADDING: u16 = 24;
+pub const MODAL_PADDING: f32 = 24.0;
 
 /// Modal title height in pixels
-pub const MODAL_TITLE_HEIGHT: u16 = 24;
+pub const MODAL_TITLE_HEIGHT: f32 = 24.0;
 
 /// Modal action button height in pixels
-pub const MODAL_ACTION_HEIGHT: u16 = 40;
+pub const MODAL_ACTION_HEIGHT: f32 = 40.0;
 
 /// Modal action button spacing in pixels
-pub const MODAL_ACTION_SPACING: u16 = 12;
+pub const MODAL_ACTION_SPACING: f32 = 12.0;
 
 /// Modal backdrop color (semi-transparent black)
 pub const MODAL_BACKDROP_COLOR: &str = "rgba(0,0,0,0.5)";

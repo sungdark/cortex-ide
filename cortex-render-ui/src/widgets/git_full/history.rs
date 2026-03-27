@@ -6,9 +6,9 @@
 //! - Commit info: hash, message, author, timestamp
 
 use crate::theme::tokens::{
-    ACCENT_BLUE, ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY,
-    FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_8, RADIUS_16, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
-    TERMINAL_YELLOW, TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color_or, ACCENT_BLUE, ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT,
+    FONT_SIZE_BODY, FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16, RADIUS_8, SPACE_12, SPACE_16,
+    SPACE_4, SPACE_8, TERMINAL_YELLOW, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, column, container, row, scrollable, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -290,15 +290,15 @@ impl HistoryTimeline {
         is_selected: bool,
     ) -> Element<'a, HistoryMessage> {
         let _dot_color = if commit.is_head {
-            Color::parse(ACCENT_LIME).unwrap_or(Color::from_rgb8(0xB2, 0xFF, 0x22))
+            crate::theme::tokens::parse_color_or(ACCENT_LIME, Color::from_rgb8(0xB2, 0xFF, 0x22))
         } else if commit.is_merge {
-            Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgb8(0x26, 0x6F, 0xCF))
+            crate::theme::tokens::parse_color_or(ACCENT_BLUE, Color::from_rgb8(0x26, 0x6F, 0xCF))
         } else {
-            Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F))
+            crate::theme::tokens::parse_color_or(TEXT_SECONDARY, Color::from_rgb8(0x8C, 0x8D, 0x8F))
         };
 
         let bg_color = if is_selected {
-            Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D))
+            crate::theme::tokens::parse_color_or(BG_SURFACE, Color::from_rgb8(0x1C, 0x1C, 0x1D))
         } else {
             Color::TRANSPARENT
         };
@@ -306,28 +306,42 @@ impl HistoryTimeline {
         let hash_text = text(&commit.short_hash)
             .size(FONT_SIZE_CODE)
             .font(iced::Font::MONOSPACE)
-            .color(Color::parse(TERMINAL_YELLOW).unwrap_or(Color::from_rgb8(0xFB, 0xBF, 0x24)));
+            .color(crate::theme::tokens::parse_color_or(
+                TERMINAL_YELLOW,
+                Color::from_rgb8(0xFB, 0xBF, 0x24),
+            ));
 
-        let message_text = text(&commit.message)
-            .size(FONT_SIZE_BODY)
-            .color(Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE));
+        let message_text =
+            text(&commit.message)
+                .size(FONT_SIZE_BODY)
+                .color(crate::theme::tokens::parse_color_or(
+                    TEXT_PRIMARY,
+                    Color::WHITE,
+                ));
 
         let author_text = text(commit.author.display_name())
             .size(FONT_SIZE_CAPTION)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         let time_text = text(commit.format_timestamp())
             .size(FONT_SIZE_CAPTION)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         let branch_badge = if let Some(ref branch) = commit.branch {
             Some(
                 container(text(branch).size(FONT_SIZE_CAPTION))
                     .padding([SPACE_4, SPACE_8])
                     .style(move |_theme: &Theme| container::Style {
-                        background: Some(Background::Color(
-                            Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgb8(0x26, 0x6F, 0xCF)),
-                        )),
+                        background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                            ACCENT_BLUE,
+                            Color::from_rgb8(0x26, 0x6F, 0xCF),
+                        ))),
                         text_color: Some(Color::WHITE),
                         border: Border {
                             radius: RADIUS_8.into(),
@@ -356,12 +370,14 @@ impl HistoryTimeline {
             .style(
                 move |_theme: &Theme, _status: button::Status| button::Style {
                     background: Some(Background::Color(bg_color)),
-                    text_color: Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE),
+                    text_color: crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
                     border: Border {
                         radius: RADIUS_8.into(),
                         width: if is_selected { 1.0 } else { 0.0 },
-                        color: Color::parse(BORDER_DEFAULT)
-                            .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                        color: crate::theme::tokens::parse_color_or(
+                            BORDER_DEFAULT,
+                            Color::from_rgb8(0x2E, 0x2F, 0x31),
+                        ),
                     },
                     ..Default::default()
                 },
@@ -373,16 +389,19 @@ impl HistoryTimeline {
         let filtered = self.state.filtered_commits();
 
         let items: Vec<Element<'_, HistoryMessage>> = if filtered.is_empty() {
-            vec![
-                container(text("No commits found").size(FONT_SIZE_BODY).color(
-                    Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                ))
-                .width(Length::Fill)
-                .padding(SPACE_16)
-                .align_x(iced::Alignment::Center)
-                .align_y(iced::Alignment::Center)
-                .into(),
-            ]
+            vec![container(
+                text("No commits found")
+                    .size(FONT_SIZE_BODY)
+                    .color(parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    )),
+            )
+            .width(Length::Fill)
+            .padding(SPACE_16)
+            .align_x(iced::Alignment::Center)
+            .align_y(iced::Alignment::Center)
+            .into()]
         } else {
             filtered
                 .into_iter()
@@ -402,9 +421,10 @@ impl HistoryTimeline {
             .height(Length::Fill)
             .padding(SPACE_12)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 border: Border {
                     radius: RADIUS_16.into(),
                     width: 0.0,

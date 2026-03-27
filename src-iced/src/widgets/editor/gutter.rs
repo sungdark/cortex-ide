@@ -275,10 +275,11 @@ impl<Message> canvas::Program<Message> for GutterRenderer {
                     color: num_color,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
-                    horizontal_alignment: iced::alignment::Horizontal::Right,
-                    vertical_alignment: iced::alignment::Vertical::Top,
+                    align_x: iced::alignment::Horizontal::Right.into(),
+                    align_y: iced::alignment::Vertical::Top,
                     shaping: iced::widget::text::Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
 
                 if self.state.breakpoints.contains(&line_idx) {
@@ -298,10 +299,11 @@ impl<Message> canvas::Program<Message> for GutterRenderer {
                             color: colors.text_muted,
                             size: (FONT_SIZE - 2.0).into(),
                             font: Font::MONOSPACE,
-                            horizontal_alignment: iced::alignment::Horizontal::Right,
-                            vertical_alignment: iced::alignment::Vertical::Top,
+                            align_x: iced::alignment::Horizontal::Right.into(),
+                            align_y: iced::alignment::Vertical::Top,
                             shaping: iced::widget::text::Shaping::Basic,
                             line_height: Default::default(),
+                            max_width: f32::MAX,
                         });
                     }
                 }

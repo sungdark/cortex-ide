@@ -366,8 +366,8 @@ impl Marketplace {
         .on_press(MarketplaceMessage::ToggleInstalledOnly)
         .padding([4, 8]);
 
-        let filter_row = row![cat_row, horizontal_space(), installed_toggle]
-            .spacing(8)
+        let filter_row = row![cat_row, Space::new().width(Length::Fill), installed_toggle]
+            .spacing(8.0)
             .align_y(iced::Alignment::Center);
 
         let mut ext_list = column![].spacing(4);
@@ -393,10 +393,10 @@ impl Marketplace {
             let ext_row = row![
                 text(&ext.name).size(13),
                 text(&ext.publisher).size(11).color(colors.text_muted),
-                horizontal_space(),
+                Space::new().width(Length::Fill),
                 action_btn.padding([2, 6]),
             ]
-            .spacing(8)
+            .spacing(8.0)
             .align_y(iced::Alignment::Center);
 
             ext_list = ext_list.push(container(ext_row).padding(8).width(Length::Fill).style(
@@ -411,7 +411,7 @@ impl Marketplace {
             ));
         }
 
-        use iced::widget::horizontal_space;
+        use iced::widget::Space;
 
         let content = column![search, filter_row, scrollable(ext_list)]
             .spacing(8)

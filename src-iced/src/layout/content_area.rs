@@ -23,8 +23,8 @@ use iced::{Element, Length};
 /// - Right: Editor area (fill remaining)
 pub struct ContentArea {
     height: f32,
-    gap: u16,
-    horizontal_padding: u16,
+    gap: f32,
+    horizontal_padding: f32,
 }
 
 impl Default for ContentArea {
@@ -44,17 +44,17 @@ impl ContentArea {
     }
 
     /// Returns the exact height from Figma (831px).
-    pub const fn height() -> u16 {
+    pub const fn height() -> f32 {
         CONTENT_HEIGHT
     }
 
     /// Returns the gap from Figma (12px).
-    pub const fn gap() -> u16 {
+    pub const fn gap() -> f32 {
         SPACE_12
     }
 
     /// Returns the horizontal padding from Figma (12px).
-    pub const fn horizontal_padding() -> u16 {
+    pub const fn horizontal_padding() -> f32 {
         SPACE_12
     }
 
@@ -64,7 +64,7 @@ impl ContentArea {
         let editor_area = self.view_editor_area();
 
         let content_row = row![file_explorer, editor_area]
-            .spacing(self.gap)
+            .spacing(self.gap as f32)
             .width(Length::Fill)
             .height(Length::Fill);
 
@@ -73,8 +73,8 @@ impl ContentArea {
             .height(Length::Fixed(self.height))
             .padding(
                 iced::Padding::new(0.0)
-                    .right(self.horizontal_padding)
-                    .left(self.horizontal_padding),
+                    .right(self.horizontal_padding as f32)
+                    .left(self.horizontal_padding as f32),
             )
             .into()
     }

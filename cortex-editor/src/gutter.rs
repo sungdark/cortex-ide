@@ -125,9 +125,10 @@ impl LineNumbers {
 }
 
 /// Gutter markers (breakpoints, diagnostics, etc.)
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum GutterMarker {
     /// No marker
+    #[default]
     None,
     /// Breakpoint indicator
     Breakpoint,
@@ -137,12 +138,6 @@ pub enum GutterMarker {
     DiagnosticWarning,
     /// Fold indicator (true = folded, false = expanded)
     FoldIndicator(bool),
-}
-
-impl Default for GutterMarker {
-    fn default() -> Self {
-        Self::None
-    }
 }
 
 impl GutterMarker {

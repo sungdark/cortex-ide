@@ -1,7 +1,7 @@
 //! Tab bar widget with close buttons
 
 use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::{button, container, horizontal_space, row, scrollable, text};
+use iced::widget::{button, container, row, scrollable, space, text};
 use iced::{Element, Length};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -285,7 +285,7 @@ impl TabBar {
             tabs_row = tabs_row.push(tab_btn);
         }
 
-        tabs_row = tabs_row.push(horizontal_space().width(Length::Fill));
+        tabs_row = tabs_row.push(iced::widget::Space::new().width(Length::Fill));
 
         container(scrollable(tabs_row))
             .padding([2, 4])

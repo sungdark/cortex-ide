@@ -42,10 +42,10 @@
 // ============================================================================
 
 /// Full screen width from Figma
-pub const SCREEN_WIDTH: u16 = 1440;
+pub const SCREEN_WIDTH: f32 = 1440.0;
 
 /// Full screen height from Figma
-pub const SCREEN_HEIGHT: u16 = 900;
+pub const SCREEN_HEIGHT: f32 = 900.0;
 
 /// Screen border radius (16px from Figma)
 pub const SCREEN_RADIUS: f32 = 16.0;
@@ -55,60 +55,60 @@ pub const SCREEN_RADIUS: f32 = 16.0;
 // ============================================================================
 
 /// Header height (48px from Figma spec line 96)
-pub const HEADER_HEIGHT: u16 = 48;
+pub const HEADER_HEIGHT: f32 = 48.0;
 
 /// Header gap between left and right sections (609px from Figma spec line 99)
-pub const HEADER_GAP: u16 = 609;
+pub const HEADER_GAP: f32 = 609.0;
 
 /// Header left section width (828px from Figma spec line 123)
-pub const HEADER_LEFT_WIDTH: u16 = 828;
+pub const HEADER_LEFT_WIDTH: f32 = 828.0;
 
 /// Header right section width (196px from Figma spec line 884)
-pub const HEADER_RIGHT_WIDTH: u16 = 196;
+pub const HEADER_RIGHT_WIDTH: f32 = 196.0;
 
 /// Logo container size (32x32 from Figma spec line 175-178)
-pub const LOGO_SIZE: u16 = 32;
+pub const LOGO_SIZE: f32 = 32.0;
 
 /// Tab container width (100px from Figma spec line 207)
-pub const TAB_CONTAINER_WIDTH: u16 = 100;
+pub const TAB_CONTAINER_WIDTH: f32 = 100.0;
 
 /// Tab button size (44x24 from Figma spec line 235)
-pub const TAB_BUTTON_WIDTH: u16 = 44;
-pub const TAB_BUTTON_HEIGHT: u16 = 24;
+pub const TAB_BUTTON_WIDTH: f32 = 44.0;
+pub const TAB_BUTTON_HEIGHT: f32 = 24.0;
 
 /// Open file button width (97px from Figma spec line 286)
-pub const OPEN_FILE_BUTTON_WIDTH: u16 = 97;
+pub const OPEN_FILE_BUTTON_WIDTH: f32 = 97.0;
 
 /// Window control button size (48x48, matching header height)
-pub const WINDOW_CONTROL_WIDTH: u16 = 48;
+pub const WINDOW_CONTROL_WIDTH: f32 = 48.0;
 
 // ============================================================================
 // SIDEBAR DIMENSIONS
 // ============================================================================
 
 /// Sidebar width (40px from Figma spec line 1132)
-pub const SIDEBAR_WIDTH: u16 = 40;
+pub const SIDEBAR_WIDTH: f32 = 40.0;
 
 /// Sidebar container height (400px from Figma spec line 1154)
-pub const SIDEBAR_CONTAINER_HEIGHT: u16 = 400;
+pub const SIDEBAR_CONTAINER_HEIGHT: f32 = 400.0;
 
 /// Sidebar container border radius (12px from Figma spec line 1156)
 pub const SIDEBAR_RADIUS: f32 = 12.0;
 
 /// Sidebar icon button size (32x32 from Figma spec line 1182)
-pub const SIDEBAR_BUTTON_SIZE: u16 = 32;
+pub const SIDEBAR_BUTTON_SIZE: f32 = 32.0;
 
 /// Sidebar button border radius (8px from Figma spec line 1184)
 pub const SIDEBAR_BUTTON_RADIUS: f32 = 8.0;
 
 /// Sidebar button gap (4px from Figma spec line 1157)
-pub const SIDEBAR_BUTTON_GAP: u16 = 4;
+pub const SIDEBAR_BUTTON_GAP: f32 = 4.0;
 
 /// Number of sidebar buttons (11 from Figma spec line 1177)
 pub const SIDEBAR_BUTTON_COUNT: usize = 11;
 
 /// Sidebar container padding (4px from Figma spec line 1157)
-pub const SIDEBAR_PADDING: u16 = 4;
+pub const SIDEBAR_PADDING: f32 = 4.0;
 
 // ============================================================================
 // WORKSPACE DIMENSIONS
@@ -129,62 +129,62 @@ pub const SIDEBAR_PADDING: u16 = 4;
 
 /// Workspace width (1384px from Figma spec line 1479).
 /// NOTE: Reference value. Use `Length::Fill` in layouts for responsive sizing.
-pub const WORKSPACE_WIDTH: u16 = 1384;
+pub const WORKSPACE_WIDTH: f32 = 1384.0;
 
 /// Workspace height (804px from Figma spec line 1479).
 /// NOTE: Reference value. Use `Length::Fill` in layouts for responsive sizing.
-pub const WORKSPACE_HEIGHT: u16 = 804;
+pub const WORKSPACE_HEIGHT: f32 = 804.0;
 
 /// Workspace gap between elements (10px from Figma spec line 1481)
-pub const WORKSPACE_GAP: u16 = 10;
+pub const WORKSPACE_GAP: f32 = 10.0;
 
 // Title
 /// Title text width (684px from Figma spec line 1779)
-pub const TITLE_WIDTH: u16 = 684;
+pub const TITLE_WIDTH: f32 = 684.0;
 /// Title text height (32px from Figma spec line 1779)
-pub const TITLE_HEIGHT: u16 = 32;
+pub const TITLE_HEIGHT: f32 = 32.0;
 /// Title font size (28px from Figma spec line 1782)
-pub const TITLE_FONT_SIZE: u16 = 28;
+pub const TITLE_FONT_SIZE: f32 = 28.0;
 
 // Action Cards
 /// Card width (220px from Figma spec line 1827)
-pub const CARD_WIDTH: u16 = 220;
+pub const CARD_WIDTH: f32 = 220.0;
 /// Card height (32px from Figma spec line 1827)
-pub const CARD_HEIGHT: u16 = 32;
+pub const CARD_HEIGHT: f32 = 32.0;
 /// Card gap (12px from Figma spec line 1807)
-pub const CARD_GAP: u16 = 12;
+pub const CARD_GAP: f32 = 12.0;
 /// Card border radius (8px from Figma spec line 1829)
 pub const CARD_RADIUS: f32 = 8.0;
 /// Card horizontal padding (12px from Figma spec line 1830)
-pub const CARD_PADDING_H: u16 = 12;
+pub const CARD_PADDING_H: f32 = 12.0;
 /// Card vertical padding (8px from Figma spec line 1830)
-pub const CARD_PADDING_V: u16 = 8;
+pub const CARD_PADDING_V: f32 = 8.0;
 /// Number of action cards (3 from Figma spec line 1805)
 pub const CARD_COUNT: usize = 3;
 
 // AI Input Panel (Figma Node 2007-52033: 684x140px)
 /// AI input width (684px from Figma spec)
-pub const AI_INPUT_WIDTH: u16 = 684;
+pub const AI_INPUT_WIDTH: f32 = 684.0;
 /// AI input total height (140px from Figma spec - Node 2007-52033)
-pub const AI_INPUT_HEIGHT: u16 = 140;
+pub const AI_INPUT_HEIGHT: f32 = 140.0;
 /// AI input border radius (12px from Figma spec)
 pub const AI_INPUT_RADIUS: f32 = 12.0;
 
 // AI Banner (top part of AI input - Accent Banner Node 2007-52029)
 /// AI banner width (684px from Figma spec)
-pub const AI_BANNER_WIDTH: u16 = 684;
+pub const AI_BANNER_WIDTH: f32 = 684.0;
 /// AI banner height (64px from Figma spec - Node 2007-52029)
-pub const AI_BANNER_HEIGHT: u16 = 64;
+pub const AI_BANNER_HEIGHT: f32 = 64.0;
 
 // AI Text Input Area (input field + toolbar = 76px total)
 /// AI input field area width (684px from Figma spec)
-pub const AI_TEXT_INPUT_WIDTH: u16 = 684;
+pub const AI_TEXT_INPUT_WIDTH: f32 = 684.0;
 
 // PRO Badge
 /// PRO badge width (32px from Figma spec line 1576)
-pub const PRO_BADGE_WIDTH: u16 = 32;
+pub const PRO_BADGE_WIDTH: f32 = 32.0;
 /// PRO badge height (16px from Figma spec line 1576)
-pub const PRO_BADGE_HEIGHT: u16 = 16;
+pub const PRO_BADGE_HEIGHT: f32 = 16.0;
 /// PRO badge radius (999px for pill shape from Figma spec line 1578)
 pub const PRO_BADGE_RADIUS: f32 = 999.0;
 
@@ -193,38 +193,38 @@ pub const PRO_BADGE_RADIUS: f32 = 999.0;
 // ============================================================================
 
 /// Footer height (48px from Figma spec line 1914)
-pub const FOOTER_HEIGHT: u16 = 48;
+pub const FOOTER_HEIGHT: f32 = 48.0;
 
 /// Footer gap between sections (40px from Figma spec line 1917)
-pub const FOOTER_GAP: u16 = 40;
+pub const FOOTER_GAP: f32 = 40.0;
 
 /// Footer button size (32x32 from Figma spec line 1986)
-pub const FOOTER_BUTTON_SIZE: u16 = 32;
+pub const FOOTER_BUTTON_SIZE: f32 = 32.0;
 
 /// Footer button radius (8px from Figma spec line 1988)
 pub const FOOTER_BUTTON_RADIUS: f32 = 8.0;
 
 /// Footer help button width (176px from Figma spec line 2347)
-pub const FOOTER_HELP_BUTTON_WIDTH: u16 = 176;
+pub const FOOTER_HELP_BUTTON_WIDTH: f32 = 176.0;
 
 /// Footer help button height (32px from Figma spec line 2347)
-pub const FOOTER_HELP_BUTTON_HEIGHT: u16 = 32;
+pub const FOOTER_HELP_BUTTON_HEIGHT: f32 = 32.0;
 
 // ============================================================================
 // MENU BAR DIMENSIONS
 // ============================================================================
 
 /// Menu bar height (32px from header-left)
-pub const MENU_BAR_HEIGHT: u16 = 32;
+pub const MENU_BAR_HEIGHT: f32 = 32.0;
 
 /// Menu item gap (4px from Figma spec line 342)
-pub const MENU_ITEM_GAP: u16 = 4;
+pub const MENU_ITEM_GAP: f32 = 4.0;
 
 /// Menu item padding horizontal (8px from Figma spec line 367)
-pub const MENU_ITEM_PADDING_H: u16 = 8;
+pub const MENU_ITEM_PADDING_H: f32 = 8.0;
 
 /// Menu item padding vertical (8px from Figma spec line 367)
-pub const MENU_ITEM_PADDING_V: u16 = 8;
+pub const MENU_ITEM_PADDING_V: f32 = 8.0;
 
 #[cfg(test)]
 mod tests {

@@ -185,9 +185,9 @@ impl TabBar {
         is_hovered: bool,
     ) -> Element<'a, TabBarMessage> {
         let bg_color = if is_active {
-            Color::parse(BG_ELEVATED).unwrap_or_else(|| Color::from_rgb8(0x25, 0x26, 0x28))
+            crate::theme::tokens::parse_color(BG_ELEVATED)
         } else if is_hovered {
-            Color::parse(TAB_BG_HOVER).unwrap_or_else(|| Color::from_rgb8(0x1C, 0x1C, 0x1D))
+            crate::theme::tokens::parse_color(TAB_BG_HOVER)
         } else {
             Color::TRANSPARENT
         };
@@ -211,8 +211,7 @@ impl TabBar {
                     .style(|_, _| button::Style {
                         background: Some(Background::Color(Color::TRANSPARENT)),
                         border: Border::default(),
-                        text_color: Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                        text_color: crate::theme::tokens::parse_color(TEXT_SECONDARY),
                         ..Default::default()
                     }),
             );

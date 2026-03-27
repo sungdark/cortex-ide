@@ -111,7 +111,7 @@ impl GitPanel {
 
         let branch_button = button(
             row![branch_icon, branch_label]
-                .spacing(SPACE_8)
+                .spacing(SPACE_8 as f32)
                 .align_y(Alignment::Center),
         )
         .padding([SPACE_8, SPACE_12])
@@ -130,7 +130,7 @@ impl GitPanel {
         );
 
         container(branch_button)
-            .padding([SPACE_4, 0])
+            .padding([SPACE_4 as u16, 0])
             .width(Length::Fill)
             .into()
     }
@@ -143,7 +143,8 @@ impl GitPanel {
         let status_color = file.status.color(&ThemeColors::dark());
         let status_letter = file.status.letter();
 
-        let cb = checkbox("", file.staged)
+        let cb = checkbox(file.staged)
+            .label("")
             .on_toggle(move |_| GitPanelMessage::ToggleFileStage(file.path.clone()))
             .size(14);
 
@@ -155,9 +156,9 @@ impl GitPanel {
         let filename = text(&file.path).size(12);
 
         row![cb, status_icon, filename]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center)
-            .padding([SPACE_4, SPACE_8])
+            .padding([SPACE_4 as u16, SPACE_8 as u16])
             .width(Length::Fill)
             .into()
     }
@@ -166,10 +167,10 @@ impl GitPanel {
         let mut content = column![].spacing(SPACE_4);
 
         let header = row![text("Staged Changes").size(11).color(colors.text_muted),]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center);
 
-        content = content.push(container(header).padding([SPACE_4, SPACE_8]));
+        content = content.push(container(header).padding([SPACE_4 as u16, SPACE_8 as u16]));
 
         if self.status_state.staged.is_empty() {
             content = content.push(
@@ -190,10 +191,10 @@ impl GitPanel {
         let mut content = column![].spacing(SPACE_4);
 
         let header = row![text("Unstaged Changes").size(11).color(colors.text_muted),]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center);
 
-        content = content.push(container(header).padding([SPACE_4, SPACE_8]));
+        content = content.push(container(header).padding([SPACE_4 as u16, SPACE_8 as u16]));
 
         if self.status_state.unstaged.is_empty() && self.status_state.untracked.is_empty() {
             content = content.push(
@@ -236,10 +237,8 @@ impl GitPanel {
             })
             .padding([SPACE_8, SPACE_16])
             .style(move |_theme: &Theme, status: button::Status| {
-                let accent =
-                    Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB1, 0xFF, 0x22));
-                let dark_text =
-                    Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15));
+                let accent = crate::theme::tokens::parse_color(ACCENT_LIME);
+                let dark_text = crate::theme::tokens::parse_color(BG_PRIMARY);
 
                 let bg = match status {
                     button::Status::Hovered => {
@@ -264,11 +263,11 @@ impl GitPanel {
             });
 
         let actions = row![commit_button]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center);
 
         column![message_input, actions]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .padding(SPACE_12)
             .into()
     }
@@ -298,6 +297,7 @@ impl GitPanel {
                     color: Color::from_rgb8(0x2E, 0x2F, 0x31),
                 },
                 shadow: Default::default(),
+                snap: true,
             })
             .into()
     }

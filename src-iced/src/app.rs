@@ -198,10 +198,13 @@ impl CortexApp {
                 }
             }
             AppMessage::ScreenshotCaptured(screenshot) => {
+                // In Iced 0.14, Screenshot has `rgba` field instead of `bytes`
+                // The rgba field contains raw RGBA pixel data (4 bytes per pixel)
+                let pixel_count = screenshot.rgba.len() / 4;
                 let captured = Screenshot::new(
                     screenshot.size.width,
                     screenshot.size.height,
-                    screenshot.bytes.to_vec(),
+                    screenshot.rgba.to_vec(),
                 );
                 *self.screenshot.lock().unwrap() = Some(captured);
                 Task::none()

@@ -27,7 +27,7 @@ impl EmptyState {
 
     pub fn view(&self) -> Element<'_, EmptyStateMessage> {
         let icon_text_color =
-            Color::parse(TEXT_SECONDARY).unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F));
+            crate::theme::tokens::parse_color(TEXT_SECONDARY);
 
         let icon = text("󰊢")
             .size(EMPTY_STATE_ICON_SIZE as f32)

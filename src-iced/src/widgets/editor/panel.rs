@@ -29,6 +29,18 @@ use cortex_editor::EditorBuffer;
 use iced::widget::{button, container, row, scrollable, text, Column};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
+fn parse_color(hex: &str) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::BLACK
+    }
+}
+
 /// Tab height in pixels.
 pub const TAB_HEIGHT: f32 = 32.0;
 
@@ -251,7 +263,7 @@ impl EditorPanel {
                 .into();
         }
 
-        let mut tabs_row = row![].spacing(SPACE_2).align_y(Alignment::Center);
+        let mut tabs_row = row![].spacing(SPACE_2 as f32).align_y(Alignment::Center);
 
         for tab in &self.state.tabs {
             let is_active = self.state.active_tab_id.as_deref() == Some(&tab.id);
@@ -284,15 +296,15 @@ impl EditorPanel {
         is_hovered: bool,
     ) -> Element<'_, EditorPanelMessage> {
         let bg_color = if is_active {
-            Color::parse(BG_ELEVATED).unwrap_or_else(|| Color::from_rgb8(0x25, 0x26, 0x28))
+            parse_color(BG_ELEVATED)
         } else if is_hovered {
-            Color::parse(BG_SURFACE).unwrap_or_else(|| Color::from_rgb8(0x1C, 0x1C, 0x1D))
+            parse_color(BG_SURFACE)
         } else {
             Color::TRANSPARENT
         };
 
         // Tab content: filename + close button
-        let mut content = row![].spacing(4).align_y(Alignment::Center);
+        let mut content = row![].spacing(4.0).align_y(Alignment::Center);
 
         content = content.push(text(tab.display_text()).size(12));
 
@@ -306,10 +318,7 @@ impl EditorPanel {
                     .style(move |_, _| button::Style {
                         background: Some(Background::Color(Color::TRANSPARENT)),
                         border: Border::default(),
-                        text_color: {
-                            Color::parse(TEXT_SECONDARY)
-                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F))
-                        },
+                        text_color: parse_color(TEXT_SECONDARY),
                         ..Default::default()
                     }),
             );
@@ -325,7 +334,6 @@ impl EditorPanel {
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
-                // Custom border drawing handled in container below
                 ..Default::default()
             })
             .into()
@@ -339,20 +347,14 @@ impl EditorPanel {
                     text(&tab.filename).size(14).into(),
                     text(&tab.path)
                         .size(12)
-                        .color(
-                            Color::parse(TEXT_SECONDARY)
-                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                        )
+                        .color(parse_color(TEXT_SECONDARY))
                         .into(),
                     text("(Editor content placeholder)")
                         .size(12)
-                        .color(
-                            Color::parse(TEXT_SECONDARY)
-                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                        )
+                        .color(parse_color(TEXT_SECONDARY))
                         .into(),
                 ])
-                .spacing(8)
+                .spacing(8.0)
                 .align_x(Alignment::Center);
 
                 container(content)
@@ -365,12 +367,9 @@ impl EditorPanel {
             None => {
                 let placeholder = Column::with_children(vec![text("No file selected")
                     .size(16)
-                    .color(
-                        Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                    )
+                    .color(parse_color(TEXT_SECONDARY))
                     .into()])
-                .spacing(8)
+                .spacing(8.0)
                 .align_x(Alignment::Center);
 
                 container(placeholder)
@@ -387,9 +386,8 @@ impl EditorPanel {
     /// Editor area styling (matches Figma BG_ELEVATED #252528).
     fn editor_area_style(_theme: &Theme) -> container::Style {
         container::Style {
-            background: Some(Background::Color(
-                Color::parse(BG_ELEVATED).unwrap_or_else(|| Color::from_rgb8(0x25, 0x26, 0x28)),
-            )),
+            background: Some(Background::Color(parse_color(BG_ELEVATED))),
+            snap: true,
             ..Default::default()
         }
     }

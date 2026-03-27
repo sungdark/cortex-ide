@@ -11,7 +11,7 @@ use crate::theme::tokens::{
     RADIUS_4, RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
-use iced::widget::{button, column, container, image, mouse_area, row, svg, text};
+use iced::widget::{button, column, container, image, mouse_area, row, svg, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Menu items for the header navigation
@@ -172,13 +172,13 @@ impl StartHeader {
     pub fn menu_item_offset(menu_index: usize) -> f32 {
         use crate::theme::tokens::SPACE_12;
 
-        let base_offset: f32 = (SPACE_12
+        let base_offset: f32 = SPACE_12
             + LOGO_SIZE
             + SPACE_12
             + TAB_CONTAINER_WIDTH
             + SPACE_12
             + OPEN_FILE_BUTTON_WIDTH
-            + SPACE_12) as f32;
+            + SPACE_12;
 
         let mut menu_offset = 0.0;
         for (i, item) in MENU_ITEMS.iter().enumerate() {
@@ -186,8 +186,8 @@ impl StartHeader {
                 break;
             }
             let text_width = item.len() as f32 * 7.5;
-            let item_width = text_width + (MENU_ITEM_PADDING_H * 2) as f32;
-            menu_offset += item_width + MENU_ITEM_GAP as f32;
+            let item_width = text_width + MENU_ITEM_PADDING_H * 2.0;
+            menu_offset += item_width + MENU_ITEM_GAP;
         }
 
         base_offset + menu_offset
@@ -253,10 +253,10 @@ impl StartHeader {
 
         let content = row![
             left_section,
-            iced::widget::horizontal_space(),
+            Space::new().width(Length::Fill),
             right_section,
         ]
-        .spacing(0)
+        .spacing(0.0)
         .align_y(Alignment::Center)
         .width(Length::Fill)
         .height(Length::Fixed(HEADER_HEIGHT as f32))

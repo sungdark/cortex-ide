@@ -11,28 +11,28 @@ use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
 
 /// Gap between header sections (from Figma spec line 101).
-pub const HEADER_GAP: u16 = SPACE_44;
+pub const HEADER_GAP: f32 = SPACE_44;
 
 /// Logo container dimensions (from Figma spec line 119-120).
-pub const LOGO_CONTAINER_SIZE: u16 = LOGO_SIZE;
+pub const LOGO_CONTAINER_SIZE: f32 = LOGO_SIZE;
 
 /// Logo container border radius (from Figma spec line 122).
 pub const LOGO_RADIUS: f32 = RADIUS_12;
 
 /// Gap within left section between logo and toggle (from Figma spec line 112).
-pub const LEFT_SECTION_GAP: u16 = SPACE_12;
+pub const LEFT_SECTION_GAP: f32 = SPACE_12;
 
 /// Gap within toggle area (from Figma spec line 139).
-pub const TOGGLE_GAP: u16 = SPACE_4;
+pub const TOGGLE_GAP: f32 = SPACE_4;
 
 /// Gap within right section action bar (from Figma spec line 153).
-pub const RIGHT_SECTION_GAP: u16 = SPACE_20;
+pub const RIGHT_SECTION_GAP: f32 = SPACE_20;
 
 /// Gap for action bar icons (from Figma spec line 162).
-pub const ACTION_GAP: u16 = 8;
+pub const ACTION_GAP: f32 = 8.0;
 
 /// Window control button padding (from Figma spec line 195).
-pub const WINDOW_CONTROL_PADDING: u16 = SPACE_16;
+pub const WINDOW_CONTROL_PADDING: f32 = SPACE_16;
 
 /// Header state for the application titlebar.
 ///
@@ -62,12 +62,12 @@ impl Header {
     }
 
     /// Returns the header gap constant (44px from Figma).
-    pub const fn gap() -> u16 {
+    pub const fn gap() -> f32 {
         HEADER_GAP
     }
 
     /// Returns the logo container size (40x40 from Figma).
-    pub const fn logo_size() -> u16 {
+    pub const fn logo_size() -> f32 {
         LOGO_CONTAINER_SIZE
     }
 
@@ -116,13 +116,16 @@ impl Header {
     fn view_logo_container<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         // Logo placeholder - will be replaced with actual SVG icon
         let logo_placeholder = text("C").size(20).style(|_theme: &Theme| text::Style {
-            color: Some(Color::parse(ICON_ACTION).unwrap_or(Color::WHITE)),
+            color: Some(crate::theme::tokens::parse_color_or(
+                ICON_ACTION,
+                Color::WHITE,
+            )),
         });
 
         // Container matching Figma spec lines 115-122
         container(logo_placeholder)
-            .width(Length::Fixed(LOGO_CONTAINER_SIZE as f32))
-            .height(Length::Fixed(LOGO_CONTAINER_SIZE as f32))
+            .width(Length::Fixed(LOGO_CONTAINER_SIZE))
+            .height(Length::Fixed(LOGO_CONTAINER_SIZE))
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
                 border: Border {
@@ -181,7 +184,10 @@ impl Header {
     /// Will contain: Config button, action icons (Figma spec lines 156-179).
     fn view_action_bar_placeholder<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let action_text = text("...").size(12).style(|_theme: &Theme| text::Style {
-            color: Some(Color::parse(ICON_ACTION).unwrap_or(Color::WHITE)),
+            color: Some(crate::theme::tokens::parse_color_or(
+                ICON_ACTION,
+                Color::WHITE,
+            )),
         });
 
         // Action bar placeholder
@@ -199,7 +205,10 @@ impl Header {
     /// Will contain: Minimize, Maximize, Close buttons (Figma spec lines 181-195).
     fn view_window_controls_placeholder<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let controls_text = text("⬚ ⊡ ✕").size(12).style(|_theme: &Theme| text::Style {
-            color: Some(Color::parse(ICON_ACTION).unwrap_or(Color::WHITE)),
+            color: Some(crate::theme::tokens::parse_color_or(
+                ICON_ACTION,
+                Color::WHITE,
+            )),
         });
 
         // Window controls container

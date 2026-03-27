@@ -50,7 +50,7 @@ impl ModalAction {
 
 pub struct Modal {
     title: String,
-    width: u16,
+    width: f32,
     is_dismissible: bool,
     actions: Vec<ModalAction>,
 }
@@ -65,7 +65,7 @@ impl Modal {
         }
     }
 
-    pub fn width(mut self, width: u16) -> Self {
+    pub fn width(mut self, width: f32) -> Self {
         self.width = width;
         self
     }
@@ -101,12 +101,10 @@ impl Modal {
         };
 
         button::Style {
-            background: Some(iced::Background::Color(
-                iced::Color::parse(bg_color)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x26, 0x28)),
-            )),
-            text_color: iced::Color::parse(text_color)
-                .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+            background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                bg_color,
+            ))),
+            text_color: crate::theme::tokens::parse_color(text_color),
             border: iced::Border {
                 radius: RADIUS_12.into(),
                 width: 0.0,
@@ -117,10 +115,9 @@ impl Modal {
     }
 
     pub fn view<T: Clone + 'static>(&self) -> Element<'_, ModalMessage> {
-        let title_text = text(&self.title).size(FONT_SIZE_HEADING).color(
-            iced::Color::parse(TEXT_PRIMARY)
-                .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
-        );
+        let title_text = text(&self.title)
+            .size(FONT_SIZE_HEADING)
+            .color(crate::theme::tokens::parse_color(TEXT_PRIMARY));
 
         let title_section = container(title_text).height(Length::Fixed(MODAL_TITLE_HEIGHT as f32));
 
@@ -163,18 +160,16 @@ impl Modal {
 
         let modal_container = container(modal_content)
             .padding(MODAL_PADDING)
-            .width(Length::Fixed(self.width as f32))
+            .width(Length::Fixed(self.width))
             .height(Length::Shrink)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_PRIMARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_PRIMARY,
+                ))),
                 border: iced::Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                 },
                 ..Default::default()
             });
@@ -185,10 +180,9 @@ impl Modal {
             .align_x(iced::alignment::Horizontal::Center)
             .align_y(iced::alignment::Vertical::Center)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(MODAL_BACKDROP_COLOR)
-                        .unwrap_or_else(|| iced::Color::from_rgba8(0, 0, 0, 0.5)),
-                )),
+                background: Some(iced::Background::Color(iced::Color::from_rgba8(
+                    0, 0, 0, 0.5,
+                ))),
                 ..Default::default()
             });
 

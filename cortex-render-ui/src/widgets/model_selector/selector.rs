@@ -338,14 +338,12 @@ impl ModelSelector {
             .padding(8)
             .style(|_theme| container::Style {
                 background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                    crate::theme::tokens::parse_color(BG_SURFACE),
                 )),
                 border: iced::Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                 },
                 ..Default::default()
             })
@@ -360,11 +358,9 @@ impl ModelSelector {
                 let label = text(category.label())
                     .size(FONT_SIZE_BODY)
                     .color(if is_selected {
-                        iced::Color::parse(TEXT_PRIMARY)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC))
+                        crate::theme::tokens::parse_color(TEXT_PRIMARY)
                     } else {
-                        iced::Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F))
+                        crate::theme::tokens::parse_color(TEXT_SECONDARY)
                     });
 
                 let btn = button(label)
@@ -372,8 +368,7 @@ impl ModelSelector {
                     .height(Length::Fixed(MODEL_SELECTOR_TAB_HEIGHT as f32))
                     .style(move |_theme, _status| {
                         let bg = if is_selected {
-                            iced::Color::parse(BG_ELEVATED)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x26, 0x28))
+                            crate::theme::tokens::parse_color(BG_ELEVATED)
                         } else {
                             iced::Color::TRANSPARENT
                         };
@@ -406,8 +401,7 @@ impl ModelSelector {
             return text("No models available")
                 .size(FONT_SIZE_BODY)
                 .color(
-                    iced::Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
                 )
                 .into();
         }
@@ -422,13 +416,11 @@ impl ModelSelector {
                     .unwrap_or(false);
 
                 let model_name = text(&model.name).size(FONT_SIZE_BODY).color(
-                    iced::Color::parse(TEXT_PRIMARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+                    crate::theme::tokens::parse_color(TEXT_PRIMARY),
                 );
 
                 let provider_text = text(&model.provider).size(12.0).color(
-                    iced::Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
                 );
 
                 let content = row![model_name, provider_text]
@@ -441,8 +433,7 @@ impl ModelSelector {
                     .width(Length::Fill)
                     .style(move |_theme, _status| {
                         let bg = if is_selected {
-                            iced::Color::parse(ACCENT_BLUE)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0x26, 0x6F, 0xCF))
+                            crate::theme::tokens::parse_color(ACCENT_BLUE)
                         } else {
                             iced::Color::TRANSPARENT
                         };
@@ -451,8 +442,7 @@ impl ModelSelector {
                             border: iced::Border {
                                 radius: RADIUS_6.into(),
                                 width: if is_selected { 1.0 } else { 0.0 },
-                                color: iced::Color::parse(BORDER_HOVER)
-                                    .unwrap_or_else(|| iced::Color::from_rgb8(0x3C, 0x3D, 0x40)),
+                                color: crate::theme::tokens::parse_color(BORDER_HOVER),
                             },
                             ..Default::default()
                         }
@@ -467,8 +457,7 @@ impl ModelSelector {
 
     fn view_reasoning_section(&self) -> Element<'_, ModelSelectorMessage> {
         let title = text("Reasoning Level").size(FONT_SIZE_BODY).color(
-            iced::Color::parse(TEXT_PRIMARY)
-                .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+            crate::theme::tokens::parse_color(TEXT_PRIMARY),
         );
 
         let levels: Vec<Element<'_, ModelSelectorMessage>> = ReasoningLevel::all()
@@ -478,16 +467,13 @@ impl ModelSelector {
                 let level_label = text(level.label())
                     .size(FONT_SIZE_BODY)
                     .color(if is_selected {
-                        iced::Color::parse(TEXT_PRIMARY)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC))
+                        crate::theme::tokens::parse_color(TEXT_PRIMARY)
                     } else {
-                        iced::Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F))
+                        crate::theme::tokens::parse_color(TEXT_SECONDARY)
                     });
 
                 let desc = text(level.description()).size(12.0).color(
-                    iced::Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
                 );
 
                 let content = column![level_label, desc].spacing(2);
@@ -497,8 +483,7 @@ impl ModelSelector {
                     .width(Length::Fixed(MODEL_SELECTOR_SLIDER_WIDTH as f32 / 3.0))
                     .style(move |_theme, _status| {
                         let bg = if is_selected {
-                            iced::Color::parse(BG_ELEVATED)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x26, 0x28))
+                            crate::theme::tokens::parse_color(BG_ELEVATED)
                         } else {
                             iced::Color::TRANSPARENT
                         };
@@ -507,8 +492,7 @@ impl ModelSelector {
                             border: iced::Border {
                                 radius: RADIUS_6.into(),
                                 width: if is_selected { 1.0 } else { 0.0 },
-                                color: iced::Color::parse(ACCENT_BLUE)
-                                    .unwrap_or_else(|| iced::Color::from_rgb8(0x26, 0x6F, 0xCF)),
+                                color: crate::theme::tokens::parse_color(ACCENT_BLUE),
                             },
                             ..Default::default()
                         }

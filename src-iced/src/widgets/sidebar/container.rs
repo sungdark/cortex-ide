@@ -66,15 +66,13 @@ impl<'a, Message: 'a + Clone> SidebarContainer<'a, Message> {
     /// Container styling matching Figma specs.
     fn container_style(_theme: &Theme) -> container::Style {
         container::Style {
-            background: Some(iced::Background::Color(
-                iced::Color::parse(BG_ELEVATED)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x25, 0x28)),
-            )),
+            background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                BG_ELEVATED,
+            ))),
             border: iced::Border {
                 radius: RADIUS_12.into(),
                 width: 1.0,
-                color: iced::Color::parse(BORDER_ALT)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x3C, 0x3D, 0x40)),
+                color: crate::theme::tokens::parse_color(BORDER_ALT),
             },
             ..Default::default()
         }

@@ -212,13 +212,13 @@ impl<'a, Message: Clone + 'a> SidebarItem<'a, Message> {
         // Background color based on state
         let bg_color = match state {
             SidebarItemState::Default => iced::Color::TRANSPARENT,
-            SidebarItemState::Hover | SidebarItemState::Selected => iced::Color::parse(BG_ELEVATED)
-                .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x26, 0x28)),
+            SidebarItemState::Hover | SidebarItemState::Selected => {
+                crate::theme::tokens::parse_color(BG_ELEVATED)
+            }
         };
 
         // Parse icon color
-        let icon_fg = iced::Color::parse(icon_color)
-            .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F));
+        let icon_fg = crate::theme::tokens::parse_color(icon_color);
 
         button::Style {
             background: Some(iced::Background::Color(bg_color)),

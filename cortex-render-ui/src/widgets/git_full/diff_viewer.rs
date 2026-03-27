@@ -32,10 +32,10 @@ impl DiffLineType {
             DiffLineType::Addition => Color::from_rgba(0.13, 0.77, 0.37, 0.15),
             DiffLineType::Deletion => Color::from_rgba(0.94, 0.27, 0.27, 0.15),
             DiffLineType::Header => {
-                Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D))
+                crate::theme::tokens::parse_color_or(BG_SURFACE, Color::from_rgb8(0x1C, 0x1C, 0x1D))
             }
             DiffLineType::Context | DiffLineType::Empty => {
-                Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15))
+                crate::theme::tokens::parse_color_or(BG_PRIMARY, Color::from_rgb8(0x14, 0x14, 0x15))
             }
         }
     }
@@ -50,13 +50,18 @@ impl DiffLineType {
 
     pub fn text_color(&self) -> Color {
         match self {
-            DiffLineType::Addition => {
-                Color::parse(TERMINAL_GREEN).unwrap_or(Color::from_rgb8(0xAC, 0xC8, 0x33))
-            }
-            DiffLineType::Deletion => {
-                Color::parse(TERMINAL_RED).unwrap_or(Color::from_rgb8(0xEF, 0x44, 0x44))
-            }
-            _ => Color::parse(TEXT_PRIMARY).unwrap_or(Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+            DiffLineType::Addition => crate::theme::tokens::parse_color_or(
+                TERMINAL_GREEN,
+                Color::from_rgb8(0xAC, 0xC8, 0x33),
+            ),
+            DiffLineType::Deletion => crate::theme::tokens::parse_color_or(
+                TERMINAL_RED,
+                Color::from_rgb8(0xEF, 0x44, 0x44),
+            ),
+            _ => crate::theme::tokens::parse_color_or(
+                TEXT_PRIMARY,
+                Color::from_rgb8(0xFC, 0xFC, 0xFC),
+            ),
         }
     }
 
@@ -335,8 +340,10 @@ impl DiffViewer {
     }
 
     fn view_line<'a>(line: &'a DiffLine) -> Element<'a, DiffMessage> {
-        let line_num_color =
-            Color::parse(LINE_NUMBER_COLOR).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F));
+        let line_num_color = crate::theme::tokens::parse_color_or(
+            LINE_NUMBER_COLOR,
+            Color::from_rgb8(0x8C, 0x8D, 0x8F),
+        );
 
         let old_num = text(line.old_line_num.map(|n| n.to_string()).unwrap_or_default())
             .size(FONT_SIZE_CODE - 1.0)
@@ -370,7 +377,7 @@ impl DiffViewer {
         ]
         .spacing(4)
         .align_y(Alignment::Center)
-        .padding([0, SPACE_12])
+        .padding([0.0, SPACE_12])
         .into()
     }
 
@@ -378,23 +385,29 @@ impl DiffViewer {
         let header = text(header_text)
             .size(FONT_SIZE_CODE)
             .font(iced::Font::MONOSPACE)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         row![container(text("").width(LINE_NUMBER_WIDTH * 2.0)), header,]
             .spacing(4)
             .align_y(Alignment::Center)
-            .padding([0, SPACE_12])
+            .padding([0.0, SPACE_12])
             .into()
     }
 
     fn view_file_header<'a>(file: &'a DiffFile) -> Element<'a, DiffMessage> {
-        let path = text(file.display_path())
-            .size(FONT_SIZE_CODE)
-            .color(Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE));
+        let path = text(file.display_path()).size(FONT_SIZE_CODE).color(
+            crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
+        );
 
         let stats = text(format!("+{} -{}", file.additions(), file.deletions()))
             .size(FONT_SIZE_CODE)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         row![path, text("  ").size(FONT_SIZE_CODE), stats]
             .spacing(SPACE_12)
@@ -404,40 +417,43 @@ impl DiffViewer {
     }
 
     pub fn view(&self) -> Element<'_, DiffMessage> {
-        let content: Element<'_, DiffMessage> =
-            if let Some(file) = self.state.current_file() {
-                let mut lines = vec![Self::view_file_header(file)];
+        let content: Element<'_, DiffMessage> = if let Some(file) = self.state.current_file() {
+            let mut lines = vec![Self::view_file_header(file)];
 
-                for hunk in &file.hunks {
-                    lines.push(Self::view_hunk_header(hunk.header_text()));
+            for hunk in &file.hunks {
+                lines.push(Self::view_hunk_header(hunk.header_text()));
 
-                    for line in &hunk.lines {
-                        lines.push(Self::view_line(line));
-                    }
+                for line in &hunk.lines {
+                    lines.push(Self::view_line(line));
                 }
+            }
 
-                scrollable(iced::widget::column(lines).spacing(0))
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .into()
-            } else {
-                container(text("No diff to display").size(FONT_SIZE_CODE).color(
-                    Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                ))
+            scrollable(iced::widget::column(lines).spacing(0))
                 .width(Length::Fill)
                 .height(Length::Fill)
-                .align_x(iced::Alignment::Center)
-                .align_y(iced::Alignment::Center)
                 .into()
-            };
+        } else {
+            container(text("No diff to display").size(FONT_SIZE_CODE).color(
+                crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ),
+            ))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .align_x(iced::Alignment::Center)
+            .align_y(iced::Alignment::Center)
+            .into()
+        };
 
         container(content)
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 0.0,

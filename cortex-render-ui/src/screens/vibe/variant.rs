@@ -17,22 +17,38 @@
 //! - Smart animate transitions: 50-100ms ease-out (EASE_OUT)
 //! - Hover states on all interactive elements
 
-use iced::widget::{column, container, mouse_area, row, scrollable, text, vertical_space};
-use iced::{Border, Color, Element, Length, Shadow, alignment};
+use iced::widget::{column, container, mouse_area, row, scrollable, text, Space};
+use iced::{alignment, Border, Color, Element, Length, Shadow};
 use std::time::Instant;
 
 use crate::theme::tokens::{
-    ACCENT_BLUE, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, HEADER_HEIGHT, RADIUS_4,
-    RADIUS_6, RADIUS_10, RADIUS_24, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_24, SPACE_40,
-    SPACE_44, TEXT_INPUT, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_BLUE, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, HEADER_HEIGHT, RADIUS_10,
+    RADIUS_24, RADIUS_4, RADIUS_6, SPACE_12, SPACE_16, SPACE_24, SPACE_4, SPACE_40, SPACE_44,
+    SPACE_8, TEXT_INPUT, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 fn parse_color(hex: &str) -> Color {
-    Color::parse(hex).unwrap_or(Color::WHITE)
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0xFF);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0xFF);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0xFF);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::WHITE
+    }
 }
 
 fn parse_color_or(hex: &str, fallback: Color) -> Color {
-    Color::parse(hex).unwrap_or(fallback)
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0xFF);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0xFF);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0xFF);
+        Color::from_rgb8(r, g, b)
+    } else {
+        fallback
+    }
 }
 
 // =============================================================================
@@ -144,7 +160,7 @@ impl AgentStatus {
 
     pub fn color(&self) -> Color {
         match self {
-            Self::Idle => Color::parse(TEXT_SECONDARY).unwrap_or(Color::WHITE),
+            Self::Idle => parse_color(TEXT_SECONDARY),
             Self::InProgress => status_purple(),
             Self::Completed => success_green(),
             Self::Error => Color::from_rgba8(0xEF, 0x44, 0x44, 1.0),
@@ -333,27 +349,25 @@ impl VibeScreenVariant {
             .width(Length::Fixed(PANEL_WIDTH))
             .height(Length::Fixed(PANEL_HEIGHT))
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::BLACK),
-                )),
+                background: Some(iced::Background::Color(parse_color(BG_PRIMARY))),
                 border: Border {
                     radius: RADIUS_24.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgba8(0x2E, 0x2F, 0x31, 1.0)),
+                    color: parse_color_or(BORDER_DEFAULT, Color::from_rgba8(0x2E, 0x2F, 0x31, 1.0)),
                 },
                 shadow: Shadow {
                     color: Color::from_rgba8(0x26, 0x24, 0x25, 0.38),
                     offset: iced::Vector::new(0.0, 4.0),
                     blur_radius: 26.0,
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()
     }
 
     fn view_header(&self) -> Element<'_, VibeVariantMessage> {
-        let text_primary = Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE);
+        let text_primary = parse_color(TEXT_PRIMARY);
         let logo = container(text("C").size(20).color(text_primary))
             .width(Length::Fixed(40.0))
             .height(Length::Fixed(40.0))
@@ -378,7 +392,7 @@ impl VibeScreenVariant {
         row![left_section, right_section]
             .spacing(SPACE_44 as f32)
             .align_y(iced::Alignment::Center)
-            .padding([0, SPACE_8])
+            .padding([0.0, SPACE_8])
             .height(Length::Fixed(HEADER_HEIGHT as f32))
             .width(Length::Fill)
             .into()
@@ -390,9 +404,9 @@ impl VibeScreenVariant {
         is_left: bool,
         is_active: bool,
     ) -> Element<'_, VibeVariantMessage> {
-        let text_primary = Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE);
+        let text_primary = parse_color(TEXT_PRIMARY);
         let text_secondary =
-            Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgba8(0x8C, 0x8D, 0x8F, 1.0));
+            parse_color_or(TEXT_SECONDARY, Color::from_rgba8(0x8C, 0x8D, 0x8F, 1.0));
         let text_widget = text(label).size(13.0).color(if is_active {
             text_primary
         } else {
@@ -417,6 +431,7 @@ impl VibeScreenVariant {
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .align_x(alignment::Horizontal::Center)
@@ -428,7 +443,7 @@ impl VibeScreenVariant {
         let sidebar = if self.sidebar_visible {
             self.view_sidebar()
         } else {
-            container(vertical_space().height(Length::Fill))
+            container(Space::new().height(Length::Fill))
                 .width(Length::Fixed(0.0))
                 .into()
         };
@@ -457,8 +472,10 @@ impl VibeScreenVariant {
                     background: Some(iced::Background::Color(branch_bg())),
                     border: Border {
                         radius: RADIUS_4.into(),
-                        ..Default::default()
+                        width: 0.0,
+                        color: Color::TRANSPARENT,
                     },
+                    snap: true,
                     ..Default::default()
                 })
         ]
@@ -493,14 +510,13 @@ impl VibeScreenVariant {
             .width(Length::Fixed(SIDEBAR_WIDTH))
             .height(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::BLACK),
-                )),
+                background: Some(iced::Background::Color(parse_color(BG_PRIMARY))),
                 border: Border {
                     radius: 0.0.into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()
@@ -528,13 +544,16 @@ impl VibeScreenVariant {
         )
         .padding([2.0, 6.0])
         .style(|_theme| container::Style {
-            background: Some(iced::Background::Color(
-                Color::parse(BG_ELEVATED).unwrap_or(Color::from_rgba8(0x25, 0x26, 0x28, 1.0)),
-            )),
+            background: Some(iced::Background::Color(parse_color_or(
+                BG_ELEVATED,
+                Color::from_rgba8(0x25, 0x26, 0x28, 1.0),
+            ))),
             border: Border {
                 radius: RADIUS_4.into(),
-                ..Default::default()
+                width: 0.0,
+                color: Color::TRANSPARENT,
             },
+            snap: true,
             ..Default::default()
         });
 
@@ -550,10 +569,10 @@ impl VibeScreenVariant {
                 .width(Length::Fill)
                 .style(move |_theme| container::Style {
                     background: if workspace.is_selected {
-                        Some(iced::Background::Color(
-                            Color::parse(BG_ELEVATED)
-                                .unwrap_or(Color::from_rgba8(0x25, 0x26, 0x28, 1.0)),
-                        ))
+                        Some(iced::Background::Color(parse_color_or(
+                            BG_ELEVATED,
+                            Color::from_rgba8(0x25, 0x26, 0x28, 1.0),
+                        )))
                     } else if hover_progress > 0.0 {
                         Some(iced::Background::Color(Color::from_rgba8(
                             0x25,
@@ -566,8 +585,10 @@ impl VibeScreenVariant {
                     },
                     border: Border {
                         radius: RADIUS_6.into(),
-                        ..Default::default()
+                        width: 0.0,
+                        color: Color::TRANSPARENT,
                     },
+                    snap: true,
                     ..Default::default()
                 }),
         )
@@ -609,13 +630,15 @@ impl VibeScreenVariant {
             ))),
             border: Border {
                 radius: RADIUS_6.into(),
-                ..Default::default()
+                width: 0.0,
+                color: Color::TRANSPARENT,
             },
+            snap: true,
             ..Default::default()
         });
 
         let status_bar = row![
-            container(vertical_space().width(Length::Fixed(387.0))).height(Length::Fixed(48.0)),
+            container(Space::new().width(Length::Fixed(387.0))).height(Length::Fixed(48.0)),
             status_badge,
         ]
         .spacing(8.0)
@@ -628,8 +651,10 @@ impl VibeScreenVariant {
                 background: Some(iced::Background::Color(code_highlight())),
                 border: Border {
                     radius: RADIUS_10.into(),
-                    ..Default::default()
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             });
 
@@ -642,8 +667,10 @@ impl VibeScreenVariant {
                 background: Some(iced::Background::Color(code_bg())),
                 border: Border {
                     radius: RADIUS_6.into(),
-                    ..Default::default()
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             });
 
@@ -655,7 +682,7 @@ impl VibeScreenVariant {
                     text("✓").size(14.0).color(success_green()),
                     text(v).size(14.0).color(text_primary),
                 ]
-                .spacing(SPACE_8)
+                .spacing(SPACE_8 as f32)
                 .into()
             })
             .collect();
@@ -665,9 +692,9 @@ impl VibeScreenVariant {
         let content = column![
             status_bar,
             prompt_box,
-            container(vertical_space().height(Length::Fixed(8.0))),
+            container(Space::new().height(Length::Fixed(8.0))),
             container(code_block).padding(SPACE_8),
-            container(response_text).padding([SPACE_16, 0]),
+            container(response_text).padding([SPACE_16, 0.0]),
             text("Validation").size(12.0).color(text_secondary),
             validations,
         ]
@@ -684,16 +711,17 @@ impl VibeScreenVariant {
         let terminal = if self.terminal_visible {
             self.view_terminal()
         } else {
-            container(vertical_space().height(Length::Fixed(0.0)))
+            container(Space::new().height(Length::Fixed(0.0)))
                 .width(Length::Fill)
                 .into()
         };
 
         let content = column![
-            container(vertical_space().height(Length::Fixed(139.0)))
+            container(Space::new().height(Length::Fixed(139.0)))
                 .width(Length::Fixed(3.0))
                 .style(|_theme| container::Style {
                     background: Some(iced::Background::Color(accent_lime())),
+                    snap: true,
                     ..Default::default()
                 }),
             terminal,
@@ -704,9 +732,11 @@ impl VibeScreenVariant {
             .width(Length::Fixed(RIGHT_PANEL_WIDTH))
             .height(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgba8(0x1C, 0x1C, 0x1D, 1.0)),
-                )),
+                background: Some(iced::Background::Color(parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgba8(0x1C, 0x1C, 0x1D, 1.0),
+                ))),
+                snap: true,
                 ..Default::default()
             })
             .into()
@@ -743,11 +773,11 @@ impl VibeScreenVariant {
         let terminal_content = column![
             row![
                 text("Terminal").size(14.0).color(text_primary),
-                container(vertical_space().width(Length::Fill)),
+                container(Space::new().width(Length::Fill)),
             ]
             .spacing(8.0)
             .padding([SPACE_12, SPACE_12]),
-            container(output).padding([0, SPACE_12]),
+            container(output).padding([0.0, SPACE_12]),
             container(input_placeholder).padding([SPACE_12, SPACE_12]),
         ]
         .spacing(0);
@@ -760,8 +790,9 @@ impl VibeScreenVariant {
                 border: Border {
                     radius: RADIUS_6.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT).unwrap_or(code_bg()),
+                    color: parse_color_or(BORDER_DEFAULT, code_bg()),
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()
@@ -770,15 +801,13 @@ impl VibeScreenVariant {
     fn view_footer(&self) -> Element<'_, VibeVariantMessage> {
         let text_secondary = parse_color(TEXT_SECONDARY);
         let left_section = row![text("Actions").size(12.0).color(text_secondary),]
-            .spacing(SPACE_8)
-            .padding([0, SPACE_24]);
+            .spacing(SPACE_8 as f32)
+            .padding([0.0, SPACE_24]);
 
-        let right_section = row![
-            text("Code Navigation Help")
-                .size(12.0)
-                .color(text_secondary),
-        ]
-        .padding([0, SPACE_24]);
+        let right_section = row![text("Code Navigation Help")
+            .size(12.0)
+            .color(text_secondary),]
+        .padding([0.0, SPACE_24]);
 
         row![left_section, right_section]
             .spacing(SPACE_40 as f32)

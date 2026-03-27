@@ -2,8 +2,8 @@ use iced::widget::{column, container, row, text};
 use iced::{Element, Length};
 
 use crate::theme::tokens::{
-    BG_PRIMARY, BG_SURFACE, BORDER_ALT, FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16, SPACE_12,
-    SPACE_16, TERMINAL_PANEL_HEIGHT, TERMINAL_PANEL_WIDTH, TEXT_SECONDARY,
+    parse_color, BG_PRIMARY, BG_SURFACE, BORDER_ALT, FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16,
+    SPACE_12, SPACE_16, TERMINAL_PANEL_HEIGHT, TERMINAL_PANEL_WIDTH, TEXT_SECONDARY,
 };
 
 #[derive(Debug, Clone)]
@@ -43,29 +43,25 @@ impl InlineTerminal {
     pub fn view(&self) -> Element<'_, TerminalMessage> {
         let tab_bar = container(
             row![
-                text("Terminal").size(FONT_SIZE_CAPTION).color(
-                    iced::Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F))
-                ),
-                text(&self.current_directory).size(FONT_SIZE_CAPTION).color(
-                    iced::Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F))
-                ),
+                text("Terminal")
+                    .size(FONT_SIZE_CAPTION)
+                    .color(parse_color(TEXT_SECONDARY)),
+                text(&self.current_directory)
+                    .size(FONT_SIZE_CAPTION)
+                    .color(parse_color(TEXT_SECONDARY)),
             ]
-            .spacing(SPACE_12),
+            .spacing(SPACE_12 as f32),
         )
         .padding(SPACE_12)
         .width(Length::Fill)
         .style(|_theme| container::Style {
-            background: Some(iced::Background::Color(
-                iced::Color::parse(BG_SURFACE)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-            )),
+            background: Some(iced::Background::Color(parse_color(BG_SURFACE))),
             border: iced::Border {
                 radius: RADIUS_16.into(),
                 width: 0.0,
                 color: iced::Color::TRANSPARENT,
             },
+            snap: true,
             ..Default::default()
         });
 
@@ -75,7 +71,7 @@ impl InlineTerminal {
                 .color(line.color())
                 .into()
         }))
-        .spacing(2)
+        .spacing(2.0)
         .into();
 
         let content = column![tab_bar, output_lines].spacing(0);
@@ -85,16 +81,13 @@ impl InlineTerminal {
             .width(Length::Fixed(TERMINAL_PANEL_WIDTH as f32))
             .height(Length::Fixed(TERMINAL_PANEL_HEIGHT as f32))
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_PRIMARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(iced::Background::Color(parse_color(BG_PRIMARY))),
                 border: iced::Border {
                     radius: RADIUS_16.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_ALT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x4E, 0x4F, 0x54)),
+                    color: parse_color(BORDER_ALT),
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()
@@ -152,8 +145,7 @@ impl TerminalLine {
 
     fn color(&self) -> iced::Color {
         match self.line_type {
-            LineType::Output => iced::Color::parse(TEXT_SECONDARY)
-                .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+            LineType::Output => crate::theme::tokens::parse_color(TEXT_SECONDARY),
             LineType::Error => iced::Color::from_rgb8(0xEF, 0x44, 0x44),
             LineType::Success => iced::Color::from_rgb8(0x10, 0xB9, 0x81),
             LineType::Command => iced::Color::from_rgb8(0xB2, 0xFF, 0x22),

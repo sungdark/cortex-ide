@@ -110,7 +110,15 @@ impl VibeScreen {
     }
 
     fn parse_color(hex: &str) -> Color {
-        Color::parse(hex).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15))
+        let hex = hex.strip_prefix('#').unwrap_or(hex);
+        if hex.len() >= 6 {
+            let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0x14);
+            let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0x14);
+            let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0x15);
+            Color::from_rgb8(r, g, b)
+        } else {
+            Color::from_rgb8(0x14, 0x14, 0x15)
+        }
     }
 
     fn parse_rgba(rgba: &str) -> Color {
@@ -163,6 +171,7 @@ impl VibeScreen {
                     blur_radius: VIBE_DROP_SHADOW_BLUR,
                 },
                 text_color: None,
+                snap: true,
             })
             .into()
     }
@@ -188,6 +197,7 @@ impl VibeScreen {
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .align_x(iced::alignment::Horizontal::Left)
@@ -208,6 +218,7 @@ impl VibeScreen {
             .padding(iced::Padding::from([0, 12]))
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
+                snap: true,
                 ..Default::default()
             })
             .align_x(iced::alignment::Horizontal::Center)
@@ -238,6 +249,7 @@ impl VibeScreen {
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .align_x(iced::alignment::Horizontal::Left)

@@ -232,21 +232,7 @@ impl QuickActionMessage {
 /// Parses a hex color string to a Color.
 /// Expects format "#RRGGBB" or named color.
 fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            // Fallback: parse hex manually if Color::parse fails
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
-    }
+    crate::theme::tokens::parse_color(hex)
 }
 
 #[cfg(test)]

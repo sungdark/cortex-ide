@@ -1,8 +1,8 @@
 use iced::widget::{column, container, text};
-use iced::{Element, Length};
+use iced::{Color, Element, Length};
 
 use crate::theme::tokens::{
-    CHAT_BUBBLE_BG, FONT_SIZE_BODY, FONT_SIZE_CAPTION, RADIUS_16, SPACE_4, SPACE_12, TEXT_SECONDARY,
+    CHAT_BUBBLE_BG, FONT_SIZE_BODY, FONT_SIZE_CAPTION, RADIUS_16, SPACE_12, SPACE_4, TEXT_SECONDARY,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -23,6 +23,18 @@ impl ChatRole {
 
     pub fn is_user(&self) -> bool {
         matches!(self, ChatRole::User)
+    }
+}
+
+fn parse_color(hex: &str) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0x00);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0x00);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0x00);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::BLACK
     }
 }
 
@@ -74,11 +86,8 @@ impl MessageBubble {
     }
 
     pub fn view<Message: 'static>(&self) -> Element<'_, Message> {
-        let role_text_color = iced::Color::parse(TEXT_SECONDARY)
-            .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F));
-
-        let bg_color = iced::Color::parse(CHAT_BUBBLE_BG)
-            .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31));
+        let role_text_color = parse_color(TEXT_SECONDARY);
+        let bg_color = parse_color(CHAT_BUBBLE_BG);
 
         let role = self.message.role.label().to_string();
         let content = self.message.content.clone();
@@ -87,7 +96,7 @@ impl MessageBubble {
             text(role).size(FONT_SIZE_CAPTION).color(role_text_color),
             text(content).size(FONT_SIZE_BODY),
         ]
-        .spacing(SPACE_4);
+        .spacing(SPACE_4 as f32);
 
         container(inner)
             .padding(SPACE_12)
@@ -97,19 +106,17 @@ impl MessageBubble {
                 border: iced::Border {
                     radius: RADIUS_16.into(),
                     width: 0.0,
-                    color: iced::Color::TRANSPARENT,
+                    color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()
     }
 
     pub fn into_view<Message: 'static>(self) -> Element<'static, Message> {
-        let role_text_color = iced::Color::parse(TEXT_SECONDARY)
-            .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F));
-
-        let bg_color = iced::Color::parse(CHAT_BUBBLE_BG)
-            .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31));
+        let role_text_color = parse_color(TEXT_SECONDARY);
+        let bg_color = parse_color(CHAT_BUBBLE_BG);
 
         let role = self.message.role.label().to_string();
         let content = self.message.content;
@@ -118,7 +125,7 @@ impl MessageBubble {
             text(role).size(FONT_SIZE_CAPTION).color(role_text_color),
             text(content).size(FONT_SIZE_BODY),
         ]
-        .spacing(SPACE_4);
+        .spacing(SPACE_4 as f32);
 
         container(inner)
             .padding(SPACE_12)
@@ -128,8 +135,9 @@ impl MessageBubble {
                 border: iced::Border {
                     radius: RADIUS_16.into(),
                     width: 0.0,
-                    color: iced::Color::TRANSPARENT,
+                    color: Color::TRANSPARENT,
                 },
+                snap: true,
                 ..Default::default()
             })
             .into()

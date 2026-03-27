@@ -8,8 +8,10 @@
 //! - Inactive/hover: #1C1C1D (TAB_BG_HOVER)
 //! - Editor bg: #141415 (BG_PRIMARY)
 
-use crate::theme::tokens::{BG_ELEVATED, BG_PRIMARY, SPACE_2, TAB_BG_HOVER, TEXT_SECONDARY};
-use iced::widget::{Column, button, container, row, scrollable, text};
+use crate::theme::tokens::{
+    parse_color, parse_color_or, BG_ELEVATED, BG_PRIMARY, SPACE_2, TAB_BG_HOVER, TEXT_SECONDARY,
+};
+use iced::widget::{button, container, row, scrollable, text, Column};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 pub use crate::theme::tokens::{TAB_HEIGHT, TAB_PADDING};
@@ -204,9 +206,9 @@ impl EditorPanel {
         is_hovered: bool,
     ) -> Element<'_, EditorPanelMessage> {
         let bg_color = if is_active {
-            Color::parse(BG_ELEVATED).unwrap_or_else(|| Color::from_rgb8(0x25, 0x26, 0x28))
+            crate::theme::tokens::parse_color(BG_ELEVATED)
         } else if is_hovered {
-            Color::parse(TAB_BG_HOVER).unwrap_or_else(|| Color::from_rgb8(0x1C, 0x1C, 0x1D))
+            crate::theme::tokens::parse_color(TAB_BG_HOVER)
         } else {
             Color::TRANSPARENT
         };
@@ -223,8 +225,7 @@ impl EditorPanel {
                     .style(move |_, _| button::Style {
                         background: Some(Background::Color(Color::TRANSPARENT)),
                         border: Border::default(),
-                        text_color: Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                        text_color: crate::theme::tokens::parse_color(TEXT_SECONDARY),
                         ..Default::default()
                     }),
             );
@@ -252,10 +253,7 @@ impl EditorPanel {
                     text(&tab.filename).size(14).into(),
                     text(&tab.path)
                         .size(12)
-                        .color(
-                            Color::parse(TEXT_SECONDARY)
-                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                        )
+                        .color(parse_color(TEXT_SECONDARY))
                         .into(),
                 ])
                 .spacing(8)
@@ -269,15 +267,13 @@ impl EditorPanel {
                     .into()
             }
             None => {
-                let placeholder = Column::with_children(vec![
-                    text("No file selected")
-                        .size(16)
-                        .color(
-                            Color::parse(TEXT_SECONDARY)
-                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                        )
-                        .into(),
-                ])
+                let placeholder = Column::with_children(vec![text("No file selected")
+                    .size(16)
+                    .color(parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ))
+                    .into()])
                 .spacing(8)
                 .align_x(Alignment::Center);
 
@@ -294,9 +290,9 @@ impl EditorPanel {
 
     fn editor_area_style(_theme: &Theme) -> container::Style {
         container::Style {
-            background: Some(Background::Color(
-                Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15)),
-            )),
+            background: Some(Background::Color(crate::theme::tokens::parse_color(
+                BG_PRIMARY,
+            ))),
             ..Default::default()
         }
     }

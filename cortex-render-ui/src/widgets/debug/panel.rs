@@ -7,8 +7,8 @@
 //! - Call stack frames with file:line display
 
 use crate::theme::tokens::{
-    BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, BREAKPOINT_COLOR, FONT_SIZE_CODE, RADIUS_8, RADIUS_12,
-    SPACE_8, SPACE_12, SPACE_16, TEXT_SECONDARY,
+    BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, BREAKPOINT_COLOR, FONT_SIZE_CODE, RADIUS_12, RADIUS_8,
+    SPACE_12, SPACE_16, SPACE_8, TEXT_SECONDARY,
 };
 use iced::widget::{column, container, row, scrollable, text, toggler};
 use iced::{Alignment, Background, Border, Color, Element, Length};
@@ -345,8 +345,10 @@ impl DebugPanel {
     }
 
     fn view_breakpoint_item<'a>(&self, bp: &'a Breakpoint) -> Element<'a, DebugPanelMessage> {
-        let breakpoint_color =
-            Color::parse(BREAKPOINT_COLOR).unwrap_or(Color::from_rgb8(0xEF, 0x44, 0x44));
+        let breakpoint_color = crate::theme::tokens::parse_color_or(
+            BREAKPOINT_COLOR,
+            Color::from_rgb8(0xEF, 0x44, 0x44),
+        );
 
         let toggle =
             toggler(bp.enabled).on_toggle(|_| DebugPanelMessage::ToggleBreakpoint(bp.id.clone()));
@@ -356,13 +358,13 @@ impl DebugPanel {
         let icon = text("●").size(12).color(if bp.enabled {
             breakpoint_color
         } else {
-            Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F))
+            crate::theme::tokens::parse_color_or(TEXT_SECONDARY, Color::from_rgb8(0x8C, 0x8D, 0x8F))
         });
 
         row![toggle, icon, location]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center)
-            .padding([SPACE_4, SPACE_8])
+            .padding([SPACE_4 as u16, SPACE_8 as u16])
             .width(Length::Fill)
             .into()
     }
@@ -370,15 +372,23 @@ impl DebugPanel {
     fn view_breakpoints_section(&self) -> Element<'_, DebugPanelMessage> {
         let header = text("Breakpoints")
             .size(12)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
-        let mut content = column![container(header).padding([SPACE_4, SPACE_8])].spacing(SPACE_4);
+        let mut content = column![container(header).padding([SPACE_4 as u16, SPACE_8 as u16])]
+            .spacing(SPACE_4 as f32);
 
         if self.breakpoints.breakpoints.is_empty() {
-            let empty = text("No breakpoints")
-                .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
-            content = content.push(container(empty).padding([SPACE_8, SPACE_16]));
+            let empty =
+                text("No breakpoints")
+                    .size(11)
+                    .color(crate::theme::tokens::parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ));
+            content = content.push(container(empty).padding([SPACE_8 as u16, SPACE_16 as u16]));
         } else {
             for bp in &self.breakpoints.breakpoints {
                 content = content.push(self.view_breakpoint_item(bp));
@@ -389,14 +399,17 @@ impl DebugPanel {
             .padding(SPACE_4)
             .width(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })
@@ -409,18 +422,24 @@ impl DebugPanel {
         let func_text = text(&frame.function).size(FONT_SIZE_CODE);
         let loc_text = text(frame.location())
             .size(11)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         let content = row![func_text, loc_text]
-            .spacing(SPACE_8)
+            .spacing(SPACE_8 as f32)
             .align_y(Alignment::Center);
 
         container(content)
-            .padding([SPACE_4, SPACE_8])
+            .padding([SPACE_4 as u16, SPACE_8 as u16])
             .width(Length::Fill)
             .style(move |_theme| container::Style {
                 background: Some(Background::Color(if is_selected {
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15))
+                    crate::theme::tokens::parse_color_or(
+                        BG_PRIMARY,
+                        Color::from_rgb8(0x14, 0x14, 0x15),
+                    )
                 } else {
                     Color::TRANSPARENT
                 })),
@@ -432,15 +451,22 @@ impl DebugPanel {
     fn view_call_stack_section(&self) -> Element<'_, DebugPanelMessage> {
         let header = text("Call Stack")
             .size(12)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
-        let mut content = column![container(header).padding([SPACE_4, SPACE_8])].spacing(SPACE_4);
+        let mut content = column![container(header).padding([SPACE_4 as u16, SPACE_8 as u16])]
+            .spacing(SPACE_4 as f32);
 
         if self.call_stack.frames.is_empty() {
             let empty = text("Not paused")
                 .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
-            content = content.push(container(empty).padding([SPACE_8, SPACE_16]));
+                .color(crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ));
+            content = content.push(container(empty).padding([SPACE_8 as u16, SPACE_16 as u16]));
         } else {
             for frame in &self.call_stack.frames {
                 content = content.push(self.view_frame_item(frame));
@@ -451,14 +477,17 @@ impl DebugPanel {
             .padding(SPACE_4)
             .width(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })
@@ -467,9 +496,12 @@ impl DebugPanel {
 
     fn view_variable<'a>(&self, var: &'a Variable, depth: usize) -> Element<'a, DebugPanelMessage> {
         let name = text(&var.name).size(FONT_SIZE_CODE);
-        let value = text(format!("= {}", var.value))
-            .size(FONT_SIZE_CODE)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+        let value = text(format!("= {}", var.value)).size(FONT_SIZE_CODE).color(
+            crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ),
+        );
 
         let expand_icon = if !var.children.is_empty() {
             text(if var.expanded { "▼" } else { "▶" }).size(10)
@@ -481,9 +513,9 @@ impl DebugPanel {
         let indent_text = text(indent).size(FONT_SIZE_CODE);
 
         row![indent_text, expand_icon, name, value]
-            .spacing(SPACE_4)
+            .spacing(SPACE_4 as f32)
             .align_y(Alignment::Center)
-            .padding([SPACE_2, SPACE_4])
+            .padding([SPACE_2 as u16, SPACE_4 as u16])
             .width(Length::Fill)
             .into()
     }
@@ -491,15 +523,24 @@ impl DebugPanel {
     fn view_variables_section(&self) -> Element<'_, DebugPanelMessage> {
         let header = text("Variables")
             .size(12)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
-        let mut content = column![container(header).padding([SPACE_4, SPACE_8])].spacing(SPACE_4);
+        let mut content = column![container(header).padding([SPACE_4 as u16, SPACE_8 as u16])]
+            .spacing(SPACE_4 as f32);
 
         for (scope_name, vars) in &self.variables.scopes {
-            let scope_header = text(scope_name)
-                .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
-            content = content.push(container(scope_header).padding([SPACE_4, SPACE_8]));
+            let scope_header =
+                text(scope_name)
+                    .size(11)
+                    .color(crate::theme::tokens::parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ));
+            content =
+                content.push(container(scope_header).padding([SPACE_4 as u16, SPACE_8 as u16]));
 
             for var in vars {
                 content = content.push(self.view_variable(var, 0));
@@ -509,9 +550,12 @@ impl DebugPanel {
         if self.variables.scopes.is_empty() {
             content = content.push(
                 container(text("No variables").size(11).color(
-                    Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                    crate::theme::tokens::parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ),
                 ))
-                .padding([SPACE_8, SPACE_16]),
+                .padding([SPACE_8 as u16, SPACE_16 as u16]),
             );
         }
 
@@ -519,14 +563,17 @@ impl DebugPanel {
             .padding(SPACE_4)
             .width(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })
@@ -536,39 +583,52 @@ impl DebugPanel {
     fn view_watch_section(&self) -> Element<'_, DebugPanelMessage> {
         let header = text("Watch")
             .size(12)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
-        let mut content = column![container(header).padding([SPACE_4, SPACE_8])].spacing(SPACE_4);
+        let mut content = column![container(header).padding([SPACE_4 as u16, SPACE_8 as u16])]
+            .spacing(SPACE_4 as f32);
 
         if self.watch.expressions.is_empty() {
             content = content.push(
                 container(text("No watch expressions").size(11).color(
-                    Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                    crate::theme::tokens::parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ),
                 ))
-                .padding([SPACE_8, SPACE_16]),
+                .padding([SPACE_8 as u16, SPACE_16 as u16]),
             );
         } else {
             for expr in &self.watch.expressions {
                 let name = text(&expr.expression).size(FONT_SIZE_CODE);
                 let value_text = if let Some(ref val) = expr.value {
                     text(format!("= {}", val)).size(FONT_SIZE_CODE).color(
-                        Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                        crate::theme::tokens::parse_color_or(
+                            TEXT_SECONDARY,
+                            Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                        ),
                     )
                 } else if let Some(ref err) = expr.error {
                     text(format!("! {}", err))
                         .size(FONT_SIZE_CODE)
                         .color(Color::from_rgb8(0xEF, 0x44, 0x44))
                 } else {
-                    text("...").size(FONT_SIZE_CODE).color(
-                        Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                    )
+                    text("...")
+                        .size(FONT_SIZE_CODE)
+                        .color(crate::theme::tokens::parse_color_or(
+                            TEXT_SECONDARY,
+                            Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                        ))
                 };
 
                 content = content.push(
                     row![name, value_text]
-                        .spacing(SPACE_8)
+                        .spacing(SPACE_8 as f32)
                         .align_y(Alignment::Center)
-                        .padding([SPACE_4, SPACE_8])
+                        .padding([SPACE_4 as u16, SPACE_8 as u16])
                         .width(Length::Fill),
                 );
             }
@@ -578,14 +638,17 @@ impl DebugPanel {
             .padding(SPACE_4)
             .width(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })
@@ -599,7 +662,7 @@ impl DebugPanel {
         let watch = self.view_watch_section();
 
         let content = column![breakpoints, call_stack, variables, watch]
-            .spacing(SPACE_12)
+            .spacing(SPACE_12 as f32)
             .padding(SPACE_8);
 
         container(scrollable(content))
@@ -607,17 +670,21 @@ impl DebugPanel {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 text_color: None,
                 border: Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 shadow: Default::default(),
+                snap: true,
             })
             .into()
     }

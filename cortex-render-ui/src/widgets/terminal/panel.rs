@@ -66,8 +66,7 @@ impl TerminalPanel {
         let title_bar = container(text("Terminal").size(FONT_SIZE_CODE).style(|_theme| {
             text::Style {
                 color: Some(
-                    iced::Color::parse(TERMINAL_TEXT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0xE9, 0xE9, 0xEA)),
+                    crate::theme::tokens::parse_color(TERMINAL_TEXT),
                 ),
             }
         }))
@@ -76,8 +75,7 @@ impl TerminalPanel {
         .height(Length::Fixed(TERMINAL_TITLEBAR_HEIGHT as f32))
         .style(|_theme| container::Style {
             background: Some(iced::Background::Color(
-                iced::Color::parse(TERMINAL_TITLEBAR_BG)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                crate::theme::tokens::parse_color(TERMINAL_TITLEBAR_BG),
             )),
             ..Default::default()
         });
@@ -92,14 +90,12 @@ impl TerminalPanel {
             .height(Length::Fixed(TERMINAL_PANEL_HEIGHT as f32))
             .style(|_theme| container::Style {
                 background: Some(iced::Background::Color(
-                    iced::Color::parse(TERMINAL_BG)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x0D, 0x0D, 0x0D)),
+                    crate::theme::tokens::parse_color(TERMINAL_BG),
                 )),
                 border: iced::Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: iced::Color::parse(TERMINAL_BORDER)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(TERMINAL_BORDER),
                 },
                 ..Default::default()
             })

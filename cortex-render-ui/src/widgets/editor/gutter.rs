@@ -152,8 +152,7 @@ impl Gutter {
                         .size(FONT_SIZE_CODE)
                         .style(move |_theme| text::Style {
                             color: Some(
-                                iced::Color::parse(color)
-                                    .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                                crate::theme::tokens::parse_color(color),
                             ),
                         }),
                 )
@@ -163,8 +162,7 @@ impl Gutter {
                 .style(move |_theme| container::Style {
                     background: if has_breakpoint {
                         Some(iced::Background::Color(
-                            iced::Color::parse(BREAKPOINT_COLOR)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0xEF, 0x44, 0x44)),
+                            crate::theme::tokens::parse_color(BREAKPOINT_COLOR),
                         ))
                     } else {
                         None

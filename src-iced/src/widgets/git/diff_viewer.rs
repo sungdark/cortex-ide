@@ -4,6 +4,7 @@ use crate::theme::{CortexTheme, ThemeColors};
 use iced::mouse;
 use iced::widget::canvas;
 use iced::widget::canvas::{Cache, Geometry};
+use iced::widget::text::{Alignment, Shaping};
 use iced::{Color, Element, Font, Length, Point, Rectangle, Renderer, Size, Theme};
 
 const LINE_HEIGHT: f32 = 18.0;
@@ -342,10 +343,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                     color: colors.text,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
-                    horizontal_alignment: iced::alignment::Horizontal::Left,
-                    vertical_alignment: iced::alignment::Vertical::Top,
+                    align_x: Alignment::Left,
+                    align_y: iced::alignment::Vertical::Top,
                     shaping: iced::widget::text::Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
 
                 let stats = format!("+{} -{}", file.additions(), file.deletions());
@@ -355,10 +357,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                     color: colors.text_muted,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
-                    horizontal_alignment: iced::alignment::Horizontal::Right,
-                    vertical_alignment: iced::alignment::Vertical::Top,
+                    align_x: Alignment::Right,
+                    align_y: iced::alignment::Vertical::Top,
                     shaping: iced::widget::text::Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
 
                 let mut y = header_height + self.state.scroll_offset;
@@ -398,10 +401,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                                     color: colors.text_muted,
                                     size: (FONT_SIZE - 1.0).into(),
                                     font: Font::MONOSPACE,
-                                    horizontal_alignment: iced::alignment::Horizontal::Right,
-                                    vertical_alignment: iced::alignment::Vertical::Top,
+                                    align_x: Alignment::Right,
+                                    align_y: iced::alignment::Vertical::Top,
                                     shaping: iced::widget::text::Shaping::Basic,
                                     line_height: Default::default(),
+                                    max_width: f32::MAX,
                                 });
                             }
 
@@ -415,10 +419,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                                     color: colors.text_muted,
                                     size: (FONT_SIZE - 1.0).into(),
                                     font: Font::MONOSPACE,
-                                    horizontal_alignment: iced::alignment::Horizontal::Right,
-                                    vertical_alignment: iced::alignment::Vertical::Top,
+                                    align_x: Alignment::Right,
+                                    align_y: iced::alignment::Vertical::Top,
                                     shaping: iced::widget::text::Shaping::Basic,
                                     line_height: Default::default(),
+                                    max_width: f32::MAX,
                                 });
                             }
 
@@ -443,10 +448,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                                 color: text_color,
                                 size: FONT_SIZE.into(),
                                 font: Font::MONOSPACE,
-                                horizontal_alignment: iced::alignment::Horizontal::Left,
-                                vertical_alignment: iced::alignment::Vertical::Top,
+                                align_x: Alignment::Left,
+                                align_y: iced::alignment::Vertical::Top,
                                 shaping: iced::widget::text::Shaping::Basic,
                                 line_height: Default::default(),
+                                max_width: f32::MAX,
                             });
                         }
                         y += LINE_HEIGHT;
@@ -460,10 +466,11 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                     color: colors.text_muted,
                     size: FONT_SIZE.into(),
                     font: Font::default(),
-                    horizontal_alignment: iced::alignment::Horizontal::Center,
-                    vertical_alignment: iced::alignment::Vertical::Center,
+                    align_x: Alignment::Center,
+                    align_y: iced::alignment::Vertical::Center,
                     shaping: iced::widget::text::Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
             }
         });

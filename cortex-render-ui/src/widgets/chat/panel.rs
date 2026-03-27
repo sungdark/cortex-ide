@@ -1,9 +1,21 @@
 use iced::widget::{column, container, scrollable, text};
-use iced::{Element, Length};
+use iced::{Color, Element, Length};
 
 use super::input::{ChatInput, ChatInputMessage};
 use super::message::MessageList;
 use crate::theme::tokens::{BG_PRIMARY, FONT_SIZE_BODY, SPACE_12, SPACE_16};
+
+fn parse_color(hex: &str) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0x14);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0x14);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0x15);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::from_rgb8(0x14, 0x14, 0x15)
+    }
+}
 
 #[derive(Debug, Clone)]
 pub enum ChatPanelMessage {
@@ -76,7 +88,7 @@ impl ChatPanel {
                         .into_iter()
                         .map(|b| b.into_view::<ChatPanelMessage>()),
                 )
-                .spacing(SPACE_12)
+                .spacing(SPACE_12 as f32)
                 .padding(SPACE_12),
             )
             .into()
@@ -87,17 +99,15 @@ impl ChatPanel {
             ChatInputMessage::Send => ChatPanelMessage::Send,
         });
 
-        let content = column![messages_view, input_view].spacing(SPACE_16);
+        let content = column![messages_view, input_view].spacing(SPACE_16 as f32);
 
         container(content)
             .padding(SPACE_16)
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_PRIMARY)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(iced::Background::Color(parse_color(BG_PRIMARY))),
+                snap: true,
                 ..Default::default()
             })
             .into()

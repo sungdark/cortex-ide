@@ -4,6 +4,7 @@ use crate::theme::{CortexTheme, ThemeColors};
 use iced::mouse;
 use iced::widget::canvas;
 use iced::widget::canvas::{Cache, Geometry};
+use iced::widget::text::{Alignment, Shaping};
 use iced::{Color, Element, Font, Length, Point, Rectangle, Renderer, Size, Theme};
 
 const CELL_WIDTH: f32 = 9.0;
@@ -382,10 +383,11 @@ impl<Message> canvas::Program<Message> for TerminalGridRenderer {
                             color: cell.fg.to_color(&colors, false),
                             size: FONT_SIZE.into(),
                             font: Font::MONOSPACE,
-                            horizontal_alignment: iced::alignment::Horizontal::Left,
-                            vertical_alignment: iced::alignment::Vertical::Top,
-                            shaping: iced::widget::text::Shaping::Basic,
+                            align_x: Alignment::Left,
+                            align_y: iced::alignment::Vertical::Top,
+                            shaping: Shaping::Basic,
                             line_height: Default::default(),
+                            max_width: f32::MAX,
                         });
                     }
                 }

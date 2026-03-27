@@ -60,7 +60,7 @@ pub enum IconSize {
 
 impl IconSize {
     /// Get the size in pixels.
-    pub fn pixels(&self) -> u16 {
+    pub fn pixels(&self) -> f32 {
         match self {
             IconSize::Large => SIDEBAR_ITEM_SIZE,
             IconSize::Small => ICON_BUTTON_SIZE,
@@ -68,9 +68,9 @@ impl IconSize {
     }
 
     /// Get the inner icon size in pixels.
-    pub fn inner_icon_size(&self) -> u16 {
+    pub fn inner_icon_size(&self) -> f32 {
         match self {
-            IconSize::Large => 20,
+            IconSize::Large => 20.0,
             IconSize::Small => INNER_ICON_SIZE,
         }
     }
@@ -130,10 +130,8 @@ impl ButtonStyleFn {
 
     /// Primary button appearance.
     fn primary_appearance(state: ButtonState) -> button::Style {
-        let base_bg =
-            Color::parse(ACCENT_LIME).unwrap_or_else(|| Color::from_rgb8(0xB1, 0xFF, 0x22));
-        let base_text =
-            Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15));
+        let base_bg = crate::theme::tokens::parse_color(ACCENT_LIME);
+        let base_text = crate::theme::tokens::parse_color(BG_PRIMARY);
 
         let (bg, text_color) = match state {
             ButtonState::Idle => (base_bg, base_text),
@@ -157,8 +155,7 @@ impl ButtonStyleFn {
             ButtonState::Focused => Border {
                 radius: RADIUS_8.into(),
                 width: 2.0,
-                color: Color::parse(ACCENT_BLUE)
-                    .unwrap_or_else(|| Color::from_rgb8(0x26, 0x6F, 0xCF)),
+                color: crate::theme::tokens::parse_color(ACCENT_BLUE),
             },
             _ => Border {
                 radius: RADIUS_8.into(),
@@ -177,10 +174,8 @@ impl ButtonStyleFn {
 
     /// Secondary button appearance.
     fn secondary_appearance(state: ButtonState) -> button::Style {
-        let base_border =
-            Color::parse(BORDER_DEFAULT).unwrap_or_else(|| Color::from_rgb8(0x2E, 0x2F, 0x31));
-        let base_text =
-            Color::parse(TEXT_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0xFC, 0xFC, 0xFC));
+        let base_border = crate::theme::tokens::parse_color(BORDER_DEFAULT);
+        let base_text = crate::theme::tokens::parse_color(TEXT_PRIMARY);
 
         let (bg, text_color, border_color) = match state {
             ButtonState::Idle => (Color::TRANSPARENT, base_text, base_border),
@@ -197,7 +192,7 @@ impl ButtonStyleFn {
             ButtonState::Focused => (
                 Color::from_rgba8(0xFF, 0xFF, 0xFF, 0.04),
                 base_text,
-                Color::parse(ACCENT_BLUE).unwrap_or_else(|| Color::from_rgb8(0x26, 0x6F, 0xCF)),
+                crate::theme::tokens::parse_color(ACCENT_BLUE),
             ),
             ButtonState::Disabled => (
                 Color::TRANSPARENT,
@@ -224,8 +219,7 @@ impl ButtonStyleFn {
 
     /// Ghost button appearance.
     fn ghost_appearance(state: ButtonState) -> button::Style {
-        let base_text =
-            Color::parse(TEXT_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0xFC, 0xFC, 0xFC));
+        let base_text = crate::theme::tokens::parse_color(TEXT_PRIMARY);
 
         let (bg, text_color) = match state {
             ButtonState::Idle => (Color::TRANSPARENT, base_text),
@@ -254,10 +248,8 @@ impl ButtonStyleFn {
 
     /// Icon button appearance.
     fn icon_appearance(state: ButtonState, radius: IconRadius) -> button::Style {
-        let base_icon =
-            Color::parse(TEXT_SECONDARY).unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F));
-        let active_icon =
-            Color::parse(TEXT_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0xFC, 0xFC, 0xFC));
+        let base_icon = crate::theme::tokens::parse_color(TEXT_SECONDARY);
+        let active_icon = crate::theme::tokens::parse_color(TEXT_PRIMARY);
 
         let (bg, icon_color) = match state {
             ButtonState::Idle => (Color::TRANSPARENT, base_icon),
@@ -289,16 +281,13 @@ pub fn primary_button<'a, Message: Clone + 'a>(
     label: &'a str,
     on_press: Message,
 ) -> Element<'a, Message> {
-    button(
-        text(label)
-            .color(Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15))),
-    )
-    .padding([SPACE_8, SPACE_16])
-    .on_press(on_press)
-    .style(|_theme: &Theme, status: button::Status| {
-        ButtonStyleFn::appearance(ButtonStyle::Primary, status)
-    })
-    .into()
+    button(text(label).color(crate::theme::tokens::parse_color(BG_PRIMARY)))
+        .padding([SPACE_8, SPACE_16])
+        .on_press(on_press)
+        .style(|_theme: &Theme, status: button::Status| {
+            ButtonStyleFn::appearance(ButtonStyle::Primary, status)
+        })
+        .into()
 }
 
 /// Secondary button builder.

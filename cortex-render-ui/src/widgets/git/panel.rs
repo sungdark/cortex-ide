@@ -7,8 +7,8 @@
 //! - Layout: Branch header, staged/unstaged sections, commit area
 
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_CODE, RADIUS_8, RADIUS_12,
-    SPACE_4, SPACE_8, SPACE_12, SPACE_16, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_CODE, RADIUS_12, RADIUS_8,
+    SPACE_12, SPACE_16, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, checkbox, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -268,17 +268,20 @@ impl GitPanel {
         .on_press(GitPanelMessage::SelectBranch)
         .style(|_theme: &Theme, _status: button::Status| button::Style {
             background: Some(Background::Color(Color::TRANSPARENT)),
-            text_color: Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE),
+            text_color: crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
             border: Border {
                 radius: RADIUS_8.into(),
                 width: 1.0,
-                color: Color::parse(BORDER_DEFAULT).unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                color: crate::theme::tokens::parse_color_or(
+                    BORDER_DEFAULT,
+                    Color::from_rgb8(0x2E, 0x2F, 0x31),
+                ),
             },
             ..Default::default()
         });
 
         container(branch_btn)
-            .padding([SPACE_4, 0])
+            .padding([SPACE_4 as u16, 0])
             .width(Length::Fill)
             .into()
     }
@@ -287,7 +290,8 @@ impl GitPanel {
         let status_color = file.status.color();
         let status_letter = file.status.letter();
 
-        let cb = checkbox("", file.staged)
+        let cb = checkbox(file.staged)
+            .label("")
             .on_toggle(move |_| GitPanelMessage::ToggleFileStage(file.path.clone()))
             .size(14);
 
@@ -301,7 +305,7 @@ impl GitPanel {
         row![cb, status_icon, filename]
             .spacing(SPACE_8)
             .align_y(Alignment::Center)
-            .padding([SPACE_4, SPACE_8])
+            .padding([SPACE_4 as u16, SPACE_8 as u16])
             .width(Length::Fill)
             .into()
     }
@@ -315,14 +319,21 @@ impl GitPanel {
 
         let header = text(title)
             .size(11)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
-        content = content.push(container(header).padding([SPACE_4, SPACE_8]));
+        content = content.push(container(header).padding([SPACE_4 as u16, SPACE_8 as u16]));
 
         if files.is_empty() {
-            let empty_text = text(format!("No {}", title))
-                .size(11)
-                .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            let empty_text =
+                text(format!("No {}", title))
+                    .size(11)
+                    .color(crate::theme::tokens::parse_color_or(
+                        TEXT_SECONDARY,
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    ));
             content = content.push(
                 container(empty_text)
                     .padding([SPACE_8, SPACE_16])
@@ -351,12 +362,18 @@ impl GitPanel {
         // ACCENT_LIME commit button - exact Figma spec
         // Enabled: #B2FF22 background with #141415 dark text
         // Disabled: BORDER_DEFAULT background with TEXT_SECONDARY text
-        let accent_lime = Color::parse(ACCENT_LIME).unwrap_or(Color::from_rgb8(0xB2, 0xFF, 0x22));
-        let dark_text = Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15));
-        let border_default =
-            Color::parse(BORDER_DEFAULT).unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31));
-        let text_secondary =
-            Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F));
+        let accent_lime =
+            crate::theme::tokens::parse_color_or(ACCENT_LIME, Color::from_rgb8(0xB2, 0xFF, 0x22));
+        let dark_text =
+            crate::theme::tokens::parse_color_or(BG_PRIMARY, Color::from_rgb8(0x14, 0x14, 0x15));
+        let border_default = crate::theme::tokens::parse_color_or(
+            BORDER_DEFAULT,
+            Color::from_rgb8(0x2E, 0x2F, 0x31),
+        );
+        let text_secondary = crate::theme::tokens::parse_color_or(
+            TEXT_SECONDARY,
+            Color::from_rgb8(0x8C, 0x8D, 0x8F),
+        );
 
         let commit_button = button(text("Commit").size(13))
             .on_press_maybe(if self.commit.is_valid() {
@@ -441,17 +458,21 @@ impl GitPanel {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 text_color: None,
                 border: Border {
                     radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 shadow: Default::default(),
+                snap: true,
             })
             .into()
     }

@@ -40,13 +40,13 @@ pub const CONTAINER_RADIUS: f32 = RADIUS_12;
 pub const BORDER_WIDTH: f32 = 1.0;
 
 /// Indicator width.
-pub const INDICATOR_WIDTH: u16 = 42;
+pub const INDICATOR_WIDTH: f32 = 42.0;
 
 /// Indicator height.
-pub const INDICATOR_HEIGHT: u16 = 28;
+pub const INDICATOR_HEIGHT: f32 = 28.0;
 
 /// Segment padding.
-pub const SEGMENT_PADDING: u16 = 2;
+pub const SEGMENT_PADDING: f32 = 2.0;
 
 /// Vibe/IDE Toggle widget matching Figma Node 20:3251.
 #[derive(Debug, Clone)]
@@ -90,7 +90,7 @@ impl VibeIdeToggle {
     }
 
     /// Returns the container height (32px from Figma).
-    pub const fn container_height() -> u16 {
+    pub const fn container_height() -> f32 {
         TOGGLE_HEIGHT
     }
 
@@ -100,7 +100,7 @@ impl VibeIdeToggle {
     }
 
     /// Returns indicator dimensions (42x28px from Figma).
-    pub const fn indicator_dimensions() -> (u16, u16) {
+    pub const fn indicator_dimensions() -> (f32, f32) {
         (INDICATOR_WIDTH, INDICATOR_HEIGHT)
     }
 
@@ -116,17 +116,17 @@ impl VibeIdeToggle {
 
     /// Parses active color (#266FCF).
     fn parse_active_color() -> Color {
-        Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0))
+        crate::theme::tokens::parse_color_or(ACCENT_BLUE, Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0))
     }
 
     /// Parses segment background (#1A1B1F).
     fn parse_segment_bg() -> Color {
-        Color::parse(BG_SEGMENT).unwrap_or(Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0))
+        crate::theme::tokens::parse_color_or(BG_SEGMENT, Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0))
     }
 
     /// Parses border color (#3C3C40).
     fn parse_border_color() -> Color {
-        Color::parse(BORDER_HOVER).unwrap_or(Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0))
+        crate::theme::tokens::parse_color_or(BORDER_HOVER, Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0))
     }
 
     /// Parses hover fill (rgba(255,255,255,0.05)).

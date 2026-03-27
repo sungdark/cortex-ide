@@ -38,7 +38,7 @@ impl StartFooter {
     pub fn view(&self) -> Element<'_, StartFooterMessage> {
         let left_buttons = self.view_left_buttons();
         let breadcrumb = self.view_breadcrumb();
-        let spacer = Space::with_width(Length::Fill);
+        let spacer = Space::new().width(Length::Fill);
         let help_button = self.view_help_button();
 
         row![left_buttons, breadcrumb, spacer, help_button]

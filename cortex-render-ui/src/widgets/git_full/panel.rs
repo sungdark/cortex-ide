@@ -8,9 +8,9 @@
 //! - Views: Git status, Diff viewer, History timeline, Branch dropdown
 
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, FONT_SIZE_CAPTION,
-    FONT_SIZE_CODE, RADIUS_8, RADIUS_12, RADIUS_24, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
-    TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color_or, ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY,
+    FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_12, RADIUS_24, RADIUS_8, SPACE_12, SPACE_16, SPACE_4,
+    SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::widgets::git::{CommitState, GitFile, GitFileStatus};
 use iced::widget::{button, column, container, row, scrollable, text, text_input};
@@ -18,9 +18,9 @@ use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 use super::{DiffMessage, DiffState, DiffViewer, HistoryMessage, HistoryState, HistoryTimeline};
 
-pub const HEADER_HEIGHT: u16 = 56;
-pub const FOOTER_HEIGHT: u16 = 42;
-pub const SIDEBAR_WIDTH: u16 = 320;
+pub const HEADER_HEIGHT: f32 = 56.0;
+pub const FOOTER_HEIGHT: f32 = 42.0;
+pub const SIDEBAR_WIDTH: f32 = 320.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum GitPanelView {
@@ -280,11 +280,17 @@ impl GitFullPanel {
     fn view_header(&self) -> Element<'_, GitPanelMessage> {
         let branch_icon = text("⎇")
             .size(14)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         let branch_text = text(&self.branch_selector.current_branch)
             .size(FONT_SIZE_BODY)
-            .color(Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_PRIMARY,
+                Color::WHITE,
+            ));
 
         let branch_btn = button(
             row![branch_icon, branch_text]
@@ -296,12 +302,14 @@ impl GitFullPanel {
         .style(
             move |_theme: &Theme, _status: button::Status| button::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
-                text_color: Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE),
+                text_color: crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             },
@@ -313,21 +321,29 @@ impl GitFullPanel {
             "Synced".to_string()
         };
 
-        let sync_label = text(sync_text)
-            .size(FONT_SIZE_CAPTION)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+        let sync_label =
+            text(sync_text)
+                .size(FONT_SIZE_CAPTION)
+                .color(crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ));
 
         let pull_btn = button(text("Pull").size(FONT_SIZE_CAPTION))
             .padding([SPACE_4, SPACE_8])
             .style(|_theme: &Theme, _status| button::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
-                text_color: Color::parse(TEXT_SECONDARY)
-                    .unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                text_color: crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             });
@@ -336,13 +352,17 @@ impl GitFullPanel {
             .padding([SPACE_4, SPACE_8])
             .style(|_theme: &Theme, _status| button::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
-                text_color: Color::parse(TEXT_SECONDARY)
-                    .unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                text_color: crate::theme::tokens::parse_color_or(
+                    TEXT_SECONDARY,
+                    Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                ),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             });
@@ -359,8 +379,10 @@ impl GitFullPanel {
                     .on_press(GitPanelMessage::Refresh)
                     .style(|_theme: &Theme, _status| button::Style {
                         background: Some(Background::Color(Color::TRANSPARENT)),
-                        text_color: Color::parse(TEXT_SECONDARY)
-                            .unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                        text_color: parse_color_or(
+                            TEXT_SECONDARY,
+                            Color::from_rgb8(0x8C, 0x8D, 0x8F)
+                        ),
                         border: Border {
                             radius: RADIUS_8.into(),
                             width: 0.0,
@@ -376,9 +398,10 @@ impl GitFullPanel {
         .width(Length::Fill)
         .height(HEADER_HEIGHT)
         .style(move |_theme: &Theme| container::Style {
-            background: Some(Background::Color(
-                Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-            )),
+            background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                BG_SURFACE,
+                Color::from_rgb8(0x1C, 0x1C, 0x1D),
+            ))),
             border: Border {
                 radius: 0.0.into(),
                 width: 0.0,
@@ -393,18 +416,25 @@ impl GitFullPanel {
         let status_color = file.status.color();
         let status_letter = file.status.letter();
 
-        let checkbox = text(if file.staged { "☑" } else { "☐" })
-            .size(14)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+        let checkbox = text(if file.staged { "☑" } else { "☐" }).size(14).color(
+            crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ),
+        );
 
         let status_icon = text(status_letter)
             .size(FONT_SIZE_CODE)
             .font(iced::Font::MONOSPACE)
             .color(status_color);
 
-        let filename = text(&file.path)
-            .size(FONT_SIZE_CODE)
-            .color(Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE));
+        let filename =
+            text(&file.path)
+                .size(FONT_SIZE_CODE)
+                .color(crate::theme::tokens::parse_color_or(
+                    TEXT_PRIMARY,
+                    Color::WHITE,
+                ));
 
         button(
             row![checkbox, status_icon, filename]
@@ -417,7 +447,7 @@ impl GitFullPanel {
         .style(
             move |_theme: &Theme, _status: button::Status| button::Style {
                 background: Some(Background::Color(Color::TRANSPARENT)),
-                text_color: Color::parse(TEXT_PRIMARY).unwrap_or(Color::WHITE),
+                text_color: crate::theme::tokens::parse_color_or(TEXT_PRIMARY, Color::WHITE),
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 0.0,
@@ -438,7 +468,10 @@ impl GitFullPanel {
 
         let header = text(format!("{} ({})", title, files.len()))
             .size(FONT_SIZE_CAPTION)
-            .color(Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)));
+            .color(crate::theme::tokens::parse_color_or(
+                TEXT_SECONDARY,
+                Color::from_rgb8(0x8C, 0x8D, 0x8F),
+            ));
 
         content = content.push(container(header).padding([SPACE_4, SPACE_8]));
 
@@ -467,8 +500,10 @@ impl GitFullPanel {
             .padding([SPACE_8, SPACE_12])
             .width(Length::Fill);
 
-        let accent_lime = Color::parse(ACCENT_LIME).unwrap_or(Color::from_rgb8(0xB2, 0xFF, 0x22));
-        let dark_text = Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15));
+        let accent_lime =
+            crate::theme::tokens::parse_color_or(ACCENT_LIME, Color::from_rgb8(0xB2, 0xFF, 0x22));
+        let dark_text =
+            crate::theme::tokens::parse_color_or(BG_PRIMARY, Color::from_rgb8(0x14, 0x14, 0x15));
 
         let commit_button = button(text("Commit").size(FONT_SIZE_BODY))
             .on_press_maybe(if self.commit.is_valid() {
@@ -508,9 +543,10 @@ impl GitFullPanel {
             .padding(SPACE_12)
             .width(Length::Fill)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_SURFACE).unwrap_or(Color::from_rgb8(0x1C, 0x1C, 0x1D)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_SURFACE,
+                    Color::from_rgb8(0x1C, 0x1C, 0x1D),
+                ))),
                 border: Border {
                     radius: RADIUS_12.into(),
                     width: 0.0,
@@ -568,14 +604,17 @@ impl GitFullPanel {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or(Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color_or(
+                    BG_PRIMARY,
+                    Color::from_rgb8(0x14, 0x14, 0x15),
+                ))),
                 border: Border {
                     radius: RADIUS_24.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or(Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color_or(
+                        BORDER_DEFAULT,
+                        Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    ),
                 },
                 ..Default::default()
             })

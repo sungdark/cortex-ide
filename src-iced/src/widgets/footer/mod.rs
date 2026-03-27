@@ -228,22 +228,22 @@ pub mod dimensions {
     use crate::theme::tokens;
 
     /// Gap between footer sections (40px)
-    pub const SECTION_GAP: u16 = tokens::SPACE_40;
+    pub const SECTION_GAP: f32 = tokens::SPACE_40;
 
     /// Icon button size (32×32px)
-    pub const BUTTON_SIZE: u16 = tokens::SIDEBAR_ITEM_SIZE;
+    pub const BUTTON_SIZE: f32 = tokens::SIDEBAR_ITEM_SIZE;
 
     /// Icon button border radius (8px)
     pub const BUTTON_RADIUS: f32 = tokens::RADIUS_8;
 
     /// Padding around footer (8px)
-    pub const PADDING: u16 = tokens::SPACE_8;
+    pub const PADDING: f32 = tokens::SPACE_8;
 
     /// Gap between icon buttons in left section (4px)
-    pub const BUTTON_GAP: u16 = tokens::SPACE_4;
+    pub const BUTTON_GAP: f32 = tokens::SPACE_4;
 
     /// Gap between breadcrumb items (2px)
-    pub const BREADCRUMB_GAP: u16 = tokens::SPACE_2;
+    pub const BREADCRUMB_GAP: f32 = tokens::SPACE_2;
 }
 
 #[cfg(test)]

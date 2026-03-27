@@ -188,15 +188,13 @@ impl Dropdown {
             .size(FONT_SIZE_CAPTION)
             .style(|_theme| text::Style {
                 color: Some(
-                    iced::Color::parse(label_color)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+                    crate::theme::tokens::parse_color(label_color),
                 ),
             });
 
         let chevron = text("▼").size(10).style(|_theme| text::Style {
             color: Some(
-                iced::Color::parse(chevron_color)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                crate::theme::tokens::parse_color(chevron_color),
             ),
         });
 
@@ -210,14 +208,12 @@ impl Dropdown {
             .width(Length::Fill)
             .style(|_theme, _status| button::Style {
                 background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                    crate::theme::tokens::parse_color(BG_SURFACE),
                 )),
                 border: iced::Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                 },
                 ..Default::default()
             });
@@ -247,8 +243,7 @@ impl Dropdown {
                 };
 
                 let bg = if is_selected || is_focused {
-                    iced::Color::parse(BG_ELEVATED)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x26, 0x28))
+                    crate::theme::tokens::parse_color(BG_ELEVATED)
                 } else {
                     iced::Color::TRANSPARENT
                 };
@@ -263,8 +258,7 @@ impl Dropdown {
                     .size(FONT_SIZE_CAPTION)
                     .style(move |_theme| text::Style {
                         color: Some(
-                            iced::Color::parse(label_color)
-                                .unwrap_or_else(|| iced::Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+                            crate::theme::tokens::parse_color(label_color),
                         ),
                     });
 
@@ -313,14 +307,12 @@ impl Dropdown {
                 .padding(SPACE_8)
                 .style(|_theme| container::Style {
                     background: Some(iced::Background::Color(
-                        iced::Color::parse(BG_SURFACE)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                        crate::theme::tokens::parse_color(BG_SURFACE),
                     )),
                     border: iced::Border {
                         radius: RADIUS_8.into(),
                         width: 1.0,
-                        color: iced::Color::parse(BORDER_DEFAULT)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                        color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                     },
                     ..Default::default()
                 })
@@ -330,14 +322,12 @@ impl Dropdown {
                 .padding(SPACE_8)
                 .style(|_theme| container::Style {
                     background: Some(iced::Background::Color(
-                        iced::Color::parse(BG_SURFACE)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                        crate::theme::tokens::parse_color(BG_SURFACE),
                     )),
                     border: iced::Border {
                         radius: RADIUS_8.into(),
                         width: 1.0,
-                        color: iced::Color::parse(BORDER_DEFAULT)
-                            .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                        color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                     },
                     ..Default::default()
                 })

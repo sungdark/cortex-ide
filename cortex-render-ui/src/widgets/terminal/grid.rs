@@ -77,8 +77,7 @@ impl TerminalLine {
             .size(FONT_SIZE_CODE)
             .style(move |_theme| text::Style {
                 color: Some(
-                    iced::Color::parse(color)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0xE9, 0xE9, 0xEA)),
+                    crate::theme::tokens::parse_color(color),
                 ),
             })
     }
@@ -110,8 +109,7 @@ impl<'a> TerminalGrid<'a> {
             .height(Length::Fill)
             .style(|_theme| container::Style {
                 background: Some(iced::Background::Color(
-                    iced::Color::parse(TERMINAL_BG)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x0D, 0x0D, 0x0D)),
+                    crate::theme::tokens::parse_color(TERMINAL_BG),
                 )),
                 ..Default::default()
             })

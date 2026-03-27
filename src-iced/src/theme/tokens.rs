@@ -104,41 +104,41 @@ pub const STATUS_BADGE_BG: &str = "rgba(141,95,42,0.22)";
 pub const TAB_ACTIVE_BADGE: &str = "rgba(148,145,255,0.15)";
 
 // ============================================================================
-// SPACING (in pixels, u16)
+// SPACING (in pixels, f32)
 // ============================================================================
 
 /// 2px spacing
-pub const SPACE_2: u16 = 2;
+pub const SPACE_2: f32 = 2.0;
 
 /// 4px spacing
-pub const SPACE_4: u16 = 4;
+pub const SPACE_4: f32 = 4.0;
 
 /// 8px spacing
-pub const SPACE_8: u16 = 8;
+pub const SPACE_8: f32 = 8.0;
 
 /// 10px spacing
-pub const SPACE_10: u16 = 10;
+pub const SPACE_10: f32 = 10.0;
 
 /// 12px spacing
-pub const SPACE_12: u16 = 12;
+pub const SPACE_12: f32 = 12.0;
 
 /// 16px spacing
-pub const SPACE_16: u16 = 16;
+pub const SPACE_16: f32 = 16.0;
 
 /// 20px spacing (header right section gap)
-pub const SPACE_20: u16 = 20;
+pub const SPACE_20: f32 = 20.0;
 
 /// 24px spacing
-pub const SPACE_24: u16 = 24;
+pub const SPACE_24: f32 = 24.0;
 
 /// 32px spacing
-pub const SPACE_32: u16 = 32;
+pub const SPACE_32: f32 = 32.0;
 
 /// 40px spacing
-pub const SPACE_40: u16 = 40;
+pub const SPACE_40: f32 = 40.0;
 
 /// 44px spacing
-pub const SPACE_44: u16 = 44;
+pub const SPACE_44: f32 = 44.0;
 
 // ============================================================================
 // BORDER RADIUS (in pixels, f32)
@@ -179,10 +179,10 @@ pub const VIEWPORT_HEIGHT: u16 = 1080;
 pub const MAIN_PANEL_WIDTH: u16 = 1543;
 
 /// Content area (file explorer/editor) height
-pub const CONTENT_HEIGHT: u16 = 831;
+pub const CONTENT_HEIGHT: f32 = 831.0;
 
 /// Sidebar item size (both width and height)
-pub const SIDEBAR_ITEM_SIZE: u16 = 32;
+pub const SIDEBAR_ITEM_SIZE: f32 = 32.0;
 
 /// Sidebar container width (40px from Figma)
 pub const SIDEBAR_CONTAINER_WIDTH: f32 = 40.0;
@@ -197,22 +197,22 @@ pub const HEADER_HEIGHT: f32 = 56.0;
 pub const FOOTER_HEIGHT: f32 = 42.0;
 
 /// Sidebar icon size
-pub const ICON_SIZE: u16 = 20;
+pub const ICON_SIZE: f32 = 20.0;
 
 /// Logo container size
-pub const LOGO_SIZE: u16 = 40;
+pub const LOGO_SIZE: f32 = 40.0;
 
 /// Toggle height
-pub const TOGGLE_HEIGHT: u16 = 32;
+pub const TOGGLE_HEIGHT: f32 = 32.0;
 
 /// Toggle segment width
-pub const TOGGLE_SEGMENT_WIDTH: u16 = 46;
+pub const TOGGLE_SEGMENT_WIDTH: f32 = 46.0;
 
 /// Icon button size (header)
-pub const ICON_BUTTON_SIZE: u16 = 24;
+pub const ICON_BUTTON_SIZE: f32 = 24.0;
 
 /// Inner icon size for buttons
-pub const INNER_ICON_SIZE: u16 = 16;
+pub const INNER_ICON_SIZE: f32 = 16.0;
 
 /// Send button size
 pub const SEND_BUTTON_SIZE: u16 = 24;
@@ -283,19 +283,27 @@ use iced::Color;
 /// Accepts hex strings like "#RRGGBB" or "#RGBA" or raw hex values.
 /// Falls back to white if parsing fails.
 pub fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+        Color::from_rgb8(r, g, b)
+    } else {
+        Color::WHITE
+    }
+}
+
+/// Parse a hex color string with a fallback color.
+pub fn parse_color_or(hex: &str, fallback: Color) -> Color {
+    let hex = hex.strip_prefix('#').unwrap_or(hex);
+    if hex.len() >= 6 {
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+        Color::from_rgb8(r, g, b)
+    } else {
+        fallback
     }
 }
 

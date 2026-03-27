@@ -4,6 +4,7 @@ use iced::alignment::{Horizontal, Vertical};
 use iced::mouse;
 use iced::widget::canvas;
 use iced::widget::canvas::{Cache, Geometry};
+use iced::widget::text::Alignment;
 use iced::widget::text::Shaping;
 use iced::{Color, Element, Font, Length, Point, Rectangle, Renderer, Size, Theme};
 
@@ -206,10 +207,11 @@ impl<Message> canvas::Program<Message> for EditorRenderer {
                     color: colors.text_muted,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
-                    horizontal_alignment: Horizontal::Right,
-                    vertical_alignment: Vertical::Top,
+                    align_x: Alignment::Right,
+                    align_y: Vertical::Top,
                     shaping: Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
             }
         });
@@ -270,10 +272,11 @@ impl<Message> canvas::Program<Message> for EditorRenderer {
                         color: colors.text,
                         size: FONT_SIZE.into(),
                         font: Font::MONOSPACE,
-                        horizontal_alignment: Horizontal::Left,
-                        vertical_alignment: Vertical::Top,
+                        align_x: Alignment::Left,
+                        align_y: Vertical::Top,
                         shaping: Shaping::Basic,
                         line_height: Default::default(),
+                        max_width: f32::MAX,
                     });
                 }
             }
@@ -337,10 +340,11 @@ impl<Message> canvas::Program<Message> for EditorRendererClone {
                     color: colors.text_muted,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
-                    horizontal_alignment: Horizontal::Right,
-                    vertical_alignment: Vertical::Top,
+                    align_x: Alignment::Right,
+                    align_y: Vertical::Top,
                     shaping: Shaping::Basic,
                     line_height: Default::default(),
+                    max_width: f32::MAX,
                 });
 
                 if let Some(line_text) = self.text.lines().nth(line_idx) {
@@ -350,10 +354,11 @@ impl<Message> canvas::Program<Message> for EditorRendererClone {
                         color: colors.text,
                         size: FONT_SIZE.into(),
                         font: Font::MONOSPACE,
-                        horizontal_alignment: Horizontal::Left,
-                        vertical_alignment: Vertical::Top,
+                        align_x: Alignment::Left,
+                        align_y: Vertical::Top,
                         shaping: Shaping::Basic,
                         line_height: Default::default(),
+                        max_width: f32::MAX,
                     });
                 }
             }

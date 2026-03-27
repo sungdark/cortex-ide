@@ -9,21 +9,11 @@ pub struct Match {
 }
 
 /// Search options
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct SearchOptions {
     pub case_sensitive: bool,
     pub whole_word: bool,
     pub use_regex: bool,
-}
-
-impl Default for SearchOptions {
-    fn default() -> Self {
-        Self {
-            case_sensitive: false,
-            whole_word: false,
-            use_regex: false,
-        }
-    }
 }
 
 impl EditorBuffer {
@@ -203,10 +193,9 @@ impl EditorBuffer {
             || text
                 .chars()
                 .nth(start.saturating_sub(1))
-                .map_or(true, |c| !is_word_char(c));
+                .is_none_or(|c| !is_word_char(c));
 
-        let after_ok =
-            end >= text.len() || text.chars().nth(end).map_or(true, |c| !is_word_char(c));
+        let after_ok = end >= text.len() || text.chars().nth(end).is_none_or(|c| !is_word_char(c));
 
         before_ok && after_ok
     }

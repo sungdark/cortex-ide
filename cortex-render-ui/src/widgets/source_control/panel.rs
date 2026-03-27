@@ -46,9 +46,9 @@ impl SourceControlPanel {
     }
 
     fn view_branch_header(&self) -> Element<'_, SourceControlMessage> {
-        let branch_icon = text("⎇").size(14).color(
-            Color::parse(TEXT_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0xFC, 0xFC, 0xFC)),
-        );
+        let branch_icon = text("⎇")
+            .size(14)
+            .color(crate::theme::tokens::parse_color(TEXT_PRIMARY));
 
         let branch_btn = button(
             row![branch_icon, text(&self.branch).size(FONT_SIZE_BODY)]
@@ -59,13 +59,11 @@ impl SourceControlPanel {
         .on_press(SourceControlMessage::SelectBranch)
         .style(|_theme: &Theme, _status: button::Status| button::Style {
             background: Some(Background::Color(Color::TRANSPARENT)),
-            text_color: Color::parse(TEXT_PRIMARY)
-                .unwrap_or_else(|| Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+            text_color: crate::theme::tokens::parse_color(TEXT_PRIMARY),
             border: Border {
                 radius: 8.0.into(),
                 width: 1.0,
-                color: Color::parse(BORDER_DEFAULT)
-                    .unwrap_or_else(|| Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
             },
             ..Default::default()
         });
@@ -93,6 +91,7 @@ impl SourceControlPanel {
                     color: Color::TRANSPARENT,
                 },
                 shadow: Default::default(),
+                snap: true,
             })
             .into()
     }
@@ -112,10 +111,7 @@ impl SourceControlPanel {
         } else {
             text("Files changed")
                 .size(FONT_SIZE_BODY)
-                .color(
-                    Color::parse(TEXT_SECONDARY)
-                        .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                )
+                .color(crate::theme::tokens::parse_color(TEXT_SECONDARY))
                 .into()
         };
 
@@ -125,21 +121,21 @@ impl SourceControlPanel {
             .width(SOURCE_CONTROL_PANEL_WIDTH)
             .height(SOURCE_CONTROL_PANEL_HEIGHT)
             .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(
-                    Color::parse(BG_PRIMARY).unwrap_or_else(|| Color::from_rgb8(0x14, 0x14, 0x15)),
-                )),
+                background: Some(Background::Color(crate::theme::tokens::parse_color(
+                    BG_PRIMARY,
+                ))),
                 text_color: None,
                 border: Border {
                     radius: RADIUS_24.into(),
                     width: 1.0,
-                    color: Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                 },
                 shadow: iced::Shadow {
                     color: Color::from_rgba(0.26, 0.24, 0.25, 0.38),
                     offset: iced::Vector::new(0.0, 4.0),
                     blur_radius: 26.0,
                 },
+                snap: true,
             })
             .into()
     }

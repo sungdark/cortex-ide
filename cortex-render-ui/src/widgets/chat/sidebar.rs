@@ -37,8 +37,7 @@ impl VibeSidebar {
     pub fn view(&self) -> Element<'_, SidebarMessage> {
         let header = container(
             text("Conversations").size(FONT_SIZE_CAPTION).color(
-                iced::Color::parse(TEXT_SECONDARY)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                crate::theme::tokens::parse_color(TEXT_SECONDARY),
             ),
         )
         .padding(SPACE_12);
@@ -64,14 +63,12 @@ impl VibeSidebar {
             .height(Length::Fixed(VIBE_SIDEBAR_HEIGHT as f32))
             .style(|_theme| container::Style {
                 background: Some(iced::Background::Color(
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                    crate::theme::tokens::parse_color(BG_SURFACE),
                 )),
                 border: iced::Border {
                     radius: RADIUS_16.into(),
                     width: 1.0,
-                    color: iced::Color::parse(BORDER_DEFAULT)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x2E, 0x2F, 0x31)),
+                    color: crate::theme::tokens::parse_color(BORDER_DEFAULT),
                 },
                 ..Default::default()
             })
@@ -105,8 +102,7 @@ impl ConversationItem {
             .width(Length::Fill)
             .style(|_theme| container::Style {
                 background: Some(iced::Background::Color(if self.selected {
-                    iced::Color::parse(BG_SURFACE)
-                        .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D))
+                    crate::theme::tokens::parse_color(BG_SURFACE)
                 } else {
                     iced::Color::TRANSPARENT
                 })),

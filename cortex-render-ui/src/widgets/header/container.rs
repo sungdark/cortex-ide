@@ -1,14 +1,14 @@
 use crate::theme::tokens::{
-    ACCENT_BLUE, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_6, RADIUS_10, RADIUS_12, SPACE_8,
-    SPACE_44, TOGGLE_HEIGHT, TOGGLE_SEGMENT_WIDTH,
+    ACCENT_BLUE, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_10, RADIUS_12, RADIUS_6, SPACE_44,
+    SPACE_8, TOGGLE_HEIGHT, TOGGLE_SEGMENT_WIDTH,
 };
 use iced::border::Radius;
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
 
-pub const HEADER_HEIGHT: u16 = 56;
-pub const HEADER_GAP: u16 = SPACE_44;
-pub const LEFT_SECTION_GAP: u16 = SPACE_8;
+pub const HEADER_HEIGHT: f32 = 56.0;
+pub const HEADER_GAP: f32 = SPACE_44;
+pub const LEFT_SECTION_GAP: f32 = SPACE_8;
 pub const TOGGLE_WIDTH: u16 = 92;
 pub const INDICATOR_WIDTH: u16 = 42;
 pub const INDICATOR_HEIGHT: u16 = 28;
@@ -43,11 +43,11 @@ impl Header {
         self
     }
 
-    pub const fn height() -> u16 {
+    pub const fn height() -> f32 {
         HEADER_HEIGHT
     }
 
-    pub const fn gap() -> u16 {
+    pub const fn gap() -> f32 {
         HEADER_GAP
     }
 
@@ -58,11 +58,11 @@ impl Header {
 
         row![
             row![logo, toggle]
-                .spacing(LEFT_SECTION_GAP)
+                .spacing(LEFT_SECTION_GAP as f32)
                 .align_y(iced::Alignment::Center),
             controls
         ]
-        .spacing(HEADER_GAP)
+        .spacing(HEADER_GAP as f32)
         .align_y(iced::Alignment::Center)
         .width(Length::Fill)
         .into()
@@ -70,7 +70,10 @@ impl Header {
 
     fn view_logo<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let logo_text = text("C").size(20).style(|_theme: &Theme| text::Style {
-            color: Some(Color::parse(ICON_ACTION).unwrap_or(Color::WHITE)),
+            color: Some(crate::theme::tokens::parse_color_or(
+                ICON_ACTION,
+                Color::WHITE,
+            )),
         });
 
         container(logo_text)
@@ -103,12 +106,16 @@ impl Header {
 
     fn view_vibe_segment<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let is_active = self.toggle_state == ToggleState::Vibe;
-        let segment_bg =
-            Color::parse(BG_SEGMENT).unwrap_or(Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0));
+        let segment_bg = crate::theme::tokens::parse_color_or(
+            BG_SEGMENT,
+            Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0),
+        );
 
         let indicator = if is_active {
-            let active_color =
-                Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0));
+            let active_color = crate::theme::tokens::parse_color_or(
+                ACCENT_BLUE,
+                Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0),
+            );
             let label = text("Vibe").size(13.0);
             container(label)
                 .width(Length::Fixed(INDICATOR_WIDTH as f32))
@@ -166,12 +173,16 @@ impl Header {
 
     fn view_ide_segment<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let is_active = self.toggle_state == ToggleState::Ide;
-        let segment_bg =
-            Color::parse(BG_SEGMENT).unwrap_or(Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0));
+        let segment_bg = crate::theme::tokens::parse_color_or(
+            BG_SEGMENT,
+            Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0),
+        );
 
         let indicator = if is_active {
-            let active_color =
-                Color::parse(ACCENT_BLUE).unwrap_or(Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0));
+            let active_color = crate::theme::tokens::parse_color_or(
+                ACCENT_BLUE,
+                Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0),
+            );
             let label = text("IDE").size(13.0);
             container(label)
                 .width(Length::Fixed(INDICATOR_WIDTH as f32))
@@ -243,7 +254,10 @@ impl Header {
         symbol: &'static str,
     ) -> Element<'_, Message> {
         let btn_text = text(symbol).size(16).style(|_theme: &Theme| text::Style {
-            color: Some(Color::parse(ICON_ACTION).unwrap_or(Color::WHITE)),
+            color: Some(crate::theme::tokens::parse_color_or(
+                ICON_ACTION,
+                Color::WHITE,
+            )),
         });
 
         container(btn_text)

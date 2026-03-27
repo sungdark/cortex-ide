@@ -21,7 +21,7 @@ use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 pub use quick_actions::{QuickAction, QuickActionMessage, QuickActions};
 
 /// Heading font size (24px) for welcome screen title.
-pub const HEADING_SIZE: u16 = 24;
+pub const HEADING_SIZE: f32 = 24.0;
 
 /// Heading font weight (600 - semi-bold).
 pub const HEADING_WEIGHT: iced::Font = iced::Font {
@@ -32,10 +32,10 @@ pub const HEADING_WEIGHT: iced::Font = iced::Font {
 };
 
 /// Body text font size (14px).
-pub const BODY_SIZE: u16 = 14;
+pub const BODY_SIZE: f32 = 14.0;
 
 /// Recent project item font size (13px).
-pub const PROJECT_SIZE: u16 = 13;
+pub const PROJECT_SIZE: f32 = 13.0;
 
 /// Maximum number of recent projects to display.
 pub const MAX_RECENT_PROJECTS: usize = 5;
@@ -318,21 +318,7 @@ impl WelcomeScreen {
 /// Parses a hex color string to a Color.
 /// Expects format "#RRGGBB" or named color.
 fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            // Fallback: parse hex manually if Color::parse fails
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
-    }
+    crate::theme::tokens::parse_color(hex)
 }
 
 #[cfg(test)]

@@ -171,7 +171,7 @@ impl StartWorkspace {
         let content = row![
             icon_svg,
             label_text,
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             chevron_svg
         ]
         .spacing(SPACE_8)
@@ -300,16 +300,16 @@ impl StartWorkspace {
 
         let toolbar_content = row![
             attach_button,
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             build_btn,
-            Space::with_width(4),
+            Space::new().width(4.0),
             sparkles_svg,
-            Space::with_width(4),
+            Space::new().width(4.0),
             model,
-            Space::with_width(SPACE_8),
+            Space::new().width(SPACE_8),
             send_button,
         ]
-        .spacing(0)
+        .spacing(0.0)
         .align_y(Alignment::Center);
 
         container(toolbar_content)
@@ -370,7 +370,7 @@ impl StartWorkspace {
         let content = row![
             banner_text,
             badge_container,
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             chevron_svg
         ]
         .spacing(SPACE_8)
@@ -419,7 +419,7 @@ impl StartWorkspace {
         container(input)
             .width(Length::Fill)
             .height(Length::Fixed(48.0))
-            .padding([8, SPACE_16])
+            .padding([8.0, SPACE_16])
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
                 border: Border {
