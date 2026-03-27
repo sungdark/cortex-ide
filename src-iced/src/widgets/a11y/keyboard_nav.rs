@@ -1,7 +1,5 @@
 //! Keyboard navigation handlers for accessibility
 
-use iced::keyboard::Key;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum NavigationAction {
     MoveUp,

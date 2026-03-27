@@ -1,7 +1,7 @@
 //! Quick open fuzzy search modal
 
 use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::{button, column, container, row, scrollable, text, text_input};
+use iced::widget::{column, container, text, text_input};
 use iced::{Element, Length};
 
 #[derive(Debug, Clone)]

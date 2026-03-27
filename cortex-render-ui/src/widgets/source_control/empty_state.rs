@@ -1,8 +1,9 @@
 use crate::theme::tokens::{
     EMPTY_STATE_ICON_SIZE, FONT_SIZE_BODY, SPACE_12, SPACE_24, TEXT_SECONDARY,
 };
+use iced::alignment::Alignment;
 use iced::widget::{column, container, text};
-use iced::{Alignment, Color, Element, Length};
+use iced::{Element, Length};
 
 pub struct EmptyState {
     message: String,

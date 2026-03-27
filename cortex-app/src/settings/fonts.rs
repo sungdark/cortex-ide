@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// A font family definition
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FontFamily {
     /// Display name of the font
     pub name: String,
@@ -14,16 +14,6 @@ pub struct FontFamily {
     pub path: Option<String>,
     /// Whether this is a monospace font
     pub is_monospace: bool,
-}
-
-impl Default for FontFamily {
-    fn default() -> Self {
-        Self {
-            name: String::new(),
-            path: None,
-            is_monospace: false,
-        }
-    }
 }
 
 impl FontFamily {

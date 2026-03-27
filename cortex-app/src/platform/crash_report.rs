@@ -88,7 +88,7 @@ impl CrashReport {
 }
 
 /// Crash type classification
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CrashType {
     Panic,
     Segfault,
@@ -96,13 +96,8 @@ pub enum CrashType {
     StackOverflow,
     OutOfMemory,
     AssertionFailure,
+    #[default]
     Unknown,
-}
-
-impl Default for CrashType {
-    fn default() -> Self {
-        Self::Unknown
-    }
 }
 
 impl CrashType {

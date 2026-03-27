@@ -257,7 +257,7 @@ impl TerminalScroll {
     }
 
     pub fn view(&self) -> Element<'_, ScrollMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
+        let _colors = ThemeColors::from_theme(self.theme);
 
         if !self.state.visible || self.state.buffer.is_empty() {
             return container(text(""))

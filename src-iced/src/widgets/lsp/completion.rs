@@ -248,7 +248,7 @@ impl Completion {
             .iter()
             .enumerate()
             .map(|(idx, item)| {
-                let is_selected = idx == self.state.selected_index;
+                let _is_selected = idx == self.state.selected_index;
 
                 container(
                     column![

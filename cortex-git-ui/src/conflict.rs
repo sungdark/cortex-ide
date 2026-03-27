@@ -40,20 +40,15 @@ impl ConflictHunk {
 }
 
 /// Resolution state of a conflict.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ConflictState {
+    #[default]
     Unresolved,
     ResolvedOurs,
     ResolvedTheirs,
     ResolvedBoth,
     ResolvedManual,
-}
-
-impl Default for ConflictState {
-    fn default() -> Self {
-        Self::Unresolved
-    }
 }
 
 /// A file with merge conflicts.

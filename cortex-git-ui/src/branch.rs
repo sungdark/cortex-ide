@@ -57,22 +57,12 @@ impl BranchInfo {
 }
 
 /// State for the branch picker component.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BranchPickerState {
     pub branches: Vec<BranchInfo>,
     pub filter: String,
     pub selected_index: usize,
-}
-
-impl Default for BranchPickerState {
-    fn default() -> Self {
-        Self {
-            branches: Vec::new(),
-            filter: String::new(),
-            selected_index: 0,
-        }
-    }
 }
 
 impl BranchPickerState {

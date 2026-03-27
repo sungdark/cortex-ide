@@ -45,8 +45,8 @@ mod tests {
     #[test]
     fn test_pty_writer_creation() {
         let cursor = Box::new(Cursor::new(Vec::new()));
-        let _writer = PtyWriter::new(cursor);
-        assert!(true);
+        let writer = PtyWriter::new(cursor);
+        let _ = writer.clone_writer();
     }
 
     #[tokio::test]

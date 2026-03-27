@@ -225,7 +225,7 @@ impl Footer {
 
 /// Footer widget dimensions matching Figma specs
 pub mod dimensions {
-    use crate::theme::tokens::{self, parse_color};
+    use crate::theme::tokens;
 
     /// Gap between footer sections (40px)
     pub const SECTION_GAP: f32 = tokens::SPACE_40;

@@ -12,19 +12,14 @@ pub struct GitConfigEntry {
     pub source: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ConfigScope {
     System,
     Global,
+    #[default]
     Local,
     Worktree,
-}
-
-impl Default for ConfigScope {
-    fn default() -> Self {
-        Self::Local
-    }
 }
 
 /// State for the git settings panel.

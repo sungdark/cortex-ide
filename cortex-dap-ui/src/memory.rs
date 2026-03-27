@@ -149,7 +149,7 @@ impl MemoryViewerState {
 
     /// Set bytes per row
     pub fn set_bytes_per_row(&mut self, count: usize) {
-        self.bytes_per_row = count.max(1).min(64);
+        self.bytes_per_row = count.clamp(1, 64);
     }
 
     /// Clear memory

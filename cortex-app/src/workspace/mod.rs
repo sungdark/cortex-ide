@@ -8,6 +8,7 @@ pub mod filetree;
 pub mod panes;
 pub mod quickopen;
 pub mod tabs;
+#[allow(clippy::module_inception)]
 pub mod workspace;
 
 pub use breadcrumbs::{BreadcrumbSegment, BreadcrumbState};

@@ -368,7 +368,7 @@ mod tests {
     fn test_git_init() {
         let temp_dir = TempDir::new().unwrap();
         let ops = GitOps::init(temp_dir.path()).unwrap();
-        assert!(ops.branch_current().is_ok() == false);
+        assert!(ops.branch_current().is_err());
     }
 
     #[test]

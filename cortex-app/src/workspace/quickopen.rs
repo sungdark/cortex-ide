@@ -208,11 +208,7 @@ impl QuickOpenState {
                 .iter()
                 .filter_map(|item| {
                     let label_lower = item.label.to_lowercase();
-                    if let Some(score) = Self::fuzzy_match(&label_lower, &query_lower) {
-                        Some((item.clone(), score))
-                    } else {
-                        None
-                    }
+                    Self::fuzzy_match(&label_lower, &query_lower).map(|score| (item.clone(), score))
                 })
                 .collect();
 

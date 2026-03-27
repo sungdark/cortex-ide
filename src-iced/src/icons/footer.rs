@@ -77,7 +77,7 @@ mod tests {
     #[test]
     fn other_footer_icons_stroke_based() {
         // Other footer icons remain stroke-based (20x20)
-        for (name, svg) in &[("plus", PLUS), ("settings", SETTINGS)] {
+        for (_name, svg) in &[("plus", PLUS), ("settings", SETTINGS)] {
             assert!(svg.contains("viewBox=\"0 0 20 20\""));
             assert!(svg.contains("stroke=\"currentColor\""));
         }

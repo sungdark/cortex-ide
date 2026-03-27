@@ -53,7 +53,7 @@ impl PaneSplit {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PaneLeaf {
     pub id: String,
     pub tab_group_id: String,
@@ -83,17 +83,6 @@ impl PaneLeaf {
 
     pub fn set_active(&mut self, active: bool) {
         self.is_active = active;
-    }
-}
-
-impl Default for PaneLeaf {
-    fn default() -> Self {
-        Self {
-            id: String::new(),
-            tab_group_id: String::new(),
-            is_active: false,
-            size: None,
-        }
     }
 }
 

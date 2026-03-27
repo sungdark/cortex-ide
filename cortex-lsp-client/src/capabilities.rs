@@ -4,6 +4,7 @@ pub fn build_client_capabilities() -> ClientCapabilities {
     ClientCapabilities::default()
 }
 
+#[allow(deprecated)]
 pub fn build_initialize_params(root_uri: Option<lsp_types::Uri>) -> InitializeParams {
     InitializeParams {
         process_id: Some(std::process::id()),

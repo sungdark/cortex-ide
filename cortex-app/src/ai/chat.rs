@@ -11,17 +11,12 @@ static THREAD_COUNTER: AtomicU64 = AtomicU64::new(0);
 static MESSAGE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Role of a chat message
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MessageRole {
+    #[default]
     User,
     Assistant,
     System,
-}
-
-impl Default for MessageRole {
-    fn default() -> Self {
-        Self::User
-    }
 }
 
 /// A single chat message

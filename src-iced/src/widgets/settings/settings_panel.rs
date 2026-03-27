@@ -82,7 +82,7 @@ impl SettingsPanel {
     }
 
     pub fn view(&self) -> Element<'_, SettingsMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
+        let _colors = ThemeColors::from_theme(self.theme);
 
         let search = text_input("Search settings...", &self.state.search_query)
             .on_input(SettingsMessage::Search)

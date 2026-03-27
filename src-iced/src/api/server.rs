@@ -1,6 +1,5 @@
 //! HTTP server implementation using tiny_http
 
-use std::io::Read;
 use std::thread;
 use tiny_http::{Method, Request, Response, Server, StatusCode};
 

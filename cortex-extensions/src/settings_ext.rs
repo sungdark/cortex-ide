@@ -230,7 +230,7 @@ impl ExtensionSettings {
         let ext_settings = self
             .settings
             .entry(setting.extension_id.clone())
-            .or_insert_with(HashMap::new);
+            .or_default();
         let key = setting.key.clone();
         ext_settings.insert(key, setting);
     }

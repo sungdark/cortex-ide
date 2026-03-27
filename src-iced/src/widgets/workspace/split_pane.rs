@@ -139,7 +139,7 @@ pub enum SplitPaneMessage {
 }
 
 pub fn split_pane_view<Message: Clone + 'static>(
-    state: &SplitPaneState,
+    _state: &SplitPaneState,
 ) -> Element<'static, Message> {
     container(container(""))
         .width(Length::Fill)

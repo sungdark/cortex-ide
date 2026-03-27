@@ -4,20 +4,16 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::str::FromStr;
 
 /// Update channel
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum UpdateChannel {
+    #[default]
     Stable,
     Beta,
     Nightly,
     Dev,
-}
-
-impl Default for UpdateChannel {
-    fn default() -> Self {
-        Self::Stable
-    }
 }
 
 impl UpdateChannel {
@@ -46,15 +42,26 @@ impl UpdateChannel {
             Self::Dev => 3,
         }
     }
+}
 
-    pub fn from_str(s: &str) -> Option<Self> {
+impl FromStr for UpdateChannel {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
-            "stable" => Some(Self::Stable),
-            "beta" => Some(Self::Beta),
-            "nightly" => Some(Self::Nightly),
-            "dev" | "development" => Some(Self::Dev),
-            _ => None,
+            "stable" => Ok(Self::Stable),
+            "beta" => Ok(Self::Beta),
+            "nightly" => Ok(Self::Nightly),
+            "dev" | "development" => Ok(Self::Dev),
+            _ => Err(format!("Unknown update channel: {}", s)),
         }
+    }
+}
+
+impl UpdateChannel {
+    /// Alias for `.parse()` for backward compatibility
+    pub fn parse(s: &str) -> Option<Self> {
+        s.parse().ok()
     }
 }
 
@@ -291,17 +298,14 @@ mod tests {
 
     #[test]
     fn test_update_channel_from_str() {
+        assert_eq!(UpdateChannel::parse("stable"), Some(UpdateChannel::Stable));
+        assert_eq!(UpdateChannel::parse("BETA"), Some(UpdateChannel::Beta));
         assert_eq!(
-            UpdateChannel::from_str("stable"),
-            Some(UpdateChannel::Stable)
-        );
-        assert_eq!(UpdateChannel::from_str("BETA"), Some(UpdateChannel::Beta));
-        assert_eq!(
-            UpdateChannel::from_str("nightly"),
+            UpdateChannel::parse("nightly"),
             Some(UpdateChannel::Nightly)
         );
-        assert_eq!(UpdateChannel::from_str("dev"), Some(UpdateChannel::Dev));
-        assert_eq!(UpdateChannel::from_str("invalid"), None);
+        assert_eq!(UpdateChannel::parse("dev"), Some(UpdateChannel::Dev));
+        assert_eq!(UpdateChannel::parse("invalid"), None);
     }
 
     #[test]

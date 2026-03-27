@@ -201,7 +201,11 @@ impl BreadcrumbState {
     }
 
     pub fn separator(&self) -> &'static str {
-        if cfg!(windows) { "\\" } else { "/" }
+        if cfg!(windows) {
+            "\\"
+        } else {
+            "/"
+        }
     }
 
     pub fn to_string_path(&self) -> String {

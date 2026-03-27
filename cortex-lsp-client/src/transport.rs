@@ -112,8 +112,6 @@ impl Transport {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn test_send_request_format() {
         let message = serde_json::json!({

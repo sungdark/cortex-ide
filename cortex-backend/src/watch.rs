@@ -1,5 +1,5 @@
 use anyhow::Result;
-use crossbeam_channel::{Receiver, Sender, bounded};
+use crossbeam_channel::{bounded, Receiver, Sender};
 use notify::{Config, Event, RecommendedWatcher, RecursiveMode, Watcher};
 use parking_lot::Mutex;
 use std::path::PathBuf;
@@ -90,27 +90,18 @@ fn event_to_file_event(event: &Event) -> Option<FileEvent> {
     use notify::EventKind;
 
     match event.kind {
-        EventKind::Create(_) => {
-            if let Some(path) = event.paths.first() {
-                Some(FileEvent::Created(path.clone()))
-            } else {
-                None
-            }
-        }
-        EventKind::Modify(_) => {
-            if let Some(path) = event.paths.first() {
-                Some(FileEvent::Modified(path.clone()))
-            } else {
-                None
-            }
-        }
-        EventKind::Remove(_) => {
-            if let Some(path) = event.paths.first() {
-                Some(FileEvent::Deleted(path.clone()))
-            } else {
-                None
-            }
-        }
+        EventKind::Create(_) => event
+            .paths
+            .first()
+            .map(|path| FileEvent::Created(path.clone())),
+        EventKind::Modify(_) => event
+            .paths
+            .first()
+            .map(|path| FileEvent::Modified(path.clone())),
+        EventKind::Remove(_) => event
+            .paths
+            .first()
+            .map(|path| FileEvent::Deleted(path.clone())),
         _ => None,
     }
 }

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 /// A marketplace extension listing
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ExtensionListing {
     /// Unique identifier
     pub id: String,
@@ -40,28 +40,6 @@ pub struct ExtensionListing {
     pub updated_at: Option<String>,
 }
 
-impl Default for ExtensionListing {
-    fn default() -> Self {
-        Self {
-            id: String::new(),
-            name: String::new(),
-            version: String::new(),
-            author: String::new(),
-            description: String::new(),
-            downloads: 0,
-            rating: 0.0,
-            rating_count: 0,
-            categories: Vec::new(),
-            keywords: Vec::new(),
-            icon_url: None,
-            repository_url: None,
-            license: None,
-            is_featured: false,
-            updated_at: None,
-        }
-    }
-}
-
 impl ExtensionListing {
     pub fn new(id: impl Into<String>, name: impl Into<String>) -> Self {
         Self {
@@ -92,7 +70,7 @@ impl ExtensionListing {
     }
 
     pub fn with_rating(mut self, rating: f32, count: u32) -> Self {
-        self.rating = rating.max(0.0).min(5.0);
+        self.rating = rating.clamp(0.0, 5.0);
         self.rating_count = count;
         self
     }
@@ -124,19 +102,14 @@ impl ExtensionListing {
 }
 
 /// Sort order for marketplace listings
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SortOrder {
+    #[default]
     MostPopular,
     TopRated,
     RecentlyUpdated,
     Newest,
     Alphabetical,
-}
-
-impl Default for SortOrder {
-    fn default() -> Self {
-        Self::MostPopular
-    }
 }
 
 /// Marketplace state manager

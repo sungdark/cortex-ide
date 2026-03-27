@@ -1,5 +1,5 @@
 use anyhow::Result;
-use portable_pty::{CommandBuilder, PtyPair, PtySize as NativePtySize, native_pty_system};
+use portable_pty::{native_pty_system, CommandBuilder, PtyPair, PtySize as NativePtySize};
 use std::io::{Read, Write};
 use thiserror::Error;
 
@@ -166,7 +166,7 @@ impl PtySession {
     }
 
     pub fn is_running(&mut self) -> bool {
-        self.child.try_wait().is_ok() == false
+        matches!(self.child.try_wait(), Ok(None))
     }
 
     pub fn wait(&mut self) -> Result<i32, PtyError> {

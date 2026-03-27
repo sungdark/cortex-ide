@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Metadata for a single extension
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ExtensionMeta {
     /// Unique identifier (e.g., "com.vendor.extension-name")
     pub id: String,
@@ -26,22 +26,6 @@ pub struct ExtensionMeta {
     pub dependencies: Vec<String>,
     /// Extension capabilities/features
     pub capabilities: Vec<String>,
-}
-
-impl Default for ExtensionMeta {
-    fn default() -> Self {
-        Self {
-            id: String::new(),
-            name: String::new(),
-            version: String::new(),
-            description: String::new(),
-            author: String::new(),
-            enabled: false,
-            path: None,
-            dependencies: Vec::new(),
-            capabilities: Vec::new(),
-        }
-    }
 }
 
 impl ExtensionMeta {
@@ -90,9 +74,10 @@ impl ExtensionMeta {
 }
 
 /// Load state for an extension
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExtensionLoadState {
     /// Extension is not loaded
+    #[default]
     Unloaded,
     /// Extension is currently loading
     Loading,
@@ -102,12 +87,6 @@ pub enum ExtensionLoadState {
     Failed,
     /// Extension is being unloaded
     Unloading,
-}
-
-impl Default for ExtensionLoadState {
-    fn default() -> Self {
-        Self::Unloaded
-    }
 }
 
 /// Global extension system state
@@ -225,10 +204,8 @@ impl ExtensionState {
         }
 
         for (ext_id, ext) in &self.extensions {
-            if ext.dependencies.contains(&id.to_string()) {
-                if self.is_loaded(ext_id) {
-                    return Err(format!("Extension '{}' depends on '{}'", ext_id, id));
-                }
+            if ext.dependencies.contains(&id.to_string()) && self.is_loaded(ext_id) {
+                return Err(format!("Extension '{}' depends on '{}'", ext_id, id));
             }
         }
 
@@ -247,12 +224,11 @@ impl ExtensionState {
 
     /// Set an extension as the active extension
     pub fn set_active(&mut self, id: &str) -> bool {
-        if self.extensions.contains_key(id) && self.is_loaded(id) {
+        let valid = self.extensions.contains_key(id) && self.is_loaded(id);
+        if valid {
             self.active_id = Some(id.to_string());
-            true
-        } else {
-            false
         }
+        valid
     }
 
     /// Check if an extension is loaded

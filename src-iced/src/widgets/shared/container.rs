@@ -325,8 +325,6 @@ mod auto_sized_container_tests {
 /// These tests define the contract for a panel with scrollable content.
 #[cfg(test)]
 mod scrollable_panel_tests {
-    use iced::Length;
-
     /// Test that scrollable_panel uses Length::Fill for width
     #[test]
     fn test_scrollable_panel_fill_width() {

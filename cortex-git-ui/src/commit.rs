@@ -40,22 +40,12 @@ impl CommitInfo {
 }
 
 /// State for the commit message input panel.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CommitPanelState {
     pub message: String,
     pub staged_files_count: u32,
     pub amend_mode: bool,
-}
-
-impl Default for CommitPanelState {
-    fn default() -> Self {
-        Self {
-            message: String::new(),
-            staged_files_count: 0,
-            amend_mode: false,
-        }
-    }
 }
 
 impl CommitPanelState {
@@ -74,7 +64,7 @@ impl CommitPanelState {
 }
 
 /// Paginated commit history.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CommitHistory {
     pub commits: Vec<CommitInfo>,
@@ -84,11 +74,7 @@ pub struct CommitHistory {
 
 impl CommitHistory {
     pub fn new() -> Self {
-        Self {
-            commits: Vec::new(),
-            total_count: 0,
-            has_more: false,
-        }
+        Self::default()
     }
 
     pub fn is_empty(&self) -> bool {

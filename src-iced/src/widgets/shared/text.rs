@@ -55,7 +55,6 @@ pub fn hoverable_text_style(is_hovered: bool) -> text::Style {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use iced::Color;
 
     #[test]
     fn primary_text_style_returns_correct_color() {

@@ -1,7 +1,7 @@
 //! AI Chat interface widget
 
 use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::{button, column, container, row, scrollable, text, text_input};
+use iced::widget::{button, column, container, row, text, text_input};
 use iced::{Element, Length};
 
 use super::message::{ChatMessage, ChatRole};
@@ -129,7 +129,7 @@ impl ChatPanel {
     }
 
     pub fn view(&self) -> Element<'_, ChatPanelMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
+        let _colors = ThemeColors::from_theme(self.theme);
 
         let input_area = row![
             text_input("Type a message...", &self.state.input_text)

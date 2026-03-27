@@ -4,6 +4,7 @@ pub mod item;
 pub use container::SidebarContainer;
 pub use item::{SidebarItem, SidebarItemKind, SidebarItemState};
 
+use crate::theme::tokens::BG_SURFACE;
 use iced::widget::{button, column, container as iced_container, text};
 use iced::{Element, Length, Theme};
 
@@ -24,8 +25,8 @@ impl Sidebar {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_theme: &Theme| iced_container::Style {
-                background: Some(iced::Background::Color(iced::Color::from_rgb8(
-                    0x1C, 0x1C, 0x1D,
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_SURFACE,
                 ))),
                 border: iced::Border {
                     radius: iced::border::Radius::default(),

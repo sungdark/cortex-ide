@@ -1,18 +1,18 @@
 //! Sidebar container widget.
 //!
 //! Implements the sidebar container from Figma specs:
-//! - Background: #1C1C1D (BG_SURFACE)
-//! - Border: 1px #3C3C40 (BORDER_HOVER)
+//! - Background: #1C1C1D (BG_SURFACE) for activity bar
+//! - Border: 1px #4E4E54 (BORDER_ALT)
 //! - Border radius: 12px (RADIUS_12)
 //! - Padding: 4px
 //! - Gap: 8px between items
 //! - Item size: 32x32px (SIDEBAR_ITEM_SIZE)
 
 use crate::theme::tokens::{
-    BG_ELEVATED, BORDER_ALT, RADIUS_12, SIDEBAR_CONTAINER_HEIGHT, SIDEBAR_CONTAINER_WIDTH,
+    BG_SURFACE, BORDER_ALT, RADIUS_12, SIDEBAR_CONTAINER_HEIGHT, SIDEBAR_CONTAINER_WIDTH,
     SIDEBAR_ITEM_SIZE, SPACE_4, SPACE_8,
 };
-use iced::widget::{column, container, row};
+use iced::widget::{column, container};
 use iced::{Element, Length, Theme};
 
 /// Sidebar container that holds multiple icon items.
@@ -67,7 +67,7 @@ impl<'a, Message: 'a + Clone> SidebarContainer<'a, Message> {
     fn container_style(_theme: &Theme) -> container::Style {
         container::Style {
             background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
-                BG_ELEVATED,
+                BG_SURFACE,
             ))),
             border: iced::Border {
                 radius: RADIUS_12.into(),
@@ -88,7 +88,7 @@ impl<'a, Message: Clone + 'a> Default for SidebarContainer<'a, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::theme::tokens::{BG_ELEVATED, BORDER_ALT, RADIUS_12};
+    use crate::theme::tokens::{BG_SURFACE, BORDER_ALT, RADIUS_12};
     use iced::widget::text;
 
     /// Test that container can be created and viewed.
@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn test_background_color_matches_figma() {
         assert_eq!(
-            BG_ELEVATED, "#252528",
+            BG_SURFACE, "#1C1C1D",
             "Container background must be #1C1C1D"
         );
     }

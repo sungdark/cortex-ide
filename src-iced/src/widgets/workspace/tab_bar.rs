@@ -1,7 +1,7 @@
 //! Tab bar widget with close buttons
 
 use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::{button, container, row, scrollable, space, text};
+use iced::widget::{button, container, row, scrollable, text};
 use iced::{Element, Length};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

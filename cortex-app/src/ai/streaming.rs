@@ -5,19 +5,14 @@
 use serde::{Deserialize, Serialize};
 
 /// Status of a stream
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum StreamStatus {
+    #[default]
     Idle,
     Streaming,
     Done,
     Error,
     Cancelled,
-}
-
-impl Default for StreamStatus {
-    fn default() -> Self {
-        Self::Idle
-    }
 }
 
 /// A single streaming delta

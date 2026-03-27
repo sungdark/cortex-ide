@@ -186,21 +186,12 @@ pub enum SettingsValueType {
 }
 
 /// A group of related settings
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SettingsGroup {
     /// Display name of the group
     pub name: String,
     /// Settings entries in this group
     pub entries: Vec<SettingsEntry>,
-}
-
-impl Default for SettingsGroup {
-    fn default() -> Self {
-        Self {
-            name: String::new(),
-            entries: Vec::new(),
-        }
-    }
 }
 
 impl SettingsGroup {
@@ -239,21 +230,12 @@ impl SettingsGroup {
 }
 
 /// Global settings state manager
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SettingsState {
     /// All settings groups
     pub groups: Vec<SettingsGroup>,
     /// Current filter/search query
     pub filter: String,
-}
-
-impl Default for SettingsState {
-    fn default() -> Self {
-        Self {
-            groups: Vec::new(),
-            filter: String::new(),
-        }
-    }
 }
 
 impl SettingsState {
@@ -360,11 +342,9 @@ mod tests {
         assert!(entry.schema.validate(&SettingsValue::Integer(72)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(7)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(73)));
-        assert!(
-            !entry
-                .schema
-                .validate(&SettingsValue::String("large".to_string()))
-        );
+        assert!(!entry
+            .schema
+            .validate(&SettingsValue::String("large".to_string())));
     }
 
     #[test]

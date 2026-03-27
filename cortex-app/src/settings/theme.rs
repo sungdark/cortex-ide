@@ -52,7 +52,7 @@ impl ThemeColor {
 }
 
 /// A theme token for syntax highlighting
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ThemeToken {
     /// Token name (e.g., "keyword", "string", "comment")
     pub name: String,
@@ -62,17 +62,6 @@ pub struct ThemeToken {
     pub foreground: Option<String>,
     /// Background color
     pub background: Option<String>,
-}
-
-impl Default for ThemeToken {
-    fn default() -> Self {
-        Self {
-            name: String::new(),
-            font_style: None,
-            foreground: None,
-            background: None,
-        }
-    }
 }
 
 impl ThemeToken {
@@ -100,7 +89,7 @@ impl ThemeToken {
 }
 
 /// A complete theme definition
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Theme {
     /// Theme name
     pub name: String,
@@ -110,17 +99,6 @@ pub struct Theme {
     pub token_colors: Vec<ThemeToken>,
     /// Whether this is a dark theme
     pub is_dark: bool,
-}
-
-impl Default for Theme {
-    fn default() -> Self {
-        Self {
-            name: String::new(),
-            colors: HashMap::new(),
-            token_colors: Vec::new(),
-            is_dark: false,
-        }
-    }
 }
 
 impl Theme {
@@ -435,8 +413,10 @@ mod tests {
 
     #[test]
     fn test_merged_theme() {
-        let mut state = ThemeState::default();
-        state.custom_overrides = ThemeOverrides::new().set_color("background", "#000000");
+        let state = ThemeState {
+            custom_overrides: ThemeOverrides::new().set_color("background", "#000000"),
+            ..Default::default()
+        };
 
         let merged = state.merged_theme().unwrap();
         assert_eq!(

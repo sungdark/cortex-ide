@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// A single keybinding mapping
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct KeyBinding {
     /// Action identifier (e.g., "editor.save")
     pub action: String,
@@ -16,17 +16,6 @@ pub struct KeyBinding {
     pub context: String,
     /// Optional condition for when this binding is enabled
     pub when_enabled: Option<String>,
-}
-
-impl Default for KeyBinding {
-    fn default() -> Self {
-        Self {
-            action: String::new(),
-            key_sequence: String::new(),
-            context: String::new(),
-            when_enabled: None,
-        }
-    }
 }
 
 impl KeyBinding {
@@ -55,21 +44,12 @@ impl KeyBinding {
 }
 
 /// A group of related keybindings
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct KeyBindingGroup {
     /// Display name of the group
     pub name: String,
     /// Keybindings in this group
     pub bindings: Vec<KeyBinding>,
-}
-
-impl Default for KeyBindingGroup {
-    fn default() -> Self {
-        Self {
-            name: String::new(),
-            bindings: Vec::new(),
-        }
-    }
 }
 
 impl KeyBindingGroup {
@@ -115,21 +95,12 @@ impl KeyBindingConflict {
 }
 
 /// Global keybindings state manager
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct KeyBindingState {
     /// All keybinding groups
     pub groups: Vec<KeyBindingGroup>,
     /// Current filter/search query
     pub filter: String,
-}
-
-impl Default for KeyBindingState {
-    fn default() -> Self {
-        Self {
-            groups: Vec::new(),
-            filter: String::new(),
-        }
-    }
 }
 
 impl KeyBindingState {
@@ -150,7 +121,7 @@ impl KeyBindingState {
                 let key_lower = binding.key_sequence.to_lowercase();
                 key_to_bindings
                     .entry(key_lower)
-                    .or_insert_with(Vec::new)
+                    .or_default()
                     .push(binding.clone());
             }
         }

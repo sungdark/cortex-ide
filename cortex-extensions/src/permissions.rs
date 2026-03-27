@@ -72,22 +72,17 @@ impl Permission {
 }
 
 /// Scope of permission access
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PermissionScope {
     /// Full access
     Full,
     /// Limited to current workspace
+    #[default]
     Workspace,
     /// Restricted with user approval for each action
     Restricted,
     /// Custom paths/patterns
     Custom(Vec<String>),
-}
-
-impl Default for PermissionScope {
-    fn default() -> Self {
-        Self::Workspace
-    }
 }
 
 /// A granted permission with metadata

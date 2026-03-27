@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 pub type EventHandler = Arc<dyn Fn(&Event) + Send + Sync>;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Event {
     FileChanged {
         path: String,
@@ -60,18 +60,13 @@ pub enum Event {
     WorkspaceClosed,
     WindowFocused,
     WindowBlurred,
+    #[default]
     AppReady,
     AppShutdown,
     Custom {
         name: String,
         data: BTreeMap<String, String>,
     },
-}
-
-impl Default for Event {
-    fn default() -> Self {
-        Self::AppReady
-    }
 }
 
 impl Event {

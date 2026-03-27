@@ -36,8 +36,8 @@ mod tests {
     #[test]
     fn test_pty_reader_creation() {
         let cursor = Box::new(Cursor::new(b"test data".to_vec()));
-        let _reader = PtyReader::new(cursor);
-        assert!(true);
+        let reader = PtyReader::new(cursor);
+        let _ = reader.clone_reader();
     }
 
     #[tokio::test]

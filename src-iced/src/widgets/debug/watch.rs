@@ -102,7 +102,7 @@ impl Watch {
     }
 
     pub fn view(&self) -> Element<'_, WatchMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
+        let _colors = ThemeColors::from_theme(self.theme);
 
         let input = row![
             text_input("Add expression...", &self.state.new_expression)

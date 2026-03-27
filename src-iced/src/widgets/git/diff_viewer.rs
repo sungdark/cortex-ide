@@ -4,7 +4,7 @@ use crate::theme::{CortexTheme, ThemeColors};
 use iced::mouse;
 use iced::widget::canvas;
 use iced::widget::canvas::{Cache, Geometry};
-use iced::widget::text::{Alignment, Shaping};
+use iced::widget::text::Alignment;
 use iced::{Color, Element, Font, Length, Point, Rectangle, Renderer, Size, Theme};
 
 const LINE_HEIGHT: f32 = 18.0;
@@ -32,7 +32,7 @@ impl DiffLineType {
         }
     }
 
-    pub fn gutter_color(&self, colors: &ThemeColors) -> Color {
+    pub fn gutter_color(&self, _colors: &ThemeColors) -> Color {
         match self {
             DiffLineType::Addition => Color::from_rgba(0.0, 1.0, 0.0, 0.3),
             DiffLineType::Deletion => Color::from_rgba(1.0, 0.0, 0.0, 0.3),
@@ -365,7 +365,7 @@ impl<Message> canvas::Program<Message> for DiffRenderer {
                 });
 
                 let mut y = header_height + self.state.scroll_offset;
-                let content_width = if self.state.show_side_by_side {
+                let _content_width = if self.state.show_side_by_side {
                     bounds.width / 2.0
                 } else {
                     bounds.width

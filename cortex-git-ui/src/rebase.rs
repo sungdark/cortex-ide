@@ -3,21 +3,16 @@
 use serde::{Deserialize, Serialize};
 
 /// Action to perform on a commit during rebase.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum RebaseAction {
+    #[default]
     Pick,
     Reword,
     Edit,
     Squash,
     Fixup,
     Drop,
-}
-
-impl Default for RebaseAction {
-    fn default() -> Self {
-        Self::Pick
-    }
 }
 
 /// A single entry in the rebase todo list.
@@ -149,11 +144,11 @@ mod tests {
         state.todos.push(test_todo(1));
         state.todos.push(test_todo(2));
 
-        assert!(state.move_up(0) == false);
-        assert!(state.move_up(1) == true);
+        assert!(!state.move_up(0));
+        assert!(state.move_up(1));
         assert_eq!(state.todos[0].short_sha, "s1");
 
-        assert!(state.move_down(0) == true);
+        assert!(state.move_down(0));
         assert_eq!(state.todos[0].short_sha, "s0");
     }
 

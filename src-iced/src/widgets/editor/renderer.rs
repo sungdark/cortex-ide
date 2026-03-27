@@ -1,7 +1,7 @@
 use crate::theme::editor_tokens;
 use crate::theme::{CortexTheme, ThemeColors};
 use cortex_editor::EditorBuffer;
-use iced::alignment::{Horizontal, Vertical};
+use iced::alignment::Vertical;
 use iced::mouse;
 use iced::widget::canvas;
 use iced::widget::canvas::{Cache, Geometry};

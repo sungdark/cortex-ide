@@ -1,7 +1,7 @@
 //! Theme picker widget
 
 use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::{button, column, container, row, scrollable, text};
+use iced::widget::{column, container, row, scrollable, text};
 use iced::{Color, Element, Length};
 
 #[derive(Debug, Clone, PartialEq)]

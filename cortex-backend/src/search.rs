@@ -88,7 +88,7 @@ impl ContentSearch {
 
             let file = File::open(entry.path())?;
             let reader = BufReader::new(file);
-            let lines: Vec<String> = reader.lines().filter_map(|l| l.ok()).collect();
+            let lines: Vec<String> = reader.lines().collect::<Result<Vec<_>, _>>()?;
 
             for (idx, line) in lines.iter().enumerate() {
                 if regex.find(line).is_some() {

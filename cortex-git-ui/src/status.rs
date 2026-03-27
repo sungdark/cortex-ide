@@ -3,9 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 /// File status in the Git working tree.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum FileStatus {
+    #[default]
     Unmodified,
     Modified,
     Added,
@@ -15,12 +16,6 @@ pub enum FileStatus {
     Ignored,
     Untracked,
     Conflicted,
-}
-
-impl Default for FileStatus {
-    fn default() -> Self {
-        Self::Unmodified
-    }
 }
 
 impl FileStatus {

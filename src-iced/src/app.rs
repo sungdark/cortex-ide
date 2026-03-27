@@ -227,7 +227,7 @@ impl CortexApp {
                 }
             }
             AppMessage::ScreenshotCaptured(screenshot) => {
-                let pixel_count = screenshot.rgba.len() / 4;
+                let _pixel_count = screenshot.rgba.len() / 4;
                 let captured = Screenshot::new(
                     screenshot.size.width,
                     screenshot.size.height,
@@ -1152,7 +1152,6 @@ fn view_statusbar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
 
 async fn scan_directory_async(path: &str) -> Option<FileNode> {
     use std::path::Path;
-    use tokio::fs;
     
     let root_path = Path::new(path);
     let root_name = root_path

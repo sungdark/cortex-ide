@@ -1,8 +1,8 @@
 //! Breakpoint list management widget
 
-use crate::theme::{CortexTheme, ThemeColors};
+use crate::theme::CortexTheme;
 use crate::widgets::shared::empty_state::EmptyState;
-use iced::widget::{button, column, container, row, scrollable, text};
+use iced::widget::{column, container, row, scrollable, text};
 use iced::{Element, Length};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

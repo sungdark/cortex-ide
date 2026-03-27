@@ -10,6 +10,7 @@
 pub mod fonts;
 pub mod keybindings;
 pub mod language;
+#[allow(clippy::module_inception)]
 pub mod settings;
 pub mod theme;
 

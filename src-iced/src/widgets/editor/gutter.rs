@@ -9,7 +9,7 @@ use std::collections::HashSet;
 
 const LINE_HEIGHT: f32 = 18.0;
 const FONT_SIZE: f32 = 14.0;
-const GUTTER_WIDTH: f32 = 60.0;
+const GUTTER_WIDTH: f32 = 106.0;
 const FOLD_INDICATOR_WIDTH: f32 = 12.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

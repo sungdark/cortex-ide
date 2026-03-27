@@ -86,7 +86,6 @@ pub fn parse_compare_request(body: &[u8]) -> CompareRequest {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::screenshot::new_shared_screenshot;
 
     #[test]
     fn test_screenshot_response_format() {

@@ -1,9 +1,8 @@
 //! Focus indicator widget for accessibility
 
 use crate::theme::tokens::{parse_color, ACCENT_LIME};
-use crate::theme::{CortexTheme, ThemeColors};
-use iced::widget::container;
-use iced::{Border, Color, Element, Length};
+use crate::theme::CortexTheme;
+use iced::{Border, Color};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FocusRingStyle {

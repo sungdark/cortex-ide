@@ -7,8 +7,8 @@
 //! - Layout: Branch header, staged/unstaged sections, commit area
 
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_CODE, RADIUS_8, RADIUS_12,
-    SPACE_4, SPACE_8, SPACE_12, SPACE_16, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_LIME, BG_PRIMARY, BORDER_DEFAULT, FONT_SIZE_CODE, RADIUS_12, RADIUS_8, SPACE_12,
+    SPACE_16, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, checkbox, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -512,6 +512,7 @@ impl Default for GitPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::theme::BG_SURFACE;
 
     #[test]
     fn git_file_status_letter() {

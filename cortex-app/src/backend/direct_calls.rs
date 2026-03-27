@@ -8,21 +8,11 @@ use std::future::Future;
 use std::pin::Pin;
 
 /// Error type for direct calls
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct DirectCallError {
     pub code: String,
     pub message: String,
     pub details: HashMap<String, String>,
-}
-
-impl Default for DirectCallError {
-    fn default() -> Self {
-        Self {
-            code: String::new(),
-            message: String::new(),
-            details: HashMap::new(),
-        }
-    }
 }
 
 impl DirectCallError {
