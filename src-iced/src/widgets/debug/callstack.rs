@@ -1,5 +1,6 @@
 //! Call stack frames widget
 
+use crate::theme::tokens::{SPACE_4, SPACE_8};
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use iced::widget::{button, column, container, row, scrollable, text};
@@ -204,7 +205,7 @@ impl CallStack {
                         .size(11)
                         .color(colors.text_muted),
                 )
-                .padding([4, 8])
+                .padding([SPACE_4, SPACE_8])
                 .width(Length::Fill),
             );
         }
@@ -231,7 +232,7 @@ impl CallStack {
 
                 let frame_btn = button(frame_row)
                     .on_press(CallStackMessage::SelectFrame(frame.id))
-                    .padding([4, 8])
+                    .padding([SPACE_4, SPACE_8])
                     .width(Length::Fill)
                     .style(move |_theme, status: button::Status| {
                         let base_style = ButtonStyleFn::appearance(ButtonStyle::Ghost, status);
@@ -265,7 +266,7 @@ impl CallStack {
         }
 
         container(scrollable(content))
-            .padding(4)
+            .padding(SPACE_4)
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
