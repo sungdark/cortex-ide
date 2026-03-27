@@ -13,5 +13,5 @@ pub mod tabs;
 
 pub use gutter::{FoldRegion, FoldState, Gutter, GutterMessage, GutterState};
 pub use minimap::{Minimap, MinimapMessage, MinimapState};
-pub use panel::{EditorPanel, EditorPanelMessage, EditorPanelState, EditorTab, CLOSE_BUTTON_SIZE};
+pub use panel::{CLOSE_BUTTON_SIZE, EditorPanel, EditorPanelMessage, EditorPanelState, EditorTab};
 pub use tabs::{Tab, TabBar, TabBarMessage, TabBarState};

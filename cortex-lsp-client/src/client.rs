@@ -1,9 +1,9 @@
-use crate::capabilities::{build_initialize_params, ServerCapabilitiesInfo};
+use crate::capabilities::{ServerCapabilitiesInfo, build_initialize_params};
 use crate::transport::Transport;
 use crate::types::{LspError, LspResult};
 use lsp_types::{
-    CompletionList, Hover, InitializeResult, Position, ServerCapabilities,
-    TextDocumentIdentifier, TextDocumentItem, TextDocumentPositionParams, VersionedTextDocumentIdentifier,
+    CompletionList, Hover, InitializeResult, Position, ServerCapabilities, TextDocumentIdentifier,
+    TextDocumentItem, TextDocumentPositionParams, VersionedTextDocumentIdentifier,
 };
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
@@ -23,13 +23,11 @@ fn path_to_uri(path: &Path) -> LspResult<lsp_types::Uri> {
     let url = Url::from_file_path(path)
         .map_err(|_| LspError::Protocol(format!("Invalid path: {:?}", path)))?;
     let uri_str = url.as_str();
-    lsp_types::Uri::from_str(uri_str)
-        .map_err(|e| LspError::Protocol(format!("Invalid URI: {}", e)))
+    lsp_types::Uri::from_str(uri_str).map_err(|e| LspError::Protocol(format!("Invalid URI: {}", e)))
 }
 
 fn str_to_uri(uri_str: &str) -> LspResult<lsp_types::Uri> {
-    lsp_types::Uri::from_str(uri_str)
-        .map_err(|e| LspError::Protocol(format!("Invalid URI: {}", e)))
+    lsp_types::Uri::from_str(uri_str).map_err(|e| LspError::Protocol(format!("Invalid URI: {}", e)))
 }
 
 impl LspClient {
@@ -98,7 +96,12 @@ impl LspClient {
         Ok(())
     }
 
-    pub async fn open_document(&mut self, uri: &str, language_id: &str, text: &str) -> LspResult<()> {
+    pub async fn open_document(
+        &mut self,
+        uri: &str,
+        language_id: &str,
+        text: &str,
+    ) -> LspResult<()> {
         let transport = self.transport.as_mut().ok_or(LspError::NotRunning)?;
 
         let lsp_uri = str_to_uri(uri)?;
@@ -153,9 +156,7 @@ impl LspClient {
         let lsp_uri = str_to_uri(uri)?;
 
         let text_document_position = TextDocumentPositionParams {
-            text_document: TextDocumentIdentifier {
-                uri: lsp_uri,
-            },
+            text_document: TextDocumentIdentifier { uri: lsp_uri },
             position,
         };
 
@@ -175,11 +176,7 @@ impl LspClient {
         transport.receive_response()
     }
 
-    pub async fn hover(
-        &mut self,
-        uri: &str,
-        position: Position,
-    ) -> LspResult<Option<Hover>> {
+    pub async fn hover(&mut self, uri: &str, position: Position) -> LspResult<Option<Hover>> {
         if !self.has_hover() {
             return Ok(None);
         }
@@ -187,9 +184,7 @@ impl LspClient {
         let lsp_uri = str_to_uri(uri)?;
 
         let text_document_position = TextDocumentPositionParams {
-            text_document: TextDocumentIdentifier {
-                uri: lsp_uri,
-            },
+            text_document: TextDocumentIdentifier { uri: lsp_uri },
             position,
         };
 

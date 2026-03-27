@@ -241,9 +241,7 @@ impl FileTreeState {
 
     pub fn matches_filter(&self, node: &FileTreeNode) -> bool {
         match &self.filter {
-            Some(f) if !f.is_empty() => {
-                node.name.to_lowercase().contains(&f.to_lowercase())
-            }
+            Some(f) if !f.is_empty() => node.name.to_lowercase().contains(&f.to_lowercase()),
             _ => true,
         }
     }
@@ -256,7 +254,11 @@ impl FileTreeState {
         nodes
     }
 
-    fn collect_selected_nodes<'a>(&'a self, node: &'a FileTreeNode, nodes: &mut Vec<&'a FileTreeNode>) {
+    fn collect_selected_nodes<'a>(
+        &'a self,
+        node: &'a FileTreeNode,
+        nodes: &mut Vec<&'a FileTreeNode>,
+    ) {
         if node.is_selected {
             nodes.push(node);
         }
@@ -277,10 +279,20 @@ mod tests {
     use super::*;
 
     fn create_test_tree() -> FileTreeNode {
-        let mut root = FileTreeNode::new_directory("root".into(), "project".into(), PathBuf::from("/project"));
-        let src_dir = FileTreeNode::new_directory("src".into(), "src".into(), PathBuf::from("/project/src"));
-        let main_file = FileTreeNode::new_file("main".into(), "main.rs".into(), PathBuf::from("/project/src/main.rs"));
-        let lib_file = FileTreeNode::new_file("lib".into(), "lib.rs".into(), PathBuf::from("/project/src/lib.rs"));
+        let mut root =
+            FileTreeNode::new_directory("root".into(), "project".into(), PathBuf::from("/project"));
+        let src_dir =
+            FileTreeNode::new_directory("src".into(), "src".into(), PathBuf::from("/project/src"));
+        let main_file = FileTreeNode::new_file(
+            "main".into(),
+            "main.rs".into(),
+            PathBuf::from("/project/src/main.rs"),
+        );
+        let lib_file = FileTreeNode::new_file(
+            "lib".into(),
+            "lib.rs".into(),
+            PathBuf::from("/project/src/lib.rs"),
+        );
         let mut src_dir = src_dir;
         src_dir.children.push(main_file);
         src_dir.children.push(lib_file);
@@ -290,7 +302,8 @@ mod tests {
 
     #[test]
     fn test_file_tree_node_creation() {
-        let node = FileTreeNode::new_file("test".into(), "test.rs".into(), PathBuf::from("/test.rs"));
+        let node =
+            FileTreeNode::new_file("test".into(), "test.rs".into(), PathBuf::from("/test.rs"));
         assert_eq!(node.id, "test");
         assert_eq!(node.name, "test.rs");
         assert_eq!(node.node_type, FileNodeType::File);

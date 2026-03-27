@@ -2,7 +2,7 @@ use iced::widget::{column, container, text};
 use iced::{Element, Length};
 
 use crate::theme::tokens::{
-    CHAT_BUBBLE_BG, FONT_SIZE_BODY, FONT_SIZE_CAPTION, RADIUS_16, SPACE_12, SPACE_4, TEXT_SECONDARY,
+    CHAT_BUBBLE_BG, FONT_SIZE_BODY, FONT_SIZE_CAPTION, RADIUS_16, SPACE_4, SPACE_12, TEXT_SECONDARY,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

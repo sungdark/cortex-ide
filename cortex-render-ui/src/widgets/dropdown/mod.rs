@@ -1,3 +1,3 @@
 mod dropdown;
 
-pub use dropdown::{Dropdown, DropdownItem, DropdownMessage, DROPDOWN_ITEM_HEIGHT};
+pub use dropdown::{DROPDOWN_ITEM_HEIGHT, Dropdown, DropdownItem, DropdownMessage};

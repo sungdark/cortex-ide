@@ -10,9 +10,7 @@ This guide covers building Cortex IDE on **Windows**, **macOS**, and **Linux**.
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Node.js** | >= 24.x | Frontend build tooling |
-| **npm** | >= 10.x | Package manager (comes with Node.js) |
-| **Rust** | >= 1.90 | Backend compilation |
+| **Rust** | >= 1.85 (nightly) | Compilation |
 | **Git** | >= 2.x | Source code management |
 
 ### Windows
@@ -20,7 +18,6 @@ This guide covers building Cortex IDE on **Windows**, **macOS**, and **Linux**.
 | Tool | Purpose |
 |------|---------|
 | **Visual Studio Build Tools 2022** | C/C++ compiler (MSVC), required by native Rust crates |
-| **WebView2** | Ships with Windows 10/11 (1803+). Required by Tauri. |
 
 Install Visual Studio Build Tools:
 ```powershell
@@ -44,14 +41,8 @@ sudo apt update
 sudo apt install -y \
     build-essential \
     curl \
-    wget \
-    file \
-    libssl-dev \
-    libgtk-3-dev \
-    libwebkit2gtk-4.1-dev \
-    librsvg2-dev \
-    libayatana-appindicator3-dev \
-    patchelf
+    pkg-config \
+    libssl-dev
 ```
 
 ### Linux (Fedora/RHEL)
@@ -60,11 +51,7 @@ sudo apt install -y \
 sudo dnf groupinstall "Development Tools"
 sudo dnf install \
     openssl-devel \
-    gtk3-devel \
-    webkit2gtk4.1-devel \
-    librsvg2-devel \
-    libappindicator-gtk3-devel \
-    patchelf
+    pkg-config
 ```
 
 ### Linux (Arch)
@@ -73,21 +60,18 @@ sudo dnf install \
 sudo pacman -S --needed \
     base-devel \
     openssl \
-    gtk3 \
-    webkit2gtk-4.1 \
-    librsvg \
-    libappindicator-gtk3 \
-    patchelf
+    pkg-config
 ```
 
 ---
 
 ## Install Rust
 
-If you don't have Rust installed:
+Cortex IDE requires the Rust nightly toolchain.
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup default nightly
 ```
 
 On Windows, download and run [rustup-init.exe](https://rustup.rs/).
@@ -95,26 +79,8 @@ On Windows, download and run [rustup-init.exe](https://rustup.rs/).
 After installation, verify:
 
 ```bash
-rustc --version   # Should be >= 1.90.0
+rustc --version   # Should be >= 1.85.0-nightly
 cargo --version
-```
-
----
-
-## Install Node.js
-
-We recommend using [nvm](https://github.com/nvm-sh/nvm) (or [nvm-windows](https://github.com/coreybutler/nvm-windows)):
-
-```bash
-nvm install 24
-nvm use 24
-```
-
-Verify:
-
-```bash
-node --version   # Should be >= 24.x
-npm --version    # Should be >= 10.x
 ```
 
 ---
@@ -128,54 +94,34 @@ git clone https://github.com/CortexLM/cortex-ide.git
 cd cortex-ide
 ```
 
-### 2. Install frontend dependencies
+### 2. Development build
 
 ```bash
-npm install
+cargo build --workspace
 ```
-
-### 3. Development mode (hot-reload)
-
-```bash
-npm run tauri:dev
-```
-
-This will:
-- Start the Vite dev server for the frontend (SolidJS + TypeScript)
-- Compile and launch the Tauri Rust backend
-- Open the application with hot-reload enabled
 
 First build may take **5-15 minutes** as Rust compiles all dependencies. Subsequent builds are incremental and much faster.
 
-### 4. Production build
+### 3. Release build (optimized)
 
 ```bash
-npm run tauri:build
+cargo build --workspace --release
 ```
 
-This produces platform-specific installers in `src-tauri/target/release/bundle/`:
-
-| Platform | Output |
-|----------|--------|
-| **Windows** | `nsis/Cortex Desktop_x.x.x_x64-setup.exe` |
-| **macOS** | `dmg/Cortex Desktop_x.x.x_aarch64.dmg` and `macos/Cortex Desktop.app` |
-| **Linux** | `deb/cortex-desktop_x.x.x_amd64.deb`, `rpm/cortex-desktop-x.x.x.x86_64.rpm`, `appimage/cortex-desktop_x.x.x_amd64.AppImage` |
+Release builds enable LTO and other optimizations. Compilation takes longer, but the resulting binary is significantly faster.
 
 ---
 
-## Available Scripts
+## Available Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite dev server only (frontend) |
-| `npm run build` | Build frontend for production |
-| `npm run tauri:dev` | Full development build (frontend + backend + launch app) |
-| `npm run tauri:build` | Full production build with installers |
-| `npm run typecheck` | Run TypeScript type checking |
-| `npm run test` | Run frontend unit tests (Vitest) |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run test:ui` | Open Vitest UI in browser |
+| `cargo build --workspace` | Debug build of all workspace crates |
+| `cargo build --workspace --release` | Optimized release build |
+| `cargo test --workspace` | Run all tests |
+| `cargo fmt --all` | Format all Rust code |
+| `cargo clippy --all-targets` | Run linter checks |
+| `cargo check --workspace` | Quick type check (no binary output) |
 
 ---
 
@@ -183,13 +129,15 @@ This produces platform-specific installers in `src-tauri/target/release/bundle/`
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | SolidJS, TypeScript, Tailwind CSS v4, Monaco Editor, xterm.js v6 |
-| **Backend** | Rust, Tauri v2 |
-| **Editor** | Monaco Editor 0.55.1 |
-| **Terminal** | xterm.js 6.x with WebGL rendering |
-| **Build** | Vite 7.x (frontend), Cargo (backend) |
-| **Testing** | Vitest (frontend), Cargo test (backend) |
-| **Desktop** | Tauri v2 (WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS) |
+| **Runtime** | Rust (edition 2024) |
+| **GUI** | Iced (native, wgpu rendering) |
+| **Editor** | Custom editor with syntax highlighting |
+| **Terminal** | portable-pty + termwiz |
+| **Git** | git2 (libgit2 bindings) |
+| **LSP** | Custom client (LSP 3.17) |
+| **DAP** | Custom client (Debug Adapter Protocol) |
+| **AI** | Cortex Foundation inference network |
+| **Build** | Cargo workspace |
 
 ---
 
@@ -197,30 +145,15 @@ This produces platform-specific installers in `src-tauri/target/release/bundle/`
 
 ```
 cortex-ide/
-├── src/                    # Frontend (SolidJS + TypeScript)
-│   ├── components/         # UI components
-│   ├── context/            # SolidJS context providers
-│   ├── pages/              # Application pages/views
-│   ├── utils/              # Utility functions
-│   ├── styles/             # CSS and design tokens
-│   ├── i18n/               # Internationalization
-│   └── workers/            # Web Workers
-├── src-tauri/              # Backend (Rust + Tauri)
-│   ├── src/
-│   │   ├── ai/             # AI integration (completions, chat, agents)
-│   │   ├── editor/         # Editor backend services
-│   │   ├── extensions/     # Extension system (WASM, Node.js hosts)
-│   │   ├── factory/        # Workflow engine
-│   │   ├── fs/             # File system operations
-│   │   ├── git/            # Git operations (via libgit2)
-│   │   ├── lsp/            # Language Server Protocol client
-│   │   ├── remote/         # SSH, tunnels, DevContainers
-│   │   └── terminal/       # PTY management
-│   ├── Cargo.toml          # Rust dependencies
-│   └── tauri.conf.json     # Tauri configuration
-├── mcp-server/             # MCP server (Model Context Protocol)
-├── docs/                   # Documentation
-└── package.json            # Frontend dependencies & scripts
+├── src/                      # Core library (AI, editor, LSP, DAP, etc.)
+├── src-cli/                  # CLI entry point
+├── src-app/                  # Iced GUI application
+├── cortex_engine/            # Engine module (Config, Session, SSRF)
+├── cortex_protocol/          # Protocol types (Event, Submission)
+├── cortex_storage/           # Session persistence
+├── docs/                     # Documentation
+├── Cargo.toml                # Workspace manifest
+└── rustfmt.toml              # Formatting configuration
 ```
 
 ---
@@ -229,10 +162,10 @@ cortex-ide/
 
 ### Rust compilation fails with linker errors (Linux)
 
-Make sure all system dependencies are installed. The most common missing package is `libwebkit2gtk-4.1-dev`:
+Make sure all system dependencies are installed:
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev
+sudo apt install build-essential pkg-config libssl-dev
 ```
 
 ### `cargo build` is very slow
@@ -244,52 +177,27 @@ cargo install sccache
 export RUSTC_WRAPPER=sccache
 ```
 
-### WebView2 not found (Windows)
+### Nightly Rust required
 
-WebView2 ships with Windows 10 (1803+) and Windows 11. If missing, download the [Evergreen Bootstrapper](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
-
-### Node.js version mismatch
-
-Ensure you're using Node.js >= 24:
+Cortex IDE uses Rust 2024 edition features. Ensure you're on nightly:
 
 ```bash
-node --version
-```
-
-If using nvm: `nvm use 24`
-
-### Permission denied on Linux AppImage
-
-```bash
-chmod +x cortex-desktop_*.AppImage
-./cortex-desktop_*.AppImage
-```
-
-### macOS: "Cortex Desktop" is damaged
-
-This happens with unsigned builds. Remove the quarantine flag:
-
-```bash
-xattr -cr "/Applications/Cortex Desktop.app"
+rustup default nightly
+rustup update
 ```
 
 ---
 
 ## Running Tests
 
-### Frontend tests
-
 ```bash
-npm run test                # Run all tests
-npm run test:watch          # Watch mode
-npm run test:coverage       # With coverage report
+cargo test --workspace
 ```
 
-### Backend tests
+Run specific tests:
 
 ```bash
-cd src-tauri
-cargo test
+cargo test --workspace -- <test_name>
 ```
 
 ---
@@ -299,7 +207,8 @@ cargo test
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/my-feature`
 3. Make your changes
-4. Run tests: `npm run test && cd src-tauri && cargo test`
-5. Run type checking: `npm run typecheck`
-6. Commit and push
-7. Open a Pull Request
+4. Run tests: `cargo test --workspace`
+5. Run formatting: `cargo fmt --all -- --check`
+6. Run linter: `cargo clippy --all-targets -- -D warnings`
+7. Commit and push
+8. Open a Pull Request

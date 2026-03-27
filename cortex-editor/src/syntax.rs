@@ -177,7 +177,10 @@ mod tests {
     fn test_language_from_extension() {
         assert_eq!(Language::from_extension("rs"), Some(Language::Rust));
         assert_eq!(Language::from_extension("ts"), Some(Language::TypeScript));
-        assert_eq!(Language::from_extension("tsx"), Some(Language::TypeScriptTSX));
+        assert_eq!(
+            Language::from_extension("tsx"),
+            Some(Language::TypeScriptTSX)
+        );
         assert_eq!(Language::from_extension("py"), Some(Language::Python));
         assert_eq!(Language::from_extension("unknown"), None);
     }

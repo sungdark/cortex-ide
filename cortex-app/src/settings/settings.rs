@@ -31,7 +31,12 @@ impl Default for SettingsEntry {
 
 impl SettingsEntry {
     /// Create a new settings entry
-    pub fn new(key: impl Into<String>, value: SettingsValue, schema: SettingsSchema, description: impl Into<String>) -> Self {
+    pub fn new(
+        key: impl Into<String>,
+        value: SettingsValue,
+        schema: SettingsSchema,
+        description: impl Into<String>,
+    ) -> Self {
         Self {
             key: key.into(),
             value,
@@ -226,7 +231,10 @@ impl SettingsGroup {
         if query.is_empty() {
             return self.entries.iter().collect();
         }
-        self.entries.iter().filter(|e| e.matches_search(query)).collect()
+        self.entries
+            .iter()
+            .filter(|e| e.matches_search(query))
+            .collect()
     }
 }
 
@@ -310,9 +318,10 @@ impl SettingsState {
         if query.is_empty() {
             return self.groups.iter().collect();
         }
-        self.groups.iter().filter(|g| {
-            g.entries.iter().any(|e| e.matches_search(query))
-        }).collect()
+        self.groups
+            .iter()
+            .filter(|g| g.entries.iter().any(|e| e.matches_search(query)))
+            .collect()
     }
 }
 
@@ -345,13 +354,17 @@ mod tests {
     #[test]
     fn test_settings_entry_validation() {
         let entry = create_test_entry();
-        
+
         assert!(entry.schema.validate(&SettingsValue::Integer(14)));
         assert!(entry.schema.validate(&SettingsValue::Integer(8)));
         assert!(entry.schema.validate(&SettingsValue::Integer(72)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(7)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(73)));
-        assert!(!entry.schema.validate(&SettingsValue::String("large".to_string())));
+        assert!(
+            !entry
+                .schema
+                .validate(&SettingsValue::String("large".to_string()))
+        );
     }
 
     #[test]
@@ -383,34 +396,40 @@ mod tests {
     fn test_settings_state() {
         let mut group = SettingsGroup::new("Editor");
         group.add(create_test_entry());
-        
+
         let mut state = SettingsState::new(vec![group]);
-        
+
         // Test get
         assert!(state.get("editor.fontSize").is_some());
-        
+
         // Test set
         assert!(state.set("editor.fontSize", SettingsValue::Integer(16)));
-        assert_eq!(state.get("editor.fontSize").unwrap().value.as_integer(), Some(16));
-        
+        assert_eq!(
+            state.get("editor.fontSize").unwrap().value.as_integer(),
+            Some(16)
+        );
+
         // Test invalid set (out of range)
         assert!(!state.set("editor.fontSize", SettingsValue::Integer(100)));
-        
+
         // Test reset
         assert!(state.reset("editor.fontSize"));
-        assert_eq!(state.get("editor.fontSize").unwrap().value.as_integer(), Some(14));
+        assert_eq!(
+            state.get("editor.fontSize").unwrap().value.as_integer(),
+            Some(14)
+        );
     }
 
     #[test]
     fn test_settings_search() {
         let mut group = SettingsGroup::new("Editor");
         group.add(create_test_entry());
-        
+
         let state = SettingsState::new(vec![group]);
-        
+
         let results = state.search("font");
         assert_eq!(results.len(), 1);
-        
+
         let results = state.search("nonexistent");
         assert_eq!(results.len(), 0);
     }

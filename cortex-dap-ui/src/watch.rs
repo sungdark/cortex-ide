@@ -76,7 +76,8 @@ impl WatchPanelState {
     /// Add a watch expression, returns its ID
     pub fn add(&mut self, expression: String) -> u64 {
         let id = self.next_id;
-        self.watches.insert(id, WatchExpression::new(id, expression));
+        self.watches
+            .insert(id, WatchExpression::new(id, expression));
         self.next_id += 1;
         id
     }
@@ -157,8 +158,7 @@ mod tests {
 
     #[test]
     fn test_watch_expression_result() {
-        let w = WatchExpression::new(1, "x".to_string())
-            .with_result("42".to_string());
+        let w = WatchExpression::new(1, "x".to_string()).with_result("42".to_string());
         assert_eq!(w.result, Some("42".to_string()));
         assert_eq!(w.state, WatchState::Success);
     }
@@ -176,7 +176,7 @@ mod tests {
         let mut panel = WatchPanelState::new();
         let id = panel.add("x".to_string());
         assert_eq!(panel.len(), 1);
-        
+
         let removed = panel.remove(id);
         assert!(removed.is_some());
         assert!(panel.is_empty());
@@ -186,7 +186,7 @@ mod tests {
     fn test_watch_panel_update_result() {
         let mut panel = WatchPanelState::new();
         let id = panel.add("x".to_string());
-        
+
         panel.update_result(id, Ok("42".to_string()));
         assert_eq!(panel.get(id).unwrap().result, Some("42".to_string()));
         assert_eq!(panel.get(id).unwrap().state, WatchState::Success);
@@ -196,7 +196,7 @@ mod tests {
     fn test_watch_panel_update_error() {
         let mut panel = WatchPanelState::new();
         let id = panel.add("bad".to_string());
-        
+
         panel.update_result(id, Err("error".to_string()));
         assert_eq!(panel.get(id).unwrap().error, Some("error".to_string()));
         assert_eq!(panel.get(id).unwrap().state, WatchState::Error);

@@ -291,9 +291,15 @@ mod tests {
 
     #[test]
     fn test_update_channel_from_str() {
-        assert_eq!(UpdateChannel::from_str("stable"), Some(UpdateChannel::Stable));
+        assert_eq!(
+            UpdateChannel::from_str("stable"),
+            Some(UpdateChannel::Stable)
+        );
         assert_eq!(UpdateChannel::from_str("BETA"), Some(UpdateChannel::Beta));
-        assert_eq!(UpdateChannel::from_str("nightly"), Some(UpdateChannel::Nightly));
+        assert_eq!(
+            UpdateChannel::from_str("nightly"),
+            Some(UpdateChannel::Nightly)
+        );
         assert_eq!(UpdateChannel::from_str("dev"), Some(UpdateChannel::Dev));
         assert_eq!(UpdateChannel::from_str("invalid"), None);
     }
@@ -358,9 +364,7 @@ mod tests {
 
     #[test]
     fn test_update_state_download() {
-        let state = UpdateState::new()
-            .start_download()
-            .update_progress(0.5);
+        let state = UpdateState::new().start_download().update_progress(0.5);
 
         assert!(state.downloading);
         assert!(state.is_busy());
@@ -369,8 +373,7 @@ mod tests {
 
     #[test]
     fn test_update_state_ready_to_install() {
-        let state = UpdateState::new()
-            .finish_download("/tmp/update.exe");
+        let state = UpdateState::new().finish_download("/tmp/update.exe");
 
         assert!(state.is_ready_to_install());
         assert!(state.downloaded_path.is_some());
@@ -378,9 +381,7 @@ mod tests {
 
     #[test]
     fn test_update_state_failure() {
-        let state = UpdateState::new()
-            .start_check()
-            .fail("Network error");
+        let state = UpdateState::new().start_check().fail("Network error");
 
         assert!(!state.is_busy());
         assert!(state.error.is_some());

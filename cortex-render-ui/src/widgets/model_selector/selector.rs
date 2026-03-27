@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use iced::widget::{button, column, container, row, text, Row};
+use iced::widget::{Row, button, column, container, row, text};
 use iced::{Alignment, Element, Length, Padding};
 
 use crate::theme::tokens::{

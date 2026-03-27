@@ -62,7 +62,9 @@ impl WorktreeStatus {
     }
 
     pub fn has_any_changes(&self) -> bool {
-        self.has_staged_changes() || self.has_unstaged_changes() || self.head_status != FileStatus::Unmodified
+        self.has_staged_changes()
+            || self.has_unstaged_changes()
+            || self.head_status != FileStatus::Unmodified
     }
 }
 

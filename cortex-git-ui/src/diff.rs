@@ -97,11 +97,15 @@ impl DiffHunk {
     }
 
     pub fn added_lines(&self) -> impl Iterator<Item = &DiffLine> {
-        self.lines.iter().filter(|l| l.line_type == DiffLineType::Added)
+        self.lines
+            .iter()
+            .filter(|l| l.line_type == DiffLineType::Added)
     }
 
     pub fn removed_lines(&self) -> impl Iterator<Item = &DiffLine> {
-        self.lines.iter().filter(|l| l.line_type == DiffLineType::Removed)
+        self.lines
+            .iter()
+            .filter(|l| l.line_type == DiffLineType::Removed)
     }
 }
 

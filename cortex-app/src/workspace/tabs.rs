@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
 use std::collections::VecDeque;
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TabKind {
@@ -39,7 +39,8 @@ impl Tab {
     }
 
     pub fn editor(id: String, path: PathBuf) -> Self {
-        let title = path.file_name()
+        let title = path
+            .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("Untitled")
             .to_string();
@@ -124,7 +125,11 @@ impl TabGroup {
         if let Some(pos) = self.tabs.iter().position(|t| t.id == id) {
             let removed = self.tabs.remove(pos);
             if self.active_tab_id.as_deref() == Some(id) {
-                self.active_tab_id = self.tabs.get(pos).or_else(|| self.tabs.last()).map(|t| t.id.clone());
+                self.active_tab_id = self
+                    .tabs
+                    .get(pos)
+                    .or_else(|| self.tabs.last())
+                    .map(|t| t.id.clone());
             }
             Some(removed)
         } else {
@@ -142,7 +147,9 @@ impl TabGroup {
     }
 
     pub fn get_active(&self) -> Option<&Tab> {
-        self.active_tab_id.as_ref().and_then(|id| self.tabs.iter().find(|t| &t.id == id))
+        self.active_tab_id
+            .as_ref()
+            .and_then(|id| self.tabs.iter().find(|t| &t.id == id))
     }
 
     pub fn get_tab(&self, id: &str) -> Option<&Tab> {
@@ -224,11 +231,15 @@ impl TabState {
     }
 
     pub fn get_active_group(&self) -> Option<&TabGroup> {
-        self.active_group_id.as_ref().and_then(|id| self.groups.iter().find(|g| &g.id == id))
+        self.active_group_id
+            .as_ref()
+            .and_then(|id| self.groups.iter().find(|g| &g.id == id))
     }
 
     pub fn get_active_group_mut(&mut self) -> Option<&mut TabGroup> {
-        self.active_group_id.as_ref().and_then(|id| self.groups.iter_mut().find(|g| &g.id == id))
+        self.active_group_id
+            .as_ref()
+            .and_then(|id| self.groups.iter_mut().find(|g| &g.id == id))
     }
 
     pub fn get_group(&self, id: &str) -> Option<&TabGroup> {

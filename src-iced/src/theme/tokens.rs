@@ -64,6 +64,12 @@ pub const ICON_SELECTED: &str = "#FCFCFC";
 /// Icon color for action buttons
 pub const ICON_ACTION: &str = "#FFFFFF";
 
+/// Text placeholder color for input fields
+pub const TEXT_PLACEHOLDER: &str = "#6C6C6E";
+
+/// Yellow accent color for PRO badges
+pub const ACCENT_YELLOW: &str = "#F7E62D";
+
 /// Hover subtle fill (5% white)
 pub const HOVER_SUBTLE: &str = "rgba(255,255,255,0.05)";
 
@@ -283,6 +289,11 @@ mod tests {
         assert_eq!(ICON_DEFAULT, "#8C8C8F", "ICON_DEFAULT must match Figma");
         assert_eq!(ICON_SELECTED, "#FCFCFC", "ICON_SELECTED must match Figma");
         assert_eq!(ICON_ACTION, "#FFFFFF", "ICON_ACTION must match Figma");
+        assert_eq!(
+            TEXT_PLACEHOLDER, "#6C6C6E",
+            "TEXT_PLACEHOLDER must match Figma"
+        );
+        assert_eq!(ACCENT_YELLOW, "#F7E62D", "ACCENT_YELLOW must match Figma");
     }
 
     /// Test spacing values match Figma scale

@@ -74,7 +74,9 @@ impl PackageTarget {
             Self::Linux | Self::LinuxAppImage => "AppImage",
             Self::LinuxDeb => "deb",
             Self::LinuxRpm => "rpm",
-            Self::Macos | Self::MacosIntel | Self::MacosAppleSilicon | Self::MacosUniversal => "dmg",
+            Self::Macos | Self::MacosIntel | Self::MacosAppleSilicon | Self::MacosUniversal => {
+                "dmg"
+            }
             Self::Windows | Self::WindowsNs => "exe",
             Self::WindowsMsi => "msi",
         }
@@ -277,8 +279,14 @@ mod tests {
 
     #[test]
     fn test_package_target_display_name() {
-        assert_eq!(PackageTarget::LinuxAppImage.display_name(), "Linux AppImage");
-        assert_eq!(PackageTarget::MacosAppleSilicon.display_name(), "macOS Apple Silicon");
+        assert_eq!(
+            PackageTarget::LinuxAppImage.display_name(),
+            "Linux AppImage"
+        );
+        assert_eq!(
+            PackageTarget::MacosAppleSilicon.display_name(),
+            "macOS Apple Silicon"
+        );
         assert_eq!(PackageTarget::WindowsMsi.display_name(), "Windows MSI");
     }
 
@@ -323,9 +331,18 @@ mod tests {
             .add_target(PackageTarget::MacosIntel)
             .add_target(PackageTarget::WindowsMsi);
 
-        assert_eq!(config.linux_targets().len(), config.targets.iter().filter(|t| t.is_linux()).count());
-        assert_eq!(config.macos_targets().len(), config.targets.iter().filter(|t| t.is_macos()).count());
-        assert_eq!(config.windows_targets().len(), config.targets.iter().filter(|t| t.is_windows()).count());
+        assert_eq!(
+            config.linux_targets().len(),
+            config.targets.iter().filter(|t| t.is_linux()).count()
+        );
+        assert_eq!(
+            config.macos_targets().len(),
+            config.targets.iter().filter(|t| t.is_macos()).count()
+        );
+        assert_eq!(
+            config.windows_targets().len(),
+            config.targets.iter().filter(|t| t.is_windows()).count()
+        );
     }
 
     #[test]
@@ -367,12 +384,10 @@ mod tests {
 
     #[test]
     fn test_packaging_state_progress_clamp() {
-        let state = PackagingState::new()
-            .update_progress(-0.5);
+        let state = PackagingState::new().update_progress(-0.5);
         assert_eq!(state.progress, 0.0);
 
-        let state = PackagingState::new()
-            .update_progress(1.5);
+        let state = PackagingState::new().update_progress(1.5);
         assert_eq!(state.progress, 1.0);
     }
 }

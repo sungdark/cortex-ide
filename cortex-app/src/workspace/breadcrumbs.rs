@@ -36,7 +36,12 @@ impl BreadcrumbSegment {
     }
 
     pub fn directory(label: String, path: PathBuf) -> Self {
-        Self::new(format!("dir-{}", label), label, path, BreadcrumbKind::Directory)
+        Self::new(
+            format!("dir-{}", label),
+            label,
+            path,
+            BreadcrumbKind::Directory,
+        )
     }
 
     pub fn file(label: String, path: PathBuf) -> Self {
@@ -44,7 +49,12 @@ impl BreadcrumbSegment {
     }
 
     pub fn symbol(label: String, path: PathBuf) -> Self {
-        Self::new(format!("sym-{}", label), label, path, BreadcrumbKind::Symbol)
+        Self::new(
+            format!("sym-{}", label),
+            label,
+            path,
+            BreadcrumbKind::Symbol,
+        )
     }
 
     pub fn with_icon(mut self, icon: String) -> Self {
@@ -57,7 +67,10 @@ impl BreadcrumbSegment {
     }
 
     pub fn is_navigable(&self) -> bool {
-        matches!(self.kind, BreadcrumbKind::Root | BreadcrumbKind::Directory | BreadcrumbKind::File)
+        matches!(
+            self.kind,
+            BreadcrumbKind::Root | BreadcrumbKind::Directory | BreadcrumbKind::File
+        )
     }
 }
 
@@ -94,9 +107,11 @@ impl BreadcrumbState {
 
     pub fn from_path(path: &PathBuf, root_name: Option<&str>) -> Self {
         let mut state = Self::new();
-        
+
         if let Some(name) = root_name {
-            state.segments.push(BreadcrumbSegment::root(name.to_string(), path.clone()));
+            state
+                .segments
+                .push(BreadcrumbSegment::root(name.to_string(), path.clone()));
         }
 
         let ancestors: Vec<_> = path.ancestors().collect();
@@ -235,8 +250,14 @@ mod tests {
     fn test_breadcrumb_state_last_flag() {
         let mut state = BreadcrumbState::new();
         state = state
-            .with_segment(BreadcrumbSegment::directory("src".into(), PathBuf::from("/src")))
-            .with_segment(BreadcrumbSegment::file("main.rs".into(), PathBuf::from("/src/main.rs")));
+            .with_segment(BreadcrumbSegment::directory(
+                "src".into(),
+                PathBuf::from("/src"),
+            ))
+            .with_segment(BreadcrumbSegment::file(
+                "main.rs".into(),
+                PathBuf::from("/src/main.rs"),
+            ));
         if let Some(last) = state.segments.last() {
             assert!(last.is_last);
         }
@@ -246,8 +267,14 @@ mod tests {
     fn test_breadcrumb_state_set_active() {
         let mut state = BreadcrumbState::new();
         state = state
-            .with_segment(BreadcrumbSegment::directory("src".into(), PathBuf::from("/src")))
-            .with_segment(BreadcrumbSegment::file("main.rs".into(), PathBuf::from("/src/main.rs")));
+            .with_segment(BreadcrumbSegment::directory(
+                "src".into(),
+                PathBuf::from("/src"),
+            ))
+            .with_segment(BreadcrumbSegment::file(
+                "main.rs".into(),
+                PathBuf::from("/src/main.rs"),
+            ));
         assert!(state.set_active(1));
         assert_eq!(state.active_index, Some(1));
     }
@@ -255,7 +282,10 @@ mod tests {
     #[test]
     fn test_breadcrumb_state_get_full_path() {
         let mut state = BreadcrumbState::new();
-        state = state.with_segment(BreadcrumbSegment::file("main.rs".into(), PathBuf::from("/src/main.rs")));
+        state = state.with_segment(BreadcrumbSegment::file(
+            "main.rs".into(),
+            PathBuf::from("/src/main.rs"),
+        ));
         let path = state.get_full_path();
         assert_eq!(path, Some(PathBuf::from("/src/main.rs")));
     }
@@ -263,9 +293,10 @@ mod tests {
     #[test]
     fn test_breadcrumb_state_symbols() {
         let mut state = BreadcrumbState::new();
-        state.set_symbols(vec![
-            BreadcrumbSegment::symbol("main".into(), PathBuf::from("/tmp")),
-        ]);
+        state.set_symbols(vec![BreadcrumbSegment::symbol(
+            "main".into(),
+            PathBuf::from("/tmp"),
+        )]);
         assert_eq!(state.symbol_segments.len(), 1);
     }
 
@@ -273,8 +304,14 @@ mod tests {
     fn test_breadcrumb_state_to_string_path() {
         let mut state = BreadcrumbState::new();
         state = state
-            .with_segment(BreadcrumbSegment::directory("src".into(), PathBuf::from("/src")))
-            .with_segment(BreadcrumbSegment::file("main.rs".into(), PathBuf::from("/src/main.rs")));
+            .with_segment(BreadcrumbSegment::directory(
+                "src".into(),
+                PathBuf::from("/src"),
+            ))
+            .with_segment(BreadcrumbSegment::file(
+                "main.rs".into(),
+                PathBuf::from("/src/main.rs"),
+            ));
         let path_str = state.to_string_path();
         assert!(path_str.contains("src"));
         assert!(path_str.contains("main.rs"));

@@ -30,7 +30,11 @@ impl Default for KeyBinding {
 }
 
 impl KeyBinding {
-    pub fn new(action: impl Into<String>, key_sequence: impl Into<String>, context: impl Into<String>) -> Self {
+    pub fn new(
+        action: impl Into<String>,
+        key_sequence: impl Into<String>,
+        context: impl Into<String>,
+    ) -> Self {
         Self {
             action: action.into(),
             key_sequence: key_sequence.into(),
@@ -46,8 +50,7 @@ impl KeyBinding {
 
     /// Check if this binding matches the given key in the given context
     pub fn matches(&self, key: &str, context: &str) -> bool {
-        self.key_sequence.to_lowercase() == key.to_lowercase()
-            && self.context == context
+        self.key_sequence.to_lowercase() == key.to_lowercase() && self.context == context
     }
 }
 
@@ -82,7 +85,8 @@ impl KeyBindingGroup {
     }
 
     pub fn find_by_key(&self, key_sequence: &str) -> Vec<&KeyBinding> {
-        self.bindings.iter()
+        self.bindings
+            .iter()
             .filter(|b| b.key_sequence.to_lowercase() == key_sequence.to_lowercase())
             .collect()
     }
@@ -139,7 +143,7 @@ impl KeyBindingState {
     /// Find all conflicts in the keybindings
     pub fn find_conflicts(&self) -> Vec<KeyBindingConflict> {
         let mut key_to_bindings: HashMap<String, Vec<KeyBinding>> = HashMap::new();
-        
+
         // Group by key sequence (case insensitive)
         for group in &self.groups {
             for binding in &group.bindings {
@@ -150,7 +154,7 @@ impl KeyBindingState {
                     .push(binding.clone());
             }
         }
-        
+
         // Find conflicts (same key used for different actions)
         key_to_bindings
             .into_iter()
@@ -163,7 +167,8 @@ impl KeyBindingState {
     /// e.g., "ctrl+shift+s" -> "Ctrl+Shift+S"
     pub fn parse_key_sequence(sequence: &str) -> String {
         let parts: Vec<&str> = sequence.split('+').collect();
-        let normalized: Vec<String> = parts.into_iter()
+        let normalized: Vec<String> = parts
+            .into_iter()
             .map(|part| {
                 let part = part.trim();
                 // Capitalize special keys
@@ -210,7 +215,8 @@ impl KeyBindingState {
     /// Search keybindings by action or key
     pub fn search(&self, query: &str) -> Vec<&KeyBinding> {
         let query_lower = query.to_lowercase();
-        self.groups.iter()
+        self.groups
+            .iter()
             .flat_map(|g| g.bindings.iter())
             .filter(|b| {
                 b.action.to_lowercase().contains(&query_lower)
@@ -221,7 +227,8 @@ impl KeyBindingState {
 
     /// Get all bindings for a specific action
     pub fn get_bindings_for_action(&self, action: &str) -> Vec<&KeyBinding> {
-        self.groups.iter()
+        self.groups
+            .iter()
             .flat_map(|g| g.bindings.iter())
             .filter(|b| b.action == action)
             .collect()
@@ -234,9 +241,9 @@ mod tests {
 
     #[test]
     fn test_keybinding_creation() {
-        let binding = KeyBinding::new("editor.save", "Ctrl+S", "editor")
-            .with_condition("editorHasFocus");
-        
+        let binding =
+            KeyBinding::new("editor.save", "Ctrl+S", "editor").with_condition("editorHasFocus");
+
         assert_eq!(binding.action, "editor.save");
         assert_eq!(binding.key_sequence, "Ctrl+S");
         assert_eq!(binding.context, "editor");
@@ -246,7 +253,7 @@ mod tests {
     #[test]
     fn test_keybinding_matches() {
         let binding = KeyBinding::new("editor.save", "Ctrl+S", "editor");
-        
+
         assert!(binding.matches("Ctrl+S", "editor"));
         assert!(binding.matches("ctrl+s", "editor")); // Case insensitive
         assert!(!binding.matches("Ctrl+S", "terminal"));
@@ -258,10 +265,10 @@ mod tests {
         let mut group = KeyBindingGroup::new("Editor");
         group.add(KeyBinding::new("editor.save", "Ctrl+S", "editor"));
         group.add(KeyBinding::new("editor.open", "Ctrl+O", "editor"));
-        
+
         assert_eq!(group.bindings.len(), 2);
         assert!(group.find_by_action("editor.save").is_some());
-        
+
         let ctrl_s = group.find_by_key("ctrl+s");
         assert_eq!(ctrl_s.len(), 1);
         assert_eq!(ctrl_s[0].action, "editor.save");
@@ -273,10 +280,10 @@ mod tests {
         group.add(KeyBinding::new("editor.save", "Ctrl+S", "editor"));
         group.add(KeyBinding::new("terminal.save", "Ctrl+S", "terminal")); // Conflict!
         group.add(KeyBinding::new("editor.open", "Ctrl+O", "editor"));
-        
+
         let state = KeyBindingState::new(vec![group]);
         let conflicts = state.find_conflicts();
-        
+
         assert_eq!(conflicts.len(), 1);
         assert_eq!(conflicts[0].key_sequence, "ctrl+s");
         assert_eq!(conflicts[0].conflicting_bindings.len(), 2);
@@ -285,9 +292,18 @@ mod tests {
     #[test]
     fn test_parse_key_sequence() {
         assert_eq!(KeyBindingState::parse_key_sequence("ctrl+s"), "Ctrl+S");
-        assert_eq!(KeyBindingState::parse_key_sequence("Ctrl+Shift+S"), "Ctrl+Shift+S");
-        assert_eq!(KeyBindingState::parse_key_sequence("cmd+option+enter"), "Cmd+Alt+Enter");
-        assert_eq!(KeyBindingState::parse_key_sequence("  ctrl  +  s  "), "Ctrl+S");
+        assert_eq!(
+            KeyBindingState::parse_key_sequence("Ctrl+Shift+S"),
+            "Ctrl+Shift+S"
+        );
+        assert_eq!(
+            KeyBindingState::parse_key_sequence("cmd+option+enter"),
+            "Cmd+Alt+Enter"
+        );
+        assert_eq!(
+            KeyBindingState::parse_key_sequence("  ctrl  +  s  "),
+            "Ctrl+S"
+        );
         assert_eq!(KeyBindingState::parse_key_sequence("escape"), "Escape");
         assert_eq!(KeyBindingState::parse_key_sequence("F1"), "F1");
     }
@@ -297,15 +313,15 @@ mod tests {
         let mut group = KeyBindingGroup::new("Editor");
         group.add(KeyBinding::new("editor.save", "Ctrl+S", "editor"));
         group.add(KeyBinding::new("editor.open", "Ctrl+O", "editor"));
-        
+
         let state = KeyBindingState::new(vec![group]);
-        
+
         let results = state.search("save");
         assert_eq!(results.len(), 1);
-        
+
         let results = state.search("ctrl");
         assert_eq!(results.len(), 2);
-        
+
         let results = state.search("nonexistent");
         assert_eq!(results.len(), 0);
     }
@@ -314,12 +330,12 @@ mod tests {
     fn test_find_binding() {
         let mut group = KeyBindingGroup::new("Editor");
         group.add(KeyBinding::new("editor.save", "Ctrl+S", "editor"));
-        
+
         let state = KeyBindingState::new(vec![group]);
-        
+
         let binding = state.find_binding("Ctrl+S", "editor");
         assert!(binding.is_some());
-        
+
         let binding = state.find_binding("Ctrl+S", "terminal");
         assert!(binding.is_none());
     }

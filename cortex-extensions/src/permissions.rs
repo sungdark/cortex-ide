@@ -109,12 +109,16 @@ pub struct PermissionGrant {
 
 impl PermissionGrant {
     /// Create a new permission grant
-    pub fn new(permission: Permission, scope: PermissionScope, extension_id: impl Into<String>) -> Self {
+    pub fn new(
+        permission: Permission,
+        scope: PermissionScope,
+        extension_id: impl Into<String>,
+    ) -> Self {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        
+
         Self {
             permission,
             scope,
@@ -126,7 +130,11 @@ impl PermissionGrant {
     }
 
     /// Create an auto-granted permission (for trusted extensions)
-    pub fn auto_granted(permission: Permission, scope: PermissionScope, extension_id: impl Into<String>) -> Self {
+    pub fn auto_granted(
+        permission: Permission,
+        scope: PermissionScope,
+        extension_id: impl Into<String>,
+    ) -> Self {
         let mut grant = Self::new(permission, scope, extension_id);
         grant.is_explicit = false;
         grant
@@ -170,7 +178,11 @@ pub struct PermissionRequest {
 }
 
 impl PermissionRequest {
-    pub fn new(extension_id: impl Into<String>, permission: Permission, scope: PermissionScope) -> Self {
+    pub fn new(
+        extension_id: impl Into<String>,
+        permission: Permission,
+        scope: PermissionScope,
+    ) -> Self {
         Self {
             extension_id: extension_id.into(),
             permission,
@@ -249,7 +261,13 @@ impl PermissionState {
     }
 
     /// Grant a permission
-    pub fn grant(&mut self, extension_id: impl Into<String>, permission: Permission, scope: PermissionScope, explicit: bool) {
+    pub fn grant(
+        &mut self,
+        extension_id: impl Into<String>,
+        permission: Permission,
+        scope: PermissionScope,
+        explicit: bool,
+    ) {
         let ext_id: String = extension_id.into();
         let key = Self::grant_key(&ext_id, &permission);
         let grant = if explicit {
@@ -268,7 +286,8 @@ impl PermissionState {
 
     /// Revoke all permissions for an extension
     pub fn revoke_all(&mut self, extension_id: &str) {
-        self.grants.retain(|_, grant| grant.extension_id != extension_id);
+        self.grants
+            .retain(|_, grant| grant.extension_id != extension_id);
         self.trusted_extensions.retain(|id| id != extension_id);
     }
 
@@ -277,7 +296,7 @@ impl PermissionState {
         if self.is_trusted(extension_id) {
             return true;
         }
-        
+
         let key = Self::grant_key(extension_id, permission);
         if let Some(grant) = self.grants.get(&key) {
             grant.is_valid()
@@ -287,7 +306,11 @@ impl PermissionState {
     }
 
     /// Get a specific grant
-    pub fn get_grant(&self, extension_id: &str, permission: &Permission) -> Option<&PermissionGrant> {
+    pub fn get_grant(
+        &self,
+        extension_id: &str,
+        permission: &Permission,
+    ) -> Option<&PermissionGrant> {
         let key = Self::grant_key(extension_id, permission);
         self.grants.get(&key)
     }
@@ -357,7 +380,7 @@ mod tests {
             PermissionScope::Workspace,
             "test.ext",
         );
-        
+
         assert_eq!(grant.permission, Permission::FileSystemRead);
         assert_eq!(grant.extension_id, "test.ext");
         assert!(grant.is_explicit);
@@ -366,12 +389,10 @@ mod tests {
 
     #[test]
     fn test_permission_grant_with_expiration() {
-        let grant = PermissionGrant::new(
-            Permission::Network,
-            PermissionScope::Restricted,
-            "test.ext",
-        ).with_expiration(3600);
-        
+        let grant =
+            PermissionGrant::new(Permission::Network, PermissionScope::Restricted, "test.ext")
+                .with_expiration(3600);
+
         assert!(grant.expires_at.is_some());
         assert!(grant.is_valid());
     }
@@ -379,8 +400,13 @@ mod tests {
     #[test]
     fn test_permission_state_grant() {
         let mut state = PermissionState::new();
-        state.grant("test.ext", Permission::FileSystemRead, PermissionScope::Workspace, true);
-        
+        state.grant(
+            "test.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+            true,
+        );
+
         assert!(state.has_permission("test.ext", &Permission::FileSystemRead));
         assert!(!state.has_permission("test.ext", &Permission::FileSystemWrite));
     }
@@ -388,8 +414,13 @@ mod tests {
     #[test]
     fn test_permission_state_revoke() {
         let mut state = PermissionState::new();
-        state.grant("test.ext", Permission::FileSystemRead, PermissionScope::Workspace, true);
-        
+        state.grant(
+            "test.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+            true,
+        );
+
         assert!(state.revoke("test.ext", &Permission::FileSystemRead));
         assert!(!state.has_permission("test.ext", &Permission::FileSystemRead));
     }
@@ -398,7 +429,7 @@ mod tests {
     fn test_permission_state_trusted() {
         let mut state = PermissionState::new();
         state.trust_extension("trusted.ext");
-        
+
         assert!(state.is_trusted("trusted.ext"));
         assert!(state.has_permission("trusted.ext", &Permission::FileSystemRead));
         assert!(state.has_permission("trusted.ext", &Permission::Network));
@@ -407,10 +438,14 @@ mod tests {
     #[test]
     fn test_permission_state_request() {
         let mut state = PermissionState::new();
-        
-        let request = PermissionRequest::new("test.ext", Permission::FileSystemRead, PermissionScope::Workspace);
+
+        let request = PermissionRequest::new(
+            "test.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+        );
         let result = state.request(request);
-        
+
         assert_eq!(result, PermissionRequestResult::PendingApproval);
         assert_eq!(state.pending_requests.len(), 1);
     }
@@ -419,10 +454,14 @@ mod tests {
     fn test_permission_state_request_trusted() {
         let mut state = PermissionState::new();
         state.trust_extension("trusted.ext");
-        
-        let request = PermissionRequest::new("trusted.ext", Permission::FileSystemRead, PermissionScope::Workspace);
+
+        let request = PermissionRequest::new(
+            "trusted.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+        );
         let result = state.request(request);
-        
+
         assert_eq!(result, PermissionRequestResult::AutoGranted);
         assert!(state.has_permission("trusted.ext", &Permission::FileSystemRead));
     }
@@ -430,10 +469,14 @@ mod tests {
     #[test]
     fn test_permission_state_approve_deny() {
         let mut state = PermissionState::new();
-        
-        let request = PermissionRequest::new("test.ext", Permission::FileSystemRead, PermissionScope::Workspace);
+
+        let request = PermissionRequest::new(
+            "test.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+        );
         state.request(request.clone());
-        
+
         state.approve(&request);
         assert!(state.has_permission("test.ext", &Permission::FileSystemRead));
     }
@@ -441,29 +484,60 @@ mod tests {
     #[test]
     fn test_permission_state_revoke_all() {
         let mut state = PermissionState::new();
-        state.grant("test.ext", Permission::FileSystemRead, PermissionScope::Workspace, true);
-        state.grant("test.ext", Permission::Network, PermissionScope::Restricted, true);
-        
+        state.grant(
+            "test.ext",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+            true,
+        );
+        state.grant(
+            "test.ext",
+            Permission::Network,
+            PermissionScope::Restricted,
+            true,
+        );
+
         state.revoke_all("test.ext");
-        
+
         assert!(!state.has_permission("test.ext", &Permission::FileSystemRead));
         assert!(!state.has_permission("test.ext", &Permission::Network));
     }
 
     #[test]
     fn test_permission_scope_default() {
-        assert_eq!(Permission::FileSystemRead.default_scope(), PermissionScope::Workspace);
-        assert_eq!(Permission::Network.default_scope(), PermissionScope::Restricted);
+        assert_eq!(
+            Permission::FileSystemRead.default_scope(),
+            PermissionScope::Workspace
+        );
+        assert_eq!(
+            Permission::Network.default_scope(),
+            PermissionScope::Restricted
+        );
         assert_eq!(Permission::Editor.default_scope(), PermissionScope::Full);
     }
 
     #[test]
     fn test_permission_state_grants_for_extension() {
         let mut state = PermissionState::new();
-        state.grant("ext1", Permission::FileSystemRead, PermissionScope::Workspace, true);
-        state.grant("ext1", Permission::Network, PermissionScope::Restricted, true);
-        state.grant("ext2", Permission::FileSystemRead, PermissionScope::Workspace, true);
-        
+        state.grant(
+            "ext1",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+            true,
+        );
+        state.grant(
+            "ext1",
+            Permission::Network,
+            PermissionScope::Restricted,
+            true,
+        );
+        state.grant(
+            "ext2",
+            Permission::FileSystemRead,
+            PermissionScope::Workspace,
+            true,
+        );
+
         let grants = state.grants_for_extension("ext1");
         assert_eq!(grants.len(), 2);
     }

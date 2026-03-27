@@ -10,26 +10,62 @@ pub type EventHandler = Arc<dyn Fn(&Event) + Send + Sync>;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Event {
-    FileChanged { path: String },
-    FileCreated { path: String },
-    FileDeleted { path: String },
-    GitStatus { branch: String, ahead: u32, behind: u32 },
-    GitBranchChanged { from: String, to: String },
-    GitCommit { hash: String, message: String },
-    TerminalOpened { id: String },
-    TerminalClosed { id: String, exit_code: Option<i32> },
-    Editoropened { path: String },
-    EditorClosed { path: String },
-    EditorSaved { path: String },
-    SettingsChanged { key: String },
-    ThemeChanged { name: String },
-    WorkspaceOpened { path: String },
+    FileChanged {
+        path: String,
+    },
+    FileCreated {
+        path: String,
+    },
+    FileDeleted {
+        path: String,
+    },
+    GitStatus {
+        branch: String,
+        ahead: u32,
+        behind: u32,
+    },
+    GitBranchChanged {
+        from: String,
+        to: String,
+    },
+    GitCommit {
+        hash: String,
+        message: String,
+    },
+    TerminalOpened {
+        id: String,
+    },
+    TerminalClosed {
+        id: String,
+        exit_code: Option<i32>,
+    },
+    Editoropened {
+        path: String,
+    },
+    EditorClosed {
+        path: String,
+    },
+    EditorSaved {
+        path: String,
+    },
+    SettingsChanged {
+        key: String,
+    },
+    ThemeChanged {
+        name: String,
+    },
+    WorkspaceOpened {
+        path: String,
+    },
     WorkspaceClosed,
     WindowFocused,
     WindowBlurred,
     AppReady,
     AppShutdown,
-    Custom { name: String, data: BTreeMap<String, String> },
+    Custom {
+        name: String,
+        data: BTreeMap<String, String>,
+    },
 }
 
 impl Default for Event {
@@ -144,7 +180,9 @@ impl EventEmitter for EventBus {
     }
 
     fn subscribe(&self, handler: EventHandler) -> usize {
-        let id = self.next_id.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let id = self
+            .next_id
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         self.handlers.lock().unwrap().push((id, handler));
         id
     }
@@ -168,26 +206,37 @@ mod tests {
     #[test]
     fn test_event_file_changed() {
         let event = Event::file_changed("/path/to/file.rs");
-        assert_eq!(event, Event::FileChanged { path: "/path/to/file.rs".to_string() });
+        assert_eq!(
+            event,
+            Event::FileChanged {
+                path: "/path/to/file.rs".to_string()
+            }
+        );
     }
 
     #[test]
     fn test_event_git_status() {
         let event = Event::git_status("main", 2, 1);
-        assert_eq!(event, Event::GitStatus {
-            branch: "main".to_string(),
-            ahead: 2,
-            behind: 1
-        });
+        assert_eq!(
+            event,
+            Event::GitStatus {
+                branch: "main".to_string(),
+                ahead: 2,
+                behind: 1
+            }
+        );
     }
 
     #[test]
     fn test_event_terminal_closed() {
         let event = Event::terminal_closed("term_1", Some(0));
-        assert_eq!(event, Event::TerminalClosed {
-            id: "term_1".to_string(),
-            exit_code: Some(0)
-        });
+        assert_eq!(
+            event,
+            Event::TerminalClosed {
+                id: "term_1".to_string(),
+                exit_code: Some(0)
+            }
+        );
     }
 
     #[test]

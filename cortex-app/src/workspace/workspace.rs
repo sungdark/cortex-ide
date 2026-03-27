@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
 use std::collections::HashMap;
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceRoot {
@@ -201,13 +201,9 @@ mod tests {
 
     #[test]
     fn test_workspace_root_builder() {
-        let root = WorkspaceRoot::new(
-            "ws-1".into(),
-            "project".into(),
-            PathBuf::from("/project"),
-        )
-        .trusted()
-        .active();
+        let root = WorkspaceRoot::new("ws-1".into(), "project".into(), PathBuf::from("/project"))
+            .trusted()
+            .active();
         assert!(root.is_trusted);
         assert!(root.is_active);
     }
@@ -233,8 +229,10 @@ mod tests {
     #[test]
     fn test_workspace_state_set_active_root() {
         let mut state = create_test_workspace();
-        let root1 = WorkspaceRoot::new("ws-1".into(), "project1".into(), PathBuf::from("/project1"));
-        let root2 = WorkspaceRoot::new("ws-2".into(), "project2".into(), PathBuf::from("/project2"));
+        let root1 =
+            WorkspaceRoot::new("ws-1".into(), "project1".into(), PathBuf::from("/project1"));
+        let root2 =
+            WorkspaceRoot::new("ws-2".into(), "project2".into(), PathBuf::from("/project2"));
         state.add_root(root1);
         state.add_root(root2);
         assert!(state.set_active_root("ws-2"));
@@ -275,8 +273,16 @@ mod tests {
     fn test_workspace_is_multi_root() {
         let mut state = create_test_workspace();
         assert!(!state.is_multi_root());
-        state.add_root(WorkspaceRoot::new("1".into(), "a".into(), PathBuf::from("/a")));
-        state.add_root(WorkspaceRoot::new("2".into(), "b".into(), PathBuf::from("/b")));
+        state.add_root(WorkspaceRoot::new(
+            "1".into(),
+            "a".into(),
+            PathBuf::from("/a"),
+        ));
+        state.add_root(WorkspaceRoot::new(
+            "2".into(),
+            "b".into(),
+            PathBuf::from("/b"),
+        ));
         assert!(state.is_multi_root());
     }
 }

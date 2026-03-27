@@ -18,13 +18,13 @@
 //! - Hover states on all interactive elements
 
 use iced::widget::{column, container, mouse_area, row, scrollable, text, vertical_space};
-use iced::{alignment, Border, Color, Element, Length, Shadow};
+use iced::{Border, Color, Element, Length, Shadow, alignment};
 use std::time::Instant;
 
 use crate::theme::tokens::{
-    ACCENT_BLUE, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, HEADER_HEIGHT, RADIUS_10,
-    RADIUS_24, RADIUS_4, RADIUS_6, SPACE_12, SPACE_16, SPACE_24, SPACE_4, SPACE_40, SPACE_44,
-    SPACE_8, TEXT_INPUT, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_BLUE, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, HEADER_HEIGHT, RADIUS_4,
+    RADIUS_6, RADIUS_10, RADIUS_24, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_24, SPACE_40,
+    SPACE_44, TEXT_INPUT, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 fn parse_color(hex: &str) -> Color {
@@ -773,9 +773,11 @@ impl VibeScreenVariant {
             .spacing(SPACE_8)
             .padding([0, SPACE_24]);
 
-        let right_section = row![text("Code Navigation Help")
-            .size(12.0)
-            .color(text_secondary),]
+        let right_section = row![
+            text("Code Navigation Help")
+                .size(12.0)
+                .color(text_secondary),
+        ]
         .padding([0, SPACE_24]);
 
         row![left_section, right_section]

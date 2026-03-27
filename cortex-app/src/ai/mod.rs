@@ -26,14 +26,14 @@ mod tests {
         let _thread = ChatThread::default();
         let _state = ChatState::default();
         let _role = MessageRole::User;
-        
+
         let _block = CodeBlock::default();
         let _meta = CodeBlockMetadata::default();
-        
+
         let _delta = StreamDelta::default();
         let _stream = StreamState::default();
         let _status = StreamStatus::Idle;
-        
+
         let _tmpl = PromptTemplate::default();
         let _cat = PromptCategory::default();
         let _lib = PromptLibrary::default();

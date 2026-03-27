@@ -1,8 +1,12 @@
+use std::thread;
+
+use crate::api::{ServerState, start_server};
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
     FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SidebarSection,
     SystemMessage, TerminalMessage,
 };
+use crate::screenshot::{Screenshot, SharedScreenshot, new_shared_screenshot};
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
 use crate::widgets::debug::{
@@ -11,10 +15,11 @@ use crate::widgets::debug::{
 use crate::widgets::git::GitStatusState;
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use crate::widgets::sidebar::SidebarItemKind;
+use crate::widgets::start_screen::StartScreen;
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
-use iced::{Alignment, Color, Element, Length, Task, Theme};
+use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
 
 pub struct CortexApp {
     theme: CortexTheme,
@@ -25,6 +30,10 @@ pub struct CortexApp {
     git_state: GitStatusState,
     focus_state: FocusState,
     active_sidebar_section: SidebarSection,
+    start_screen: StartScreen,
+    screenshot: SharedScreenshot,
+    main_window_id: Option<window::Id>,
+    _api_server_handle: thread::JoinHandle<()>,
 }
 
 #[derive(Debug, Default)]
@@ -79,6 +88,10 @@ impl EditorState {
 
 impl Default for CortexApp {
     fn default() -> Self {
+        let screenshot = new_shared_screenshot();
+        let api_state = ServerState::new(screenshot.clone());
+        let _api_server_handle = start_server(api_state, crate::api::API_PORT);
+
         Self {
             theme: CortexTheme::default(),
             workspace: None,
@@ -88,6 +101,10 @@ impl Default for CortexApp {
             git_state: GitStatusState::default(),
             focus_state: FocusState::default(),
             active_sidebar_section: SidebarSection::Explorer,
+            start_screen: StartScreen::new(),
+            screenshot,
+            main_window_id: None,
+            _api_server_handle,
         }
     }
 }
@@ -97,10 +114,21 @@ impl CortexApp {
         self.theme.to_iced_theme()
     }
 
-    /// Central message router - dispatches messages to domain-specific handlers.
-    ///
-    /// All UI events flow through this method. Each branch calls a handler
-    /// that returns a Task for async operations (none currently use async tasks).
+    pub fn subscription(&self) -> Subscription<AppMessage> {
+        let window_events = window::events().map(|(id, event)| {
+            if matches!(event, window::Event::Opened { .. }) {
+                AppMessage::CaptureScreenshot(id)
+            } else {
+                AppMessage::WindowEvent(id, event)
+            }
+        });
+
+        let timer = iced::time::every(std::time::Duration::from_secs(2))
+            .map(|_| AppMessage::RequestScreenshot);
+
+        Subscription::batch([window_events, timer])
+    }
+
     pub fn update(&mut self, message: AppMessage) -> Task<AppMessage> {
         match message {
             // Core domains (existing)
@@ -120,6 +148,37 @@ impl CortexApp {
 
             // Accessibility
             AppMessage::Accessibility(msg) => self.handle_accessibility_message(msg),
+
+            // Start screen
+            AppMessage::StartScreen(_msg) => Task::none(),
+
+            // Screenshot handling
+            AppMessage::CaptureScreenshot(window_id) => {
+                self.main_window_id = Some(window_id);
+                window::screenshot(window_id).map(AppMessage::ScreenshotCaptured)
+            }
+            AppMessage::RequestScreenshot => {
+                if let Some(window_id) = self.main_window_id {
+                    window::screenshot(window_id).map(AppMessage::ScreenshotCaptured)
+                } else {
+                    Task::none()
+                }
+            }
+            AppMessage::ScreenshotCaptured(screenshot) => {
+                let captured = Screenshot::new(
+                    screenshot.size.width,
+                    screenshot.size.height,
+                    screenshot.bytes.to_vec(),
+                );
+                *self.screenshot.lock().unwrap() = Some(captured);
+                Task::none()
+            }
+            AppMessage::WindowEvent(id, event) => {
+                if matches!(event, window::Event::Opened { .. }) {
+                    self.main_window_id = Some(id);
+                }
+                Task::none()
+            }
         }
     }
 
@@ -500,6 +559,10 @@ impl CortexApp {
     }
 
     pub fn view(&self) -> Element<'_, AppMessage> {
+        if self.workspace.is_none() {
+            return self.start_screen.view().map(AppMessage::StartScreen);
+        }
+
         let toks = tokens::tokens();
         let bg_hex = toks.colors.background;
 
@@ -513,7 +576,7 @@ impl CortexApp {
         container(
             column![titlebar, body, statusbar]
                 .spacing(0)
-                .height(Length::Fill)
+                .height(Length::Fill),
         )
         .width(Length::Fill)
         .height(Length::Fill)

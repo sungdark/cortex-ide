@@ -71,9 +71,9 @@ impl LanguageConfig {
     /// Check if a file extension matches this language
     pub fn matches_extension(&self, extension: &str) -> bool {
         let ext_lower = extension.to_lowercase().trim_start_matches('.').to_string();
-        self.extensions.iter().any(|e| {
-            e.to_lowercase().trim_start_matches('.') == ext_lower
-        })
+        self.extensions
+            .iter()
+            .any(|e| e.to_lowercase().trim_start_matches('.') == ext_lower)
     }
 
     /// Get the effective tab string
@@ -174,7 +174,11 @@ pub enum CommentStyle {
     /// Block comment (e.g., "/*", "*/")
     Block { start: String, end: String },
     /// Both line and block comments
-    Both { line: String, block_start: String, block_end: String },
+    Both {
+        line: String,
+        block_start: String,
+        block_end: String,
+    },
 }
 
 impl CommentStyle {
@@ -189,7 +193,11 @@ impl CommentStyle {
         }
     }
 
-    pub fn both(line: impl Into<String>, block_start: impl Into<String>, block_end: impl Into<String>) -> Self {
+    pub fn both(
+        line: impl Into<String>,
+        block_start: impl Into<String>,
+        block_end: impl Into<String>,
+    ) -> Self {
         CommentStyle::Both {
             line: line.into(),
             block_start: block_start.into(),
@@ -210,7 +218,11 @@ impl CommentStyle {
     pub fn block_markers(&self) -> Option<(&str, &str)> {
         match self {
             CommentStyle::Block { start, end } => Some((start, end)),
-            CommentStyle::Both { block_start, block_end, .. } => Some((block_start, block_end)),
+            CommentStyle::Both {
+                block_start,
+                block_end,
+                ..
+            } => Some((block_start, block_end)),
             _ => None,
         }
     }
@@ -252,7 +264,7 @@ pub struct LanguageSettingsState {
 impl Default for LanguageSettingsState {
     fn default() -> Self {
         let mut configs = HashMap::new();
-        
+
         // Add presets
         configs.insert("rust".to_string(), LanguageConfig::rust());
         configs.insert("python".to_string(), LanguageConfig::python());
@@ -263,7 +275,7 @@ impl Default for LanguageSettingsState {
         configs.insert("markdown".to_string(), LanguageConfig::markdown());
         configs.insert("go".to_string(), LanguageConfig::go());
         configs.insert("toml".to_string(), LanguageConfig::toml());
-        
+
         Self {
             configs,
             default_config: DefaultLanguageConfig::default(),
@@ -298,7 +310,8 @@ impl LanguageSettingsState {
 
     /// Get config for a file extension
     pub fn get_config_by_extension(&self, extension: &str) -> Option<&LanguageConfig> {
-        self.configs.values()
+        self.configs
+            .values()
             .find(|c| c.matches_extension(extension))
     }
 
@@ -314,14 +327,16 @@ impl LanguageSettingsState {
 
     /// Get effective tab size for a language (fallback to default)
     pub fn effective_tab_size(&self, language_id: &str) -> u32 {
-        self.configs.get(language_id)
+        self.configs
+            .get(language_id)
             .map(|c| c.tab_size)
             .unwrap_or(self.default_config.tab_size)
     }
 
     /// Get effective insert_spaces for a language (fallback to default)
     pub fn effective_insert_spaces(&self, language_id: &str) -> bool {
-        self.configs.get(language_id)
+        self.configs
+            .get(language_id)
             .map(|c| c.insert_spaces)
             .unwrap_or(self.default_config.insert_spaces)
     }
@@ -333,10 +348,8 @@ mod tests {
 
     #[test]
     fn test_language_config_creation() {
-        let config = LanguageConfig::new("rust")
-            .tab_size(4)
-            .insert_spaces(true);
-        
+        let config = LanguageConfig::new("rust").tab_size(4).insert_spaces(true);
+
         assert_eq!(config.language_id, "rust");
         assert_eq!(config.tab_size, 4);
         assert!(config.insert_spaces);
@@ -345,7 +358,7 @@ mod tests {
     #[test]
     fn test_language_config_extension_match() {
         let config = LanguageConfig::rust();
-        
+
         assert!(config.matches_extension("rs"));
         assert!(config.matches_extension(".rs"));
         assert!(!config.matches_extension("py"));
@@ -353,14 +366,10 @@ mod tests {
 
     #[test]
     fn test_language_config_tab_string() {
-        let spaces = LanguageConfig::new("test")
-            .tab_size(4)
-            .insert_spaces(true);
+        let spaces = LanguageConfig::new("test").tab_size(4).insert_spaces(true);
         assert_eq!(spaces.tab_string(), "    ");
-        
-        let tabs = LanguageConfig::new("test")
-            .tab_size(4)
-            .insert_spaces(false);
+
+        let tabs = LanguageConfig::new("test").tab_size(4).insert_spaces(false);
         assert_eq!(tabs.tab_string(), "\t");
     }
 
@@ -371,15 +380,15 @@ mod tests {
         assert_eq!(rust.tab_size, 4);
         assert!(rust.insert_spaces);
         assert_eq!(rust.formatter, Some("rustfmt".to_string()));
-        
+
         let python = LanguageConfig::python();
         assert_eq!(python.tab_size, 4);
         assert_eq!(python.formatter, Some("black".to_string()));
-        
+
         let js = LanguageConfig::javascript();
         assert_eq!(js.tab_size, 2);
         assert_eq!(js.formatter, Some("prettier".to_string()));
-        
+
         let go = LanguageConfig::go();
         assert!(!go.insert_spaces); // Go uses tabs
     }
@@ -389,11 +398,11 @@ mod tests {
         let line = CommentStyle::line("//");
         assert_eq!(line.line_prefix(), Some("//"));
         assert!(line.block_markers().is_none());
-        
+
         let block = CommentStyle::block("/*", "*/");
         assert!(block.line_prefix().is_none());
         assert_eq!(block.block_markers(), Some(("/*", "*/")));
-        
+
         let both = CommentStyle::both("//", "/*", "*/");
         assert_eq!(both.line_prefix(), Some("//"));
         assert_eq!(both.block_markers(), Some(("/*", "*/")));
@@ -410,11 +419,11 @@ mod tests {
     #[test]
     fn test_language_settings_get_config() {
         let state = LanguageSettingsState::default();
-        
+
         let rust = state.get_config("rust");
         assert!(rust.is_some());
         assert_eq!(rust.unwrap().tab_size, 4);
-        
+
         let unknown = state.get_config("unknown");
         assert!(unknown.is_none());
     }
@@ -422,14 +431,14 @@ mod tests {
     #[test]
     fn test_language_settings_set_config() {
         let mut state = LanguageSettingsState::new();
-        
+
         let custom = LanguageConfig::new("custom")
             .tab_size(8)
             .insert_spaces(false);
-        
+
         state.set_config(custom);
         assert!(state.has_language("custom"));
-        
+
         let config = state.get_config("custom");
         assert_eq!(config.unwrap().tab_size, 8);
     }
@@ -437,11 +446,11 @@ mod tests {
     #[test]
     fn test_language_settings_remove_config() {
         let mut state = LanguageSettingsState::default();
-        
+
         let removed = state.remove_config("rust");
         assert!(removed.is_some());
         assert!(!state.has_language("rust"));
-        
+
         let removed = state.remove_config("nonexistent");
         assert!(removed.is_none());
     }
@@ -449,11 +458,11 @@ mod tests {
     #[test]
     fn test_language_settings_by_extension() {
         let state = LanguageSettingsState::default();
-        
+
         let rust = state.get_config_by_extension("rs");
         assert!(rust.is_some());
         assert_eq!(rust.unwrap().language_id, "rust");
-        
+
         let py = state.get_config_by_extension(".py");
         assert!(py.is_some());
         assert_eq!(py.unwrap().language_id, "python");
@@ -462,13 +471,13 @@ mod tests {
     #[test]
     fn test_language_settings_effective_values() {
         let state = LanguageSettingsState::default();
-        
+
         assert_eq!(state.effective_tab_size("rust"), 4);
         assert_eq!(state.effective_tab_size("javascript"), 2);
-        
+
         // Default fallback
         assert_eq!(state.effective_tab_size("unknown"), 4);
-        
+
         assert!(state.effective_insert_spaces("rust"));
         assert!(!state.effective_insert_spaces("go"));
     }
@@ -477,7 +486,7 @@ mod tests {
     fn test_language_settings_language_ids() {
         let state = LanguageSettingsState::default();
         let ids = state.language_ids();
-        
+
         assert!(!ids.is_empty());
         assert!(ids.contains(&"rust"));
         assert!(ids.contains(&"python"));
@@ -486,7 +495,7 @@ mod tests {
     #[test]
     fn test_default_language_config() {
         let default = DefaultLanguageConfig::default();
-        
+
         assert_eq!(default.tab_size, 4);
         assert!(default.insert_spaces);
         assert!(!default.word_wrap);

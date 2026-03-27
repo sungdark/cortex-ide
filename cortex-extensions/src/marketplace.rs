@@ -112,8 +112,14 @@ impl ExtensionListing {
         self.name.to_lowercase().contains(&query_lower)
             || self.description.to_lowercase().contains(&query_lower)
             || self.author.to_lowercase().contains(&query_lower)
-            || self.categories.iter().any(|c| c.to_lowercase().contains(&query_lower))
-            || self.keywords.iter().any(|k| k.to_lowercase().contains(&query_lower))
+            || self
+                .categories
+                .iter()
+                .any(|c| c.to_lowercase().contains(&query_lower))
+            || self
+                .keywords
+                .iter()
+                .any(|k| k.to_lowercase().contains(&query_lower))
     }
 }
 
@@ -235,7 +241,10 @@ impl MarketplaceState {
         results.sort_by(|a, b| match self.sort_order {
             SortOrder::MostPopular => b.downloads.cmp(&a.downloads),
             SortOrder::TopRated => {
-                let rating_cmp = b.rating.partial_cmp(&a.rating).unwrap_or(std::cmp::Ordering::Equal);
+                let rating_cmp = b
+                    .rating
+                    .partial_cmp(&a.rating)
+                    .unwrap_or(std::cmp::Ordering::Equal);
                 if rating_cmp == std::cmp::Ordering::Equal {
                     b.rating_count.cmp(&a.rating_count)
                 } else {
@@ -269,7 +278,10 @@ impl MarketplaceState {
         if query.is_empty() {
             return self.filtered_listings();
         }
-        self.listings.iter().filter(|l| l.matches_search(query)).collect()
+        self.listings
+            .iter()
+            .filter(|l| l.matches_search(query))
+            .collect()
     }
 
     pub fn by_author(&self, author: &str) -> Vec<&ExtensionListing> {
@@ -355,10 +367,10 @@ mod tests {
     #[test]
     fn test_marketplace_install_status() {
         let mut state = MarketplaceState::new();
-        
+
         state.mark_installed("test.ext");
         assert!(state.is_installed("test.ext"));
-        
+
         state.mark_uninstalled("test.ext");
         assert!(!state.is_installed("test.ext"));
     }
@@ -367,11 +379,13 @@ mod tests {
     fn test_marketplace_filtered_listings() {
         let mut state = MarketplaceState::new();
         state.listings.push(create_test_listing("ext1", "Python"));
-        state.listings.push(create_test_listing("ext2", "JavaScript"));
+        state
+            .listings
+            .push(create_test_listing("ext2", "JavaScript"));
         state.listings.push(
             ExtensionListing::new("ext3", "Featured")
                 .with_downloads(1000)
-                .with_rating(5.0, 50)
+                .with_rating(5.0, 50),
         );
         state.listings.last_mut().unwrap().is_featured = true;
 
@@ -383,14 +397,12 @@ mod tests {
     #[test]
     fn test_marketplace_search() {
         let mut state = MarketplaceState::new();
-        state.listings.push(
-            ExtensionListing::new("py.ext", "Python Tools")
-                .add_keyword("python")
-        );
-        state.listings.push(
-            ExtensionListing::new("js.ext", "JavaScript Tools")
-                .add_keyword("javascript")
-        );
+        state
+            .listings
+            .push(ExtensionListing::new("py.ext", "Python Tools").add_keyword("python"));
+        state
+            .listings
+            .push(ExtensionListing::new("js.ext", "JavaScript Tools").add_keyword("javascript"));
 
         let results = state.search("python");
         assert_eq!(results.len(), 1);
@@ -400,15 +412,15 @@ mod tests {
     #[test]
     fn test_marketplace_by_author() {
         let mut state = MarketplaceState::new();
-        state.listings.push(
-            ExtensionListing::new("ext1", "Ext1").with_author("Alice")
-        );
-        state.listings.push(
-            ExtensionListing::new("ext2", "Ext2").with_author("Bob")
-        );
-        state.listings.push(
-            ExtensionListing::new("ext3", "Ext3").with_author("Alice")
-        );
+        state
+            .listings
+            .push(ExtensionListing::new("ext1", "Ext1").with_author("Alice"));
+        state
+            .listings
+            .push(ExtensionListing::new("ext2", "Ext2").with_author("Bob"));
+        state
+            .listings
+            .push(ExtensionListing::new("ext3", "Ext3").with_author("Alice"));
 
         let alice_exts = state.by_author("Alice");
         assert_eq!(alice_exts.len(), 2);
@@ -432,13 +444,13 @@ mod tests {
     #[test]
     fn test_marketplace_categories() {
         let mut state = MarketplaceState::new();
-        state.listings.push(
-            ExtensionListing::new("ext1", "Ext1").add_category("linting")
-        );
+        state
+            .listings
+            .push(ExtensionListing::new("ext1", "Ext1").add_category("linting"));
         state.listings.push(
             ExtensionListing::new("ext2", "Ext2")
                 .add_category("linting")
-                .add_category("debugging")
+                .add_category("debugging"),
         );
 
         state.extract_categories();
@@ -450,10 +462,14 @@ mod tests {
     fn test_marketplace_sort_order() {
         let mut state = MarketplaceState::new();
         state.listings.push(
-            ExtensionListing::new("a", "A").with_downloads(100).with_rating(4.0, 10)
+            ExtensionListing::new("a", "A")
+                .with_downloads(100)
+                .with_rating(4.0, 10),
         );
         state.listings.push(
-            ExtensionListing::new("b", "B").with_downloads(200).with_rating(3.0, 5)
+            ExtensionListing::new("b", "B")
+                .with_downloads(200)
+                .with_rating(3.0, 5),
         );
 
         state.sort_order = SortOrder::MostPopular;
@@ -468,13 +484,11 @@ mod tests {
     #[test]
     fn test_marketplace_update_listing() {
         let mut state = MarketplaceState::new();
-        state.listings.push(
-            ExtensionListing::new("test", "Old Name").with_version("1.0.0")
-        );
+        state
+            .listings
+            .push(ExtensionListing::new("test", "Old Name").with_version("1.0.0"));
 
-        state.update_listing(
-            ExtensionListing::new("test", "New Name").with_version("2.0.0")
-        );
+        state.update_listing(ExtensionListing::new("test", "New Name").with_version("2.0.0"));
 
         assert_eq!(state.listings.len(), 1);
         assert_eq!(state.get_listing("test").unwrap().name, "New Name");
@@ -485,7 +499,7 @@ mod tests {
     fn test_marketplace_remove_listing() {
         let mut state = MarketplaceState::new();
         state.listings.push(ExtensionListing::new("test", "Test"));
-        
+
         state.remove_listing("test");
         assert!(state.listings.is_empty());
     }

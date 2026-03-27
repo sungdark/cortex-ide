@@ -423,8 +423,7 @@ mod tests {
 
     #[test]
     fn test_privacy_settings_exclusions() {
-        let privacy = PrivacySettings::new()
-            .add_exclusion("sensitive_key");
+        let privacy = PrivacySettings::new().add_exclusion("sensitive_key");
 
         assert!(privacy.is_excluded("sensitive_key"));
         assert!(!privacy.is_excluded("other_key"));
@@ -470,8 +469,7 @@ mod tests {
 
     #[test]
     fn test_crash_reporter_configuration() {
-        let reporter = CrashReporter::new()
-            .with_endpoint("https://crashes.cortex.foundation");
+        let reporter = CrashReporter::new().with_endpoint("https://crashes.cortex.foundation");
 
         assert!(reporter.has_endpoint());
         assert!(reporter.is_configured());

@@ -25,9 +25,13 @@ impl EditorBuffer {
         let lines: Vec<&str> = text.lines().collect();
 
         for (line_idx, line_text) in lines.iter().enumerate() {
-            let search_start_col = if line_idx == current_line { current_col + 1 } else { 0 };
+            let search_start_col = if line_idx == current_line {
+                current_col + 1
+            } else {
+                0
+            };
             let search_str = &line_text[search_start_col.min(line_text.len())..];
-            
+
             if let Some(pos) = search_str.find(&word) {
                 let found_col = search_start_col + pos;
                 self.add_cursor(line_idx, found_col);
@@ -39,8 +43,12 @@ impl EditorBuffer {
             if line_idx > current_line {
                 break;
             }
-            let search_end = if line_idx == current_line { current_col } else { line_text.len() };
-            
+            let search_end = if line_idx == current_line {
+                current_col
+            } else {
+                line_text.len()
+            };
+
             let mut pos = 0;
             while pos < search_end {
                 if let Some(offset) = line_text[pos..].find(&word) {
@@ -126,7 +134,7 @@ impl EditorBuffer {
         for (line, col) in found_positions.iter().skip(1) {
             self.add_cursor(*line, *col);
         }
-        
+
         if let Some((line, col)) = found_positions.first() {
             self.cursors[0] = Cursor {
                 line: *line,
@@ -143,9 +151,8 @@ impl EditorBuffer {
     where
         F: FnMut(&mut Self),
     {
-        let cursor_positions: Vec<(usize, usize)> = self.cursors.iter()
-            .map(|c| (c.line, c.column))
-            .collect();
+        let cursor_positions: Vec<(usize, usize)> =
+            self.cursors.iter().map(|c| (c.line, c.column)).collect();
 
         for (line, col) in cursor_positions {
             self.set_cursor_position(line, col);
@@ -155,9 +162,8 @@ impl EditorBuffer {
 
     /// Move all cursors left.
     pub fn move_all_left(&mut self) {
-        let positions: Vec<(usize, usize)> = self.cursors.iter()
-            .map(|c| (c.line, c.column))
-            .collect();
+        let positions: Vec<(usize, usize)> =
+            self.cursors.iter().map(|c| (c.line, c.column)).collect();
 
         for (i, (line, col)) in positions.into_iter().enumerate() {
             if col > 0 {
@@ -173,9 +179,8 @@ impl EditorBuffer {
 
     /// Move all cursors right.
     pub fn move_all_right(&mut self) {
-        let positions: Vec<(usize, usize)> = self.cursors.iter()
-            .map(|c| (c.line, c.column))
-            .collect();
+        let positions: Vec<(usize, usize)> =
+            self.cursors.iter().map(|c| (c.line, c.column)).collect();
 
         for (i, (line, col)) in positions.into_iter().enumerate() {
             let max_col = self.line_length(line);
@@ -190,9 +195,8 @@ impl EditorBuffer {
 
     /// Move all cursors up.
     pub fn move_all_up(&mut self) {
-        let positions: Vec<(usize, usize)> = self.cursors.iter()
-            .map(|c| (c.line, c.column))
-            .collect();
+        let positions: Vec<(usize, usize)> =
+            self.cursors.iter().map(|c| (c.line, c.column)).collect();
 
         for (i, (line, col)) in positions.into_iter().enumerate() {
             if line > 0 {
@@ -206,9 +210,8 @@ impl EditorBuffer {
 
     /// Move all cursors down.
     pub fn move_all_down(&mut self) {
-        let positions: Vec<(usize, usize)> = self.cursors.iter()
-            .map(|c| (c.line, c.column))
-            .collect();
+        let positions: Vec<(usize, usize)> =
+            self.cursors.iter().map(|c| (c.line, c.column)).collect();
 
         for (i, (line, col)) in positions.into_iter().enumerate() {
             let line_count = self.buffer.line_count();
@@ -233,14 +236,14 @@ impl EditorBuffer {
         for _idx in indices.iter() {
             self.insert_text(text);
         }
-        
+
         self.active_cursor = 0;
     }
 
     /// Delete backward from all cursor positions.
     pub fn delete_back_at_all_cursors(&mut self) {
         let cursors_copy: Vec<Cursor> = self.cursors.clone();
-        
+
         for cursor in cursors_copy.iter().rev() {
             if cursor.column > 0 {
                 self.delete_at_position(cursor.line, cursor.column - 1);
@@ -249,11 +252,13 @@ impl EditorBuffer {
                 self.delete_at_position(cursor.line - 1, prev_line_len);
             }
         }
-        
-        let line_lengths: Vec<usize> = self.cursors.iter()
+
+        let line_lengths: Vec<usize> = self
+            .cursors
+            .iter()
             .map(|c| self.line_length(c.line.saturating_sub(1)))
             .collect();
-        
+
         for (i, cursor) in self.cursors.iter_mut().enumerate() {
             if cursor.column > 0 {
                 cursor.column -= 1;
@@ -289,17 +294,17 @@ mod tests {
     #[test]
     fn add_cursor_above_adds_cursor_on_previous_line() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2\nLine 3");
-        
+
         buf.move_down();
         buf.move_right();
         buf.move_right();
         buf.move_right();
         assert_eq!(buf.cursor().line, 1);
         assert_eq!(buf.cursor().column, 3);
-        
+
         buf.add_cursor_above();
         assert_eq!(buf.cursor_count(), 2);
-        
+
         let cursors = buf.cursors();
         assert!(cursors.iter().any(|c| c.line == 0));
     }
@@ -307,12 +312,12 @@ mod tests {
     #[test]
     fn add_cursor_below_adds_cursor_on_next_line() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2\nLine 3");
-        
+
         assert_eq!(buf.cursor().line, 0);
-        
+
         buf.add_cursor_below();
         assert_eq!(buf.cursor_count(), 2);
-        
+
         let cursors = buf.cursors();
         assert!(cursors.iter().any(|c| c.line == 1));
     }
@@ -320,10 +325,10 @@ mod tests {
     #[test]
     fn add_cursor_above_does_nothing_on_first_line() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2");
-        
+
         assert_eq!(buf.cursor().line, 0);
         let initial_count = buf.cursor_count();
-        
+
         buf.add_cursor_above();
         assert_eq!(buf.cursor_count(), initial_count);
     }
@@ -331,11 +336,11 @@ mod tests {
     #[test]
     fn add_cursor_below_does_nothing_on_last_line() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2");
-        
+
         buf.move_down();
         assert_eq!(buf.cursor().line, 1);
         let initial_count = buf.cursor_count();
-        
+
         buf.add_cursor_below();
         assert_eq!(buf.cursor_count(), initial_count);
     }
@@ -343,12 +348,12 @@ mod tests {
     #[test]
     fn add_cursor_at_next_occurrence_finds_next_match() {
         let mut buf = EditorBuffer::from_text("hello world hello test hello");
-        
+
         assert_eq!(buf.cursor().column, 0);
-        
+
         buf.add_cursor_at_next_occurrence();
         assert_eq!(buf.cursor_count(), 2);
-        
+
         let cursors = buf.cursors();
         assert!(cursors.iter().any(|c| c.column == 12));
     }
@@ -356,11 +361,11 @@ mod tests {
     #[test]
     fn select_all_occurrences_adds_cursors_at_each_match() {
         let mut buf = EditorBuffer::from_text("foo bar foo baz foo");
-        
+
         buf.select_all_occurrences();
-        
+
         assert_eq!(buf.cursor_count(), 3);
-        
+
         let cursors = buf.cursors();
         assert!(cursors.iter().any(|c| c.column == 0));
         assert!(cursors.iter().any(|c| c.column == 8));
@@ -370,18 +375,18 @@ mod tests {
     #[test]
     fn move_all_up_moves_each_cursor() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2\nLine 3");
-        
+
         buf.move_down();
         buf.add_cursor_below();
-        
+
         assert_eq!(buf.cursor_count(), 2);
-        
+
         let before: Vec<_> = buf.cursors().iter().map(|c| c.line).collect();
         assert!(before.contains(&1));
         assert!(before.contains(&2));
-        
+
         buf.move_all_up();
-        
+
         let after: Vec<_> = buf.cursors().iter().map(|c| c.line).collect();
         assert!(after.contains(&0));
         assert!(after.contains(&1));
@@ -390,12 +395,12 @@ mod tests {
     #[test]
     fn is_multi_cursor_reflects_cursor_count() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2\nLine 3");
-        
+
         assert!(!buf.is_multi_cursor());
-        
+
         buf.add_cursor_below();
         assert!(buf.is_multi_cursor());
-        
+
         buf.clear_extra_cursors();
         assert!(!buf.is_multi_cursor());
     }
@@ -403,24 +408,24 @@ mod tests {
     #[test]
     fn cursor_count_returns_number_of_cursors() {
         let mut buf = EditorBuffer::from_text("Line 1\nLine 2\nLine 3");
-        
+
         assert_eq!(buf.cursor_count(), 1);
-        
+
         buf.add_cursor_below();
         buf.add_cursor_below();
-        
+
         assert_eq!(buf.cursor_count(), 3);
     }
 
     #[test]
     fn column_clamping_on_add_cursor_below() {
         let mut buf = EditorBuffer::from_text("Hi\nLonger Line");
-        
+
         buf.move_end();
         assert_eq!(buf.cursor().column, 2);
-        
+
         buf.add_cursor_below();
-        
+
         let cursors = buf.cursors();
         assert_eq!(cursors.len(), 2);
         for cursor in cursors {

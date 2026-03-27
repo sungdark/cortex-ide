@@ -9,7 +9,8 @@
 //! - Item size: 32x32px (SIDEBAR_ITEM_SIZE)
 
 use crate::theme::tokens::{
-    BG_SURFACE, BORDER_HOVER, RADIUS_12, SIDEBAR_CONTAINER_WIDTH, SIDEBAR_CONTAINER_HEIGHT, SIDEBAR_ITEM_SIZE, SPACE_4, SPACE_8,
+    BG_ELEVATED, BORDER_ALT, RADIUS_12, SIDEBAR_CONTAINER_HEIGHT, SIDEBAR_CONTAINER_WIDTH,
+    SIDEBAR_ITEM_SIZE, SPACE_4, SPACE_8,
 };
 use iced::widget::{column, container, row};
 use iced::{Element, Length, Theme};
@@ -66,13 +67,13 @@ impl<'a, Message: 'a + Clone> SidebarContainer<'a, Message> {
     fn container_style(_theme: &Theme) -> container::Style {
         container::Style {
             background: Some(iced::Background::Color(
-                iced::Color::parse(BG_SURFACE)
-                    .unwrap_or_else(|| iced::Color::from_rgb8(0x1C, 0x1C, 0x1D)),
+                iced::Color::parse(BG_ELEVATED)
+                    .unwrap_or_else(|| iced::Color::from_rgb8(0x25, 0x25, 0x28)),
             )),
             border: iced::Border {
                 radius: RADIUS_12.into(),
                 width: 1.0,
-                color: iced::Color::parse(BORDER_HOVER)
+                color: iced::Color::parse(BORDER_ALT)
                     .unwrap_or_else(|| iced::Color::from_rgb8(0x3C, 0x3D, 0x40)),
             },
             ..Default::default()
@@ -89,7 +90,7 @@ impl<'a, Message: Clone + 'a> Default for SidebarContainer<'a, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::theme::tokens::{BG_SURFACE, BORDER_HOVER, RADIUS_12};
+    use crate::theme::tokens::{BG_ELEVATED, BORDER_ALT, RADIUS_12};
     use iced::widget::text;
 
     /// Test that container can be created and viewed.
@@ -114,7 +115,7 @@ mod tests {
     #[test]
     fn test_background_color_matches_figma() {
         assert_eq!(
-            BG_SURFACE, "#1C1C1D",
+            BG_ELEVATED, "#252528",
             "Container background must be #1C1C1D"
         );
     }
@@ -129,7 +130,7 @@ mod tests {
     #[test]
     fn test_border_color_matches_figma() {
         assert_eq!(
-            BORDER_HOVER, "#3C3C40",
+            BORDER_ALT, "#4E4E54",
             "Container border color must be #3C3C40"
         );
     }

@@ -4,7 +4,7 @@ pub mod session;
 
 pub use client::DapClient;
 pub use protocol::{
-    Breakpoint, Capabilities, StackFrame, Thread, Variable, Scope,
-    DapMessage, DapRequest, DapResponse, DapEvent,
+    Breakpoint, Capabilities, DapEvent, DapMessage, DapRequest, DapResponse, Scope, StackFrame,
+    Thread, Variable,
 };
-pub use session::{DebugSession, SessionState, SessionId};
+pub use session::{DebugSession, SessionId, SessionState};

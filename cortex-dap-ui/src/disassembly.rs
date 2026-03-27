@@ -139,8 +139,7 @@ mod tests {
 
     #[test]
     fn test_disassembly_line_as_current() {
-        let line = DisassemblyLine::new(0x1000, "ret".to_string(), vec![0xC3])
-            .as_current();
+        let line = DisassemblyLine::new(0x1000, "ret".to_string(), vec![0xC3]).as_current();
         assert!(line.is_current);
     }
 
@@ -151,7 +150,7 @@ mod tests {
             DisassemblyLine::new(0x1000, "push ebp".to_string(), vec![0x55]),
             DisassemblyLine::new(0x1001, "mov ebp, esp".to_string(), vec![0x89, 0xE5]),
         ]);
-        
+
         assert_eq!(state.len(), 2);
         assert!(!state.is_empty());
     }
@@ -163,9 +162,9 @@ mod tests {
             DisassemblyLine::new(0x1000, "a".to_string(), vec![]),
             DisassemblyLine::new(0x1001, "b".to_string(), vec![]),
         ]);
-        
+
         state.set_current_address(0x1001);
-        
+
         assert!(!state.lines()[0].is_current);
         assert!(state.lines()[1].is_current);
         assert_eq!(state.current_line().unwrap().address, 0x1001);
@@ -174,10 +173,8 @@ mod tests {
     #[test]
     fn test_disassembly_state_goto() {
         let mut state = DisassemblyState::new();
-        state.set_lines(vec![
-            DisassemblyLine::new(0x1000, "x".to_string(), vec![]),
-        ]);
-        
+        state.set_lines(vec![DisassemblyLine::new(0x1000, "x".to_string(), vec![])]);
+
         assert!(state.goto_address(0x1000));
         assert!(!state.goto_address(0x9999));
     }
@@ -189,11 +186,11 @@ mod tests {
             DisassemblyLine::new(0x1000, "inst1".to_string(), vec![]),
             DisassemblyLine::new(0x1005, "inst2".to_string(), vec![]),
         ]);
-        
+
         let found = state.find_at_address(0x1005);
         assert!(found.is_some());
         assert_eq!(found.unwrap().instruction, "inst2");
-        
+
         assert!(state.find_at_address(0x9999).is_none());
     }
 
@@ -203,7 +200,7 @@ mod tests {
         state.set_lines(vec![DisassemblyLine::new(0x1000, "x".to_string(), vec![])]);
         state.set_current_address(0x1000);
         state.clear();
-        
+
         assert!(state.is_empty());
         assert!(state.current_address.is_none());
     }

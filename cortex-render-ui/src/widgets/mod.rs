@@ -18,12 +18,12 @@ pub use debug::{
     Breakpoint, BreakpointsState, CallStackFrame, CallStackState, DebugPanel, DebugPanelMessage,
     VariablesState, WatchExpression, WatchState,
 };
-pub use dropdown::{Dropdown, DropdownItem, DropdownMessage, DROPDOWN_ITEM_HEIGHT};
+pub use dropdown::{DROPDOWN_ITEM_HEIGHT, Dropdown, DropdownItem, DropdownMessage};
 pub use editor::{
     gutter::{FoldRegion, FoldState, Gutter, GutterMessage, GutterState},
     minimap::{Minimap, MinimapMessage, MinimapState},
     panel::{
-        EditorPanel, EditorPanelMessage, EditorPanelState, EditorTab, CLOSE_BUTTON_SIZE,
+        CLOSE_BUTTON_SIZE, EditorPanel, EditorPanelMessage, EditorPanelState, EditorTab,
         TAB_HEIGHT, TAB_PADDING,
     },
     tabs::{Tab, TabBar, TabBarMessage, TabBarState},
@@ -40,7 +40,7 @@ pub use git_full::{
     HistoryTimeline, HistoryViewMode,
 };
 pub use header::{
-    Header, ToggleState, HEADER_GAP, HEADER_HEIGHT, TOGGLE_WIDTH, WINDOW_BUTTON_SIZE,
+    HEADER_GAP, HEADER_HEIGHT, Header, TOGGLE_WIDTH, ToggleState, WINDOW_BUTTON_SIZE,
 };
 pub use modal::{ActionStyle, Modal, ModalAction, ModalMessage};
 pub use model_selector::{ModelCategory, ModelId, ModelInfo, ModelSelector, ReasoningLevel};

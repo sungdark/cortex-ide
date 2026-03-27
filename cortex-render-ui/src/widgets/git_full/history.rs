@@ -7,7 +7,7 @@
 
 use crate::theme::tokens::{
     ACCENT_BLUE, ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY,
-    FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16, RADIUS_8, SPACE_12, SPACE_16, SPACE_4, SPACE_8,
+    FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_8, RADIUS_16, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
     TERMINAL_YELLOW, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, column, container, row, scrollable, text};
@@ -373,16 +373,16 @@ impl HistoryTimeline {
         let filtered = self.state.filtered_commits();
 
         let items: Vec<Element<'_, HistoryMessage>> = if filtered.is_empty() {
-            vec![container(
-                text("No commits found").size(FONT_SIZE_BODY).color(
+            vec![
+                container(text("No commits found").size(FONT_SIZE_BODY).color(
                     Color::parse(TEXT_SECONDARY).unwrap_or(Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                ),
-            )
-            .width(Length::Fill)
-            .padding(SPACE_16)
-            .align_x(iced::Alignment::Center)
-            .align_y(iced::Alignment::Center)
-            .into()]
+                ))
+                .width(Length::Fill)
+                .padding(SPACE_16)
+                .align_x(iced::Alignment::Center)
+                .align_y(iced::Alignment::Center)
+                .into(),
+            ]
         } else {
             filtered
                 .into_iter()

@@ -164,7 +164,11 @@ impl Theme {
             .color("statusBar.background", "#007ACC")
             .token(ThemeToken::new("keyword").foreground("#569CD6"))
             .token(ThemeToken::new("string").foreground("#CE9178"))
-            .token(ThemeToken::new("comment").foreground("#6A9955").font_style("italic"))
+            .token(
+                ThemeToken::new("comment")
+                    .foreground("#6A9955")
+                    .font_style("italic"),
+            )
             .token(ThemeToken::new("number").foreground("#B5CEA8"))
     }
 
@@ -182,7 +186,11 @@ impl Theme {
             .color("statusBar.background", "#007ACC")
             .token(ThemeToken::new("keyword").foreground("#0000FF"))
             .token(ThemeToken::new("string").foreground("#A31515"))
-            .token(ThemeToken::new("comment").foreground("#008000").font_style("italic"))
+            .token(
+                ThemeToken::new("comment")
+                    .foreground("#008000")
+                    .font_style("italic"),
+            )
             .token(ThemeToken::new("number").foreground("#098658"))
     }
 }
@@ -229,10 +237,7 @@ pub struct ThemeState {
 
 impl Default for ThemeState {
     fn default() -> Self {
-        let themes = vec![
-            Theme::dark_default(),
-            Theme::light_default(),
-        ];
+        let themes = vec![Theme::dark_default(), Theme::light_default()];
         Self {
             themes,
             current_theme: "Dark Default".to_string(),
@@ -243,9 +248,7 @@ impl Default for ThemeState {
 
 impl ThemeState {
     pub fn new(themes: Vec<Theme>) -> Self {
-        let current_theme = themes.first()
-            .map(|t| t.name.clone())
-            .unwrap_or_default();
+        let current_theme = themes.first().map(|t| t.name.clone()).unwrap_or_default();
         Self {
             themes,
             current_theme,
@@ -262,17 +265,17 @@ impl ThemeState {
     pub fn merged_theme(&self) -> Option<Theme> {
         let base = self.current()?.clone();
         let mut merged = base.clone();
-        
+
         // Apply color overrides
         for (name, value) in &self.custom_overrides.colors {
             merged.colors.insert(name.clone(), value.clone());
         }
-        
+
         // Apply token overrides (extend existing)
         for token in &self.custom_overrides.token_colors {
             merged.token_colors.push(token.clone());
         }
-        
+
         Some(merged)
     }
 
@@ -336,13 +339,13 @@ mod tests {
     fn test_theme_color_hex_validation() {
         let valid = ThemeColor::new("bg", "#FFFFFF");
         assert!(valid.is_valid_hex());
-        
+
         let valid2 = ThemeColor::new("bg", "ABCDEF");
         assert!(valid2.is_valid_hex());
-        
+
         let invalid = ThemeColor::new("bg", "#GGGGGG");
         assert!(!invalid.is_valid_hex());
-        
+
         let invalid2 = ThemeColor::new("bg", "#FFF");
         assert!(!invalid2.is_valid_hex());
     }
@@ -351,7 +354,7 @@ mod tests {
     fn test_theme_color_rgb() {
         let color = ThemeColor::new("bg", "#FF8040");
         assert_eq!(color.to_rgb(), Some((255, 128, 64)));
-        
+
         let invalid = ThemeColor::new("bg", "invalid");
         assert_eq!(invalid.to_rgb(), None);
     }
@@ -361,7 +364,7 @@ mod tests {
         let token = ThemeToken::new("keyword")
             .foreground("#569CD6")
             .font_style("bold");
-        
+
         assert_eq!(token.name, "keyword");
         assert_eq!(token.foreground, Some("#569CD6".to_string()));
         assert_eq!(token.font_style, Some("bold".to_string()));
@@ -382,7 +385,7 @@ mod tests {
             .color("background", "#000000")
             .color("foreground", "#FFFFFF")
             .token(ThemeToken::new("keyword").foreground("#FF0000"));
-        
+
         assert_eq!(theme.name, "Custom Dark");
         assert_eq!(theme.colors.len(), 2);
         assert_eq!(theme.token_colors.len(), 1);
@@ -398,7 +401,7 @@ mod tests {
     #[test]
     fn test_theme_state_set_theme() {
         let mut state = ThemeState::default();
-        
+
         assert!(state.set_theme("Light Default"));
         assert_eq!(state.current_theme, "Light Default");
         assert!(state.set_theme("Dark Default"));
@@ -410,13 +413,13 @@ mod tests {
     fn test_theme_state_add_remove() {
         let mut state = ThemeState::default();
         let initial_count = state.themes.len();
-        
+
         state.add_theme(Theme::new("Custom", true));
         assert_eq!(state.themes.len(), initial_count + 1);
-        
+
         assert!(state.remove_theme("Custom"));
         assert_eq!(state.themes.len(), initial_count);
-        
+
         assert!(!state.remove_theme("Nonexistent"));
     }
 
@@ -425,7 +428,7 @@ mod tests {
         let overrides = ThemeOverrides::new()
             .set_color("background", "#000000")
             .add_token(ThemeToken::new("comment").foreground("#AAAAAA"));
-        
+
         assert_eq!(overrides.colors.len(), 1);
         assert_eq!(overrides.token_colors.len(), 1);
     }
@@ -433,21 +436,22 @@ mod tests {
     #[test]
     fn test_merged_theme() {
         let mut state = ThemeState::default();
-        state.custom_overrides = ThemeOverrides::new()
-            .set_color("background", "#000000");
-        
+        state.custom_overrides = ThemeOverrides::new().set_color("background", "#000000");
+
         let merged = state.merged_theme().unwrap();
-        assert_eq!(merged.colors.get("background"), Some(&"#000000".to_string()));
+        assert_eq!(
+            merged.colors.get("background"),
+            Some(&"#000000".to_string())
+        );
     }
 
     #[test]
     fn test_get_effective_color() {
         let mut state = ThemeState::default();
         let base_color = state.get_effective_color("background").unwrap();
-        
-        state.custom_overrides = ThemeOverrides::new()
-            .set_color("background", "#000000");
-        
+
+        state.custom_overrides = ThemeOverrides::new().set_color("background", "#000000");
+
         let effective = state.get_effective_color("background").unwrap();
         assert_ne!(base_color, effective);
         assert_eq!(effective, "#000000");
@@ -458,7 +462,7 @@ mod tests {
         let mut state = ThemeState::default();
         state.set_theme("Dark Default");
         assert!(state.is_dark());
-        
+
         state.set_theme("Light Default");
         assert!(!state.is_dark());
     }

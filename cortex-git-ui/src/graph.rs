@@ -17,7 +17,11 @@ pub struct GraphNode {
 }
 
 impl GraphNode {
-    pub fn new(id: impl Into<String>, short_id: impl Into<String>, message: impl Into<String>) -> Self {
+    pub fn new(
+        id: impl Into<String>,
+        short_id: impl Into<String>,
+        message: impl Into<String>,
+    ) -> Self {
         Self {
             id: id.into(),
             short_id: short_id.into(),
@@ -70,7 +74,9 @@ impl CommitGraphState {
     }
 
     pub fn find_node_mut(&mut self, id: &str) -> Option<&mut GraphNode> {
-        self.nodes.iter_mut().find(|n| n.id == id || n.short_id == id)
+        self.nodes
+            .iter_mut()
+            .find(|n| n.id == id || n.short_id == id)
     }
 
     pub fn descendants(&self, id: &str) -> Vec<&GraphNode> {
@@ -145,7 +151,12 @@ mod tests {
         let mut state = CommitGraphState::new();
         state.nodes.push(GraphNode::new("parent", "p", "parent"));
         state.nodes.push(GraphNode::new("child", "c", "child"));
-        state.nodes.last_mut().unwrap().parents.push("parent".into());
+        state
+            .nodes
+            .last_mut()
+            .unwrap()
+            .parents
+            .push("parent".into());
 
         let descendants = state.descendants("parent");
         assert_eq!(descendants.len(), 1);
@@ -156,7 +167,12 @@ mod tests {
         let mut state = CommitGraphState::new();
         state.nodes.push(GraphNode::new("parent", "p", "parent"));
         state.nodes.push(GraphNode::new("child", "c", "child"));
-        state.nodes.last_mut().unwrap().parents.push("parent".into());
+        state
+            .nodes
+            .last_mut()
+            .unwrap()
+            .parents
+            .push("parent".into());
 
         let ancestors = state.ancestors("child");
         assert_eq!(ancestors.len(), 1);

@@ -142,7 +142,7 @@ impl StreamState {
         if self.status != StreamStatus::Streaming {
             self.start();
         }
-        
+
         if delta.is_error {
             self.status = StreamStatus::Error;
             self.error = delta.error_message.clone();

@@ -79,9 +79,8 @@ impl CallStackState {
 
     /// Get the currently selected frame
     pub fn selected(&self) -> Option<&CallStackFrame> {
-        self.selected_frame_id.and_then(|id| {
-            self.frames.iter().find(|f| f.id == id)
-        })
+        self.selected_frame_id
+            .and_then(|id| self.frames.iter().find(|f| f.id == id))
     }
 
     /// Get all frames
@@ -112,8 +111,8 @@ mod tests {
 
     #[test]
     fn test_create_frame() {
-        let frame = CallStackFrame::new(1, "main".to_string())
-            .with_location("main.rs".to_string(), 10, 5);
+        let frame =
+            CallStackFrame::new(1, "main".to_string()).with_location("main.rs".to_string(), 10, 5);
         assert_eq!(frame.id, 1);
         assert_eq!(frame.name, "main");
         assert_eq!(frame.source_path, Some("main.rs".to_string()));
@@ -126,7 +125,7 @@ mod tests {
         let f1 = CallStackFrame::new(1, "foo".to_string());
         let f2 = CallStackFrame::new(2, "bar".to_string());
         state.set_frames(vec![f1.clone(), f2]);
-        
+
         let top = state.top_frame().unwrap();
         assert_eq!(top.name, "foo");
     }
@@ -137,7 +136,7 @@ mod tests {
         let f1 = CallStackFrame::new(1, "a".to_string());
         let f2 = CallStackFrame::new(2, "b".to_string());
         state.set_frames(vec![f1, f2]);
-        
+
         assert!(state.select(2));
         assert_eq!(state.selected().unwrap().id, 2);
     }

@@ -56,7 +56,7 @@ impl HoverState {
                 || line > range.end.line
                 || (line == range.start.line && character < range.start.character)
                 || (line == range.end.line && character > range.end.character);
-            
+
             if outside_range {
                 self.hide();
             }
@@ -102,7 +102,9 @@ mod tests {
     fn test_update_from_position_hides_when_outside_range() {
         let mut state = HoverState::new();
         let range = Range::new(Position::new(1, 5), Position::new(1, 15));
-        state.set_hover(Some(Hover::new(HoverContents::String("test".into())).with_range(range)));
+        state.set_hover(Some(
+            Hover::new(HoverContents::String("test".into())).with_range(range),
+        ));
 
         assert!(state.is_visible());
 

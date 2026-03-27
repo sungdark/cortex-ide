@@ -48,7 +48,7 @@ impl ChatMessage {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        
+
         Self {
             id: Self::generate_id(),
             role,
@@ -126,7 +126,7 @@ impl ChatThread {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        
+
         Self {
             id: Self::generate_id(),
             messages: Vec::new(),
@@ -217,10 +217,7 @@ impl ChatThread {
     }
 
     pub fn total_tokens(&self) -> u32 {
-        self.messages
-            .iter()
-            .filter_map(|m| m.tokens_used)
-            .sum()
+        self.messages.iter().filter_map(|m| m.tokens_used).sum()
     }
 
     pub fn last_message(&self) -> Option<&ChatMessage> {
@@ -286,11 +283,15 @@ impl ChatState {
     }
 
     pub fn get_active_thread(&self) -> Option<&ChatThread> {
-        self.active_thread_id.as_ref().and_then(|id| self.threads.get(id))
+        self.active_thread_id
+            .as_ref()
+            .and_then(|id| self.threads.get(id))
     }
 
     pub fn get_active_thread_mut(&mut self) -> Option<&mut ChatThread> {
-        self.active_thread_id.as_ref().and_then(|id| self.threads.get_mut(id))
+        self.active_thread_id
+            .as_ref()
+            .and_then(|id| self.threads.get_mut(id))
     }
 
     pub fn set_active_thread(&mut self, id: impl Into<String>) -> bool {
@@ -353,7 +354,9 @@ impl ChatState {
             .values()
             .filter(|t| {
                 t.title.to_lowercase().contains(&query_lower)
-                    || t.messages.iter().any(|m| m.content.to_lowercase().contains(&query_lower))
+                    || t.messages
+                        .iter()
+                        .any(|m| m.content.to_lowercase().contains(&query_lower))
             })
             .collect()
     }
@@ -421,7 +424,8 @@ mod tests {
     #[test]
     fn test_thread_title_from_first_message() {
         let mut thread = ChatThread::new();
-        thread.add_user_message("This is a very long message that should be truncated for the title");
+        thread
+            .add_user_message("This is a very long message that should be truncated for the title");
 
         assert!(thread.title.len() <= 53);
         assert!(thread.title.ends_with("..."));
@@ -460,7 +464,7 @@ mod tests {
     fn test_chat_state_send_message() {
         let mut state = ChatState::new();
         state.create_thread();
-        
+
         let msg = state.send_message("Hello");
         assert!(msg.is_some());
         assert_eq!(msg.unwrap().content, "Hello");
@@ -492,7 +496,7 @@ mod tests {
         let mut state = ChatState::new();
         state.create_thread();
         state.create_thread_with_title("Archived");
-        
+
         let last_id = state.threads.keys().last().unwrap().clone();
         if let Some(thread) = state.get_thread_mut(&last_id) {
             thread.archive();
@@ -506,10 +510,16 @@ mod tests {
     fn test_chat_state_search() {
         let mut state = ChatState::new();
         state.create_thread_with_title("Python Help");
-        state.get_active_thread_mut().unwrap().add_user_message("How do I use Python?");
+        state
+            .get_active_thread_mut()
+            .unwrap()
+            .add_user_message("How do I use Python?");
 
         state.create_thread_with_title("JavaScript Tips");
-        state.get_active_thread_mut().unwrap().add_user_message("JavaScript is great");
+        state
+            .get_active_thread_mut()
+            .unwrap()
+            .add_user_message("JavaScript is great");
 
         let results = state.search_threads("python");
         assert_eq!(results.len(), 1);

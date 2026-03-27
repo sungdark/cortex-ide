@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(changes.len(), 2);
         assert_eq!(indicator.get_change(0), LineChange::Unchanged);
         assert_eq!(indicator.get_change(1), LineChange::Modified); // line2 -> line3
-        assert_eq!(indicator.get_change(2), LineChange::Deleted);   // line3 removed from end
+        assert_eq!(indicator.get_change(2), LineChange::Deleted); // line3 removed from end
     }
 
     #[test]

@@ -9,7 +9,7 @@
 //! - Editor bg: #141415 (BG_PRIMARY)
 
 use crate::theme::tokens::{BG_ELEVATED, BG_PRIMARY, SPACE_2, TAB_BG_HOVER, TEXT_SECONDARY};
-use iced::widget::{button, container, row, scrollable, text, Column};
+use iced::widget::{Column, button, container, row, scrollable, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 pub use crate::theme::tokens::{TAB_HEIGHT, TAB_PADDING};
@@ -269,13 +269,15 @@ impl EditorPanel {
                     .into()
             }
             None => {
-                let placeholder = Column::with_children(vec![text("No file selected")
-                    .size(16)
-                    .color(
-                        Color::parse(TEXT_SECONDARY)
-                            .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
-                    )
-                    .into()])
+                let placeholder = Column::with_children(vec![
+                    text("No file selected")
+                        .size(16)
+                        .color(
+                            Color::parse(TEXT_SECONDARY)
+                                .unwrap_or_else(|| Color::from_rgb8(0x8C, 0x8D, 0x8F)),
+                        )
+                        .into(),
+                ])
                 .spacing(8)
                 .align_x(Alignment::Center);
 

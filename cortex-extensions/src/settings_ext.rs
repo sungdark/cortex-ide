@@ -227,12 +227,19 @@ impl ExtensionSettings {
     }
 
     pub fn register_setting(&mut self, setting: ExtensionSetting) {
-        let ext_settings = self.settings.entry(setting.extension_id.clone()).or_insert_with(HashMap::new);
+        let ext_settings = self
+            .settings
+            .entry(setting.extension_id.clone())
+            .or_insert_with(HashMap::new);
         let key = setting.key.clone();
         ext_settings.insert(key, setting);
     }
 
-    pub fn unregister_setting(&mut self, extension_id: &str, key: &str) -> Option<ExtensionSetting> {
+    pub fn unregister_setting(
+        &mut self,
+        extension_id: &str,
+        key: &str,
+    ) -> Option<ExtensionSetting> {
         if let Some(ext_settings) = self.settings.get_mut(extension_id) {
             ext_settings.remove(key)
         } else {
@@ -249,7 +256,9 @@ impl ExtensionSettings {
     }
 
     pub fn get_mut(&mut self, extension_id: &str, key: &str) -> Option<&mut ExtensionSetting> {
-        self.settings.get_mut(extension_id).and_then(|ext| ext.get_mut(key))
+        self.settings
+            .get_mut(extension_id)
+            .and_then(|ext| ext.get_mut(key))
     }
 
     pub fn get_value(&self, extension_id: &str, key: &str) -> Option<&SettingValue> {
@@ -272,7 +281,10 @@ impl ExtensionSettings {
     }
 
     pub fn get_all_settings(&self) -> Vec<&ExtensionSetting> {
-        self.settings.values().flat_map(|ext| ext.values()).collect()
+        self.settings
+            .values()
+            .flat_map(|ext| ext.values())
+            .collect()
     }
 
     pub fn reset_extension(&mut self, extension_id: &str) {
@@ -371,10 +383,10 @@ mod tests {
     #[test]
     fn test_extension_setting_set() {
         let mut setting = create_test_setting();
-        
+
         assert!(setting.set(SettingValue::Integer(16)));
         assert_eq!(setting.value.as_integer(), Some(16));
-        
+
         assert!(!setting.set(SettingValue::Integer(100)));
         assert_eq!(setting.value.as_integer(), Some(16));
     }
@@ -383,7 +395,7 @@ mod tests {
     fn test_extension_setting_reset() {
         let mut setting = create_test_setting();
         setting.set(SettingValue::Integer(24));
-        
+
         assert!(setting.reset_to_default());
         assert_eq!(setting.value.as_integer(), Some(14));
     }
@@ -392,7 +404,7 @@ mod tests {
     fn test_extension_settings_register() {
         let mut settings = ExtensionSettings::new();
         settings.register_setting(create_test_setting());
-        
+
         assert!(settings.has_extension_settings("test.ext"));
         assert!(settings.get("test.ext", "fontSize").is_some());
     }
@@ -401,7 +413,7 @@ mod tests {
     fn test_extension_settings_unregister() {
         let mut settings = ExtensionSettings::new();
         settings.register_setting(create_test_setting());
-        
+
         let removed = settings.unregister_setting("test.ext", "fontSize");
         assert!(removed.is_some());
         assert!(settings.get("test.ext", "fontSize").is_none());
@@ -411,7 +423,7 @@ mod tests {
     fn test_extension_settings_unregister_extension() {
         let mut settings = ExtensionSettings::new();
         settings.register_setting(create_test_setting());
-        
+
         settings.unregister_extension("test.ext");
         assert!(!settings.has_extension_settings("test.ext"));
     }
@@ -420,7 +432,7 @@ mod tests {
     fn test_extension_settings_set() {
         let mut settings = ExtensionSettings::new();
         settings.register_setting(create_test_setting());
-        
+
         assert!(settings.set("test.ext", "fontSize", SettingValue::Integer(20)));
         let value = settings.get_value("test.ext", "fontSize");
         assert_eq!(value.unwrap().as_integer(), Some(20));
@@ -451,7 +463,7 @@ mod tests {
         let mut settings = ExtensionSettings::new();
         settings.register_setting(create_test_setting());
         settings.set("test.ext", "fontSize", SettingValue::Integer(24));
-        
+
         settings.reset_extension("test.ext");
         let value = settings.get_value("test.ext", "fontSize");
         assert_eq!(value.unwrap().as_integer(), Some(14));

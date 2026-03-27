@@ -162,7 +162,9 @@ impl ExtensionState {
 
     /// Load an extension
     pub fn load(&mut self, id: &str) -> Result<(), String> {
-        let extension = self.extensions.get(id)
+        let extension = self
+            .extensions
+            .get(id)
             .ok_or_else(|| format!("Extension '{}' not found", id))?;
 
         // Check dependencies
@@ -172,12 +174,14 @@ impl ExtensionState {
             }
         }
 
-        self.load_states.insert(id.to_string(), ExtensionLoadState::Loading);
+        self.load_states
+            .insert(id.to_string(), ExtensionLoadState::Loading);
         self.loading_count += 1;
 
         // Simulate async load completion (in real impl, this would be async)
         self.loading_count -= 1;
-        self.load_states.insert(id.to_string(), ExtensionLoadState::Loaded);
+        self.load_states
+            .insert(id.to_string(), ExtensionLoadState::Loaded);
         self.errors.remove(id);
 
         Ok(())
@@ -199,7 +203,9 @@ impl ExtensionState {
 
     /// Disable an extension
     pub fn disable(&mut self, id: &str) -> Result<(), String> {
-        let extension = self.extensions.get_mut(id)
+        let extension = self
+            .extensions
+            .get_mut(id)
             .ok_or_else(|| format!("Extension '{}' not found", id))?;
 
         extension.enabled = false;
@@ -226,8 +232,10 @@ impl ExtensionState {
             }
         }
 
-        self.load_states.insert(id.to_string(), ExtensionLoadState::Unloading);
-        self.load_states.insert(id.to_string(), ExtensionLoadState::Unloaded);
+        self.load_states
+            .insert(id.to_string(), ExtensionLoadState::Unloading);
+        self.load_states
+            .insert(id.to_string(), ExtensionLoadState::Unloaded);
 
         // Disable if it was enabled
         if let Some(ext) = self.extensions.get_mut(id) {
@@ -249,10 +257,7 @@ impl ExtensionState {
 
     /// Check if an extension is loaded
     pub fn is_loaded(&self, id: &str) -> bool {
-        matches!(
-            self.load_states.get(id),
-            Some(ExtensionLoadState::Loaded)
-        )
+        matches!(self.load_states.get(id), Some(ExtensionLoadState::Loaded))
     }
 
     /// Check if an extension is enabled
@@ -280,16 +285,14 @@ impl ExtensionState {
 
     /// Get all enabled extensions
     pub fn enabled_extensions(&self) -> Vec<&ExtensionMeta> {
-        self.extensions
-            .values()
-            .filter(|e| e.enabled)
-            .collect()
+        self.extensions.values().filter(|e| e.enabled).collect()
     }
 
     /// Set an error for an extension
     pub fn set_error(&mut self, id: &str, error: impl Into<String>) {
         self.errors.insert(id.to_string(), error.into());
-        self.load_states.insert(id.to_string(), ExtensionLoadState::Failed);
+        self.load_states
+            .insert(id.to_string(), ExtensionLoadState::Failed);
     }
 
     /// Clear an error for an extension
@@ -340,14 +343,17 @@ mod tests {
         let ext = create_test_extension("test.ext");
         state.register(ext);
         assert!(state.extensions.contains_key("test.ext"));
-        assert_eq!(state.load_states.get("test.ext"), Some(&ExtensionLoadState::Unloaded));
+        assert_eq!(
+            state.load_states.get("test.ext"),
+            Some(&ExtensionLoadState::Unloaded)
+        );
     }
 
     #[test]
     fn test_extension_state_load() {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
-        
+
         let result = state.load("test.ext");
         assert!(result.is_ok());
         assert!(state.is_loaded("test.ext"));
@@ -358,7 +364,7 @@ mod tests {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
         state.load("test.ext").unwrap();
-        
+
         let result = state.enable("test.ext");
         assert!(result.is_ok());
         assert!(state.is_enabled("test.ext"));
@@ -370,7 +376,7 @@ mod tests {
         state.register(create_test_extension("test.ext"));
         state.load("test.ext").unwrap();
         state.enable("test.ext").unwrap();
-        
+
         let result = state.disable("test.ext");
         assert!(result.is_ok());
         assert!(!state.is_enabled("test.ext"));
@@ -381,7 +387,7 @@ mod tests {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
         state.load("test.ext").unwrap();
-        
+
         let result = state.unload("test.ext");
         assert!(result.is_ok());
         assert!(!state.is_loaded("test.ext"));
@@ -390,23 +396,23 @@ mod tests {
     #[test]
     fn test_extension_state_dependencies() {
         let mut state = ExtensionState::new();
-        
+
         // Create parent extension
         let mut parent = create_test_extension("parent.ext");
         parent.dependencies.push("child.ext".to_string());
         state.register(parent);
-        
+
         // Create child extension
         state.register(create_test_extension("child.ext"));
-        
+
         // Try to load parent without loading child - should fail
         let result = state.load("parent.ext");
         assert!(result.is_err());
         assert!(result.unwrap_err().contains("Dependency"));
-        
+
         // Load child first
         state.load("child.ext").unwrap();
-        
+
         // Now parent should load successfully
         let result = state.load("parent.ext");
         assert!(result.is_ok());
@@ -417,7 +423,7 @@ mod tests {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
         state.load("test.ext").unwrap();
-        
+
         assert!(state.set_active("test.ext"));
         assert_eq!(state.active_id, Some("test.ext".to_string()));
     }
@@ -426,11 +432,14 @@ mod tests {
     fn test_extension_state_errors() {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
-        
+
         state.set_error("test.ext", "Failed to load");
-        assert_eq!(state.load_states.get("test.ext"), Some(&ExtensionLoadState::Failed));
+        assert_eq!(
+            state.load_states.get("test.ext"),
+            Some(&ExtensionLoadState::Failed)
+        );
         assert!(state.errors.contains_key("test.ext"));
-        
+
         state.clear_error("test.ext");
         assert!(!state.errors.contains_key("test.ext"));
     }
@@ -441,11 +450,11 @@ mod tests {
         state.register(create_test_extension("ext1"));
         state.register(create_test_extension("ext2"));
         state.register(create_test_extension("ext3"));
-        
+
         state.load("ext1").unwrap();
         state.load("ext2").unwrap();
         state.enable("ext1").unwrap();
-        
+
         assert_eq!(state.loaded_extensions().len(), 2);
         assert_eq!(state.enabled_extensions().len(), 1);
     }
@@ -454,7 +463,7 @@ mod tests {
     fn test_extension_unregister() {
         let mut state = ExtensionState::new();
         state.register(create_test_extension("test.ext"));
-        
+
         let removed = state.unregister("test.ext");
         assert!(removed.is_some());
         assert!(!state.extensions.contains_key("test.ext"));

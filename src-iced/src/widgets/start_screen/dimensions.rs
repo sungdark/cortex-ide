@@ -1,0 +1,270 @@
+//! Pixel-perfect dimensions for Start Screen (Figma Node 1958:31517).
+//!
+//! All values extracted directly from Figma design-system.md spec.
+//! Canvas size: 1440px × 900px (Desktop)
+
+// ============================================================================
+// SCREEN DIMENSIONS
+// ============================================================================
+
+/// Full screen width from Figma
+pub const SCREEN_WIDTH: u16 = 1440;
+
+/// Full screen height from Figma
+pub const SCREEN_HEIGHT: u16 = 900;
+
+/// Screen border radius (16px from Figma)
+pub const SCREEN_RADIUS: f32 = 16.0;
+
+// ============================================================================
+// HEADER DIMENSIONS
+// ============================================================================
+
+/// Header height (48px from Figma spec line 96)
+pub const HEADER_HEIGHT: u16 = 48;
+
+/// Header gap between left and right sections (609px from Figma spec line 99)
+pub const HEADER_GAP: u16 = 609;
+
+/// Header left section width (828px from Figma spec line 123)
+pub const HEADER_LEFT_WIDTH: u16 = 828;
+
+/// Header right section width (196px from Figma spec line 884)
+pub const HEADER_RIGHT_WIDTH: u16 = 196;
+
+/// Logo container size (32x32 from Figma spec line 175-178)
+pub const LOGO_SIZE: u16 = 32;
+
+/// Tab container width (100px from Figma spec line 207)
+pub const TAB_CONTAINER_WIDTH: u16 = 100;
+
+/// Tab button size (44x24 from Figma spec line 235)
+pub const TAB_BUTTON_WIDTH: u16 = 44;
+pub const TAB_BUTTON_HEIGHT: u16 = 24;
+
+/// Open file button width (97px from Figma spec line 286)
+pub const OPEN_FILE_BUTTON_WIDTH: u16 = 97;
+
+/// Window control button size (40x48 from Figma spec line 1030)
+pub const WINDOW_CONTROL_WIDTH: u16 = 40;
+
+// ============================================================================
+// SIDEBAR DIMENSIONS
+// ============================================================================
+
+/// Sidebar width (40px from Figma spec line 1132)
+pub const SIDEBAR_WIDTH: u16 = 40;
+
+/// Sidebar container height (400px from Figma spec line 1154)
+pub const SIDEBAR_CONTAINER_HEIGHT: u16 = 400;
+
+/// Sidebar container border radius (12px from Figma spec line 1156)
+pub const SIDEBAR_RADIUS: f32 = 12.0;
+
+/// Sidebar icon button size (32x32 from Figma spec line 1182)
+pub const SIDEBAR_BUTTON_SIZE: u16 = 32;
+
+/// Sidebar button border radius (8px from Figma spec line 1184)
+pub const SIDEBAR_BUTTON_RADIUS: f32 = 8.0;
+
+/// Sidebar button gap (4px from Figma spec line 1157)
+pub const SIDEBAR_BUTTON_GAP: u16 = 4;
+
+/// Number of sidebar buttons (11 from Figma spec line 1177)
+pub const SIDEBAR_BUTTON_COUNT: usize = 11;
+
+/// Sidebar container padding (4px from Figma spec line 1157)
+pub const SIDEBAR_PADDING: u16 = 4;
+
+// ============================================================================
+// WORKSPACE DIMENSIONS
+// ============================================================================
+
+/// Workspace width (1384px from Figma spec line 1479)
+pub const WORKSPACE_WIDTH: u16 = 1384;
+
+/// Workspace height (804px from Figma spec line 1479)
+pub const WORKSPACE_HEIGHT: u16 = 804;
+
+/// Workspace gap between elements (10px from Figma spec line 1481)
+pub const WORKSPACE_GAP: u16 = 10;
+
+// Title
+/// Title text width (684px from Figma spec line 1779)
+pub const TITLE_WIDTH: u16 = 684;
+/// Title text height (32px from Figma spec line 1779)
+pub const TITLE_HEIGHT: u16 = 32;
+/// Title font size (28px from Figma spec line 1782)
+pub const TITLE_FONT_SIZE: u16 = 28;
+
+// Action Cards
+/// Card width (220px from Figma spec line 1827)
+pub const CARD_WIDTH: u16 = 220;
+/// Card height (32px from Figma spec line 1827)
+pub const CARD_HEIGHT: u16 = 32;
+/// Card gap (12px from Figma spec line 1807)
+pub const CARD_GAP: u16 = 12;
+/// Card border radius (8px from Figma spec line 1829)
+pub const CARD_RADIUS: f32 = 8.0;
+/// Card horizontal padding (12px from Figma spec line 1830)
+pub const CARD_PADDING_H: u16 = 12;
+/// Card vertical padding (8px from Figma spec line 1830)
+pub const CARD_PADDING_V: u16 = 8;
+/// Number of action cards (3 from Figma spec line 1805)
+pub const CARD_COUNT: usize = 3;
+
+// AI Input
+/// AI input width (684px from Figma spec line 1502)
+pub const AI_INPUT_WIDTH: u16 = 684;
+/// AI input height (92px from Figma spec line 1502)
+pub const AI_INPUT_HEIGHT: u16 = 92;
+/// AI input border radius (12px from Figma spec line 1535)
+pub const AI_INPUT_RADIUS: f32 = 12.0;
+
+// AI Banner (top part of AI input)
+/// AI banner width (684px from Figma spec line 1524)
+pub const AI_BANNER_WIDTH: u16 = 684;
+/// AI banner height (64px from Figma spec line 1524)
+pub const AI_BANNER_HEIGHT: u16 = 64;
+
+// AI Text Input (bottom part of AI input)
+/// AI text input width (684px from Figma spec line 1629)
+pub const AI_TEXT_INPUT_WIDTH: u16 = 684;
+/// AI text input height (92px from Figma spec line 1629)
+pub const AI_TEXT_INPUT_HEIGHT: u16 = 92;
+
+// PRO Badge
+/// PRO badge width (32px from Figma spec line 1576)
+pub const PRO_BADGE_WIDTH: u16 = 32;
+/// PRO badge height (16px from Figma spec line 1576)
+pub const PRO_BADGE_HEIGHT: u16 = 16;
+/// PRO badge radius (999px for pill shape from Figma spec line 1578)
+pub const PRO_BADGE_RADIUS: f32 = 999.0;
+
+// ============================================================================
+// FOOTER DIMENSIONS
+// ============================================================================
+
+/// Footer height (48px from Figma spec line 1914)
+pub const FOOTER_HEIGHT: u16 = 48;
+
+/// Footer gap between sections (40px from Figma spec line 1917)
+pub const FOOTER_GAP: u16 = 40;
+
+/// Footer button size (32x32 from Figma spec line 1986)
+pub const FOOTER_BUTTON_SIZE: u16 = 32;
+
+/// Footer button radius (8px from Figma spec line 1988)
+pub const FOOTER_BUTTON_RADIUS: f32 = 8.0;
+
+/// Footer help button width (176px from Figma spec line 2347)
+pub const FOOTER_HELP_BUTTON_WIDTH: u16 = 176;
+
+/// Footer help button height (32px from Figma spec line 2347)
+pub const FOOTER_HELP_BUTTON_HEIGHT: u16 = 32;
+
+// ============================================================================
+// MENU BAR DIMENSIONS
+// ============================================================================
+
+/// Menu bar height (32px from header-left)
+pub const MENU_BAR_HEIGHT: u16 = 32;
+
+/// Menu item gap (4px from Figma spec line 342)
+pub const MENU_ITEM_GAP: u16 = 4;
+
+/// Menu item padding horizontal (8px from Figma spec line 367)
+pub const MENU_ITEM_PADDING_H: u16 = 8;
+
+/// Menu item padding vertical (8px from Figma spec line 367)
+pub const MENU_ITEM_PADDING_V: u16 = 8;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn screen_dimensions_match_figma() {
+        assert_eq!(SCREEN_WIDTH, 1440, "Screen width must be 1440px");
+        assert_eq!(SCREEN_HEIGHT, 900, "Screen height must be 900px");
+        assert_eq!(SCREEN_RADIUS, 16.0, "Screen radius must be 16px");
+    }
+
+    #[test]
+    fn header_dimensions_match_figma() {
+        assert_eq!(HEADER_HEIGHT, 48, "Header height must be 48px");
+        assert_eq!(HEADER_GAP, 609, "Header gap must be 609px");
+        assert_eq!(LOGO_SIZE, 32, "Logo size must be 32px");
+    }
+
+    #[test]
+    fn sidebar_dimensions_match_figma() {
+        assert_eq!(SIDEBAR_WIDTH, 40, "Sidebar width must be 40px");
+        assert_eq!(
+            SIDEBAR_CONTAINER_HEIGHT, 400,
+            "Sidebar height must be 400px"
+        );
+        assert_eq!(SIDEBAR_BUTTON_SIZE, 32, "Button size must be 32px");
+        assert_eq!(SIDEBAR_BUTTON_COUNT, 11, "Button count must be 11");
+        assert_eq!(SIDEBAR_BUTTON_GAP, 4, "Button gap must be 4px");
+    }
+
+    #[test]
+    fn workspace_dimensions_match_figma() {
+        assert_eq!(WORKSPACE_WIDTH, 1384, "Workspace width must be 1384px");
+        assert_eq!(WORKSPACE_HEIGHT, 804, "Workspace height must be 804px");
+    }
+
+    #[test]
+    fn card_dimensions_match_figma() {
+        assert_eq!(CARD_WIDTH, 220, "Card width must be 220px");
+        assert_eq!(CARD_HEIGHT, 32, "Card height must be 32px");
+        assert_eq!(CARD_GAP, 12, "Card gap must be 12px");
+        assert_eq!(CARD_COUNT, 3, "Card count must be 3");
+    }
+
+    #[test]
+    fn ai_input_dimensions_match_figma() {
+        assert_eq!(AI_INPUT_WIDTH, 684, "AI input width must be 684px");
+        assert_eq!(AI_INPUT_HEIGHT, 92, "AI input height must be 92px");
+        assert_eq!(AI_BANNER_HEIGHT, 64, "AI banner height must be 64px");
+        assert_eq!(
+            AI_TEXT_INPUT_HEIGHT, 92,
+            "AI text input height must be 92px"
+        );
+    }
+
+    #[test]
+    fn footer_dimensions_match_figma() {
+        assert_eq!(FOOTER_HEIGHT, 48, "Footer height must be 48px");
+        assert_eq!(FOOTER_BUTTON_SIZE, 32, "Footer button size must be 32px");
+        assert_eq!(
+            FOOTER_HELP_BUTTON_WIDTH, 176,
+            "Help button width must be 176px"
+        );
+    }
+
+    #[test]
+    fn layout_calculations_correct() {
+        // Verify header + workspace + footer = screen height (no overlap)
+        // Actually workspace is inside main, but let's verify the math
+        let header_bottom = HEADER_HEIGHT;
+        let footer_top = SCREEN_HEIGHT - FOOTER_HEIGHT;
+        let available_for_workspace = footer_top - header_bottom;
+        assert_eq!(
+            available_for_workspace, 804,
+            "Available workspace height should be 804px"
+        );
+    }
+
+    #[test]
+    fn title_font_size_matches_figma() {
+        assert_eq!(TITLE_FONT_SIZE, 28, "Title font size must be 28px");
+    }
+
+    #[test]
+    fn pro_badge_dimensions_match_figma() {
+        assert_eq!(PRO_BADGE_WIDTH, 32, "PRO badge width must be 32px");
+        assert_eq!(PRO_BADGE_HEIGHT, 16, "PRO badge height must be 16px");
+    }
+}

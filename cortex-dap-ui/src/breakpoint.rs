@@ -186,15 +186,15 @@ mod tests {
     fn test_breakpoint_manager_toggle() {
         let mut mgr = BreakpointManager::new();
         let id = mgr.add_source("app.rs".to_string(), 15);
-        
+
         // Set to enabled first
         if let Some(bp) = mgr.get_mut(id) {
             bp.state = BreakpointState::Enabled;
         }
-        
+
         mgr.toggle(id);
         assert_eq!(mgr.get(id).unwrap().state, BreakpointState::Disabled);
-        
+
         mgr.toggle(id);
         assert_eq!(mgr.get(id).unwrap().state, BreakpointState::Enabled);
     }

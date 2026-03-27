@@ -109,7 +109,11 @@ mod tests {
     use super::*;
 
     fn test_stash(index: usize) -> StashEntry {
-        StashEntry::new(index, format!("WIP on main: {}", index), format!("sha{}", index))
+        StashEntry::new(
+            index,
+            format!("WIP on main: {}", index),
+            format!("sha{}", index),
+        )
     }
 
     #[test]

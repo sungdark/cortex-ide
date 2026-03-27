@@ -7,8 +7,8 @@
 //! - Call stack frames with file:line display
 
 use crate::theme::tokens::{
-    BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, BREAKPOINT_COLOR, FONT_SIZE_CODE, RADIUS_12, RADIUS_8,
-    SPACE_12, SPACE_16, SPACE_8, TEXT_SECONDARY,
+    BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, BREAKPOINT_COLOR, FONT_SIZE_CODE, RADIUS_8, RADIUS_12,
+    SPACE_8, SPACE_12, SPACE_16, TEXT_SECONDARY,
 };
 use iced::widget::{column, container, row, scrollable, text, toggler};
 use iced::{Alignment, Background, Border, Color, Element, Length};

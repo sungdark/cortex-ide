@@ -111,7 +111,10 @@ impl ConflictResolution {
 
     pub fn is_fully_resolved(&self, hunk_count: usize) -> bool {
         self.selections.len() == hunk_count
-            && self.selections.values().all(|s| !matches!(s, ConflictState::Unresolved))
+            && self
+                .selections
+                .values()
+                .all(|s| !matches!(s, ConflictState::Unresolved))
     }
 }
 

@@ -192,7 +192,7 @@ impl EditorBuffer {
         let mut offset = 0;
         let mut current_line = 0;
         let chars: Vec<char> = text.chars().collect();
-        
+
         for ch in chars {
             if current_line == line {
                 break;
@@ -202,7 +202,7 @@ impl EditorBuffer {
                 current_line += 1;
             }
         }
-        
+
         offset + column.min(self.line_length(line))
     }
 
@@ -211,7 +211,7 @@ impl EditorBuffer {
         let mut line = 0;
         let mut col = 0;
         let mut current_offset = 0;
-        
+
         for ch in text.chars() {
             if current_offset >= offset {
                 break;
@@ -224,7 +224,7 @@ impl EditorBuffer {
             }
             current_offset += ch.len_utf8();
         }
-        
+
         (line, col)
     }
 
@@ -268,23 +268,28 @@ impl EditorBuffer {
         let cur = self.cursor();
         let line_text = self.buffer.line(cur.line).unwrap_or_default();
         let chars: Vec<char> = line_text.chars().collect();
-        
+
         if chars.is_empty() {
             return;
         }
-        
+
         let is_word_char = |c: char| c.is_alphanumeric() || c == '_';
-        
+
         let mut start = cur.column;
-        while start > 0 && chars.get(start - 1).map(|c| is_word_char(*c)).unwrap_or(false) {
+        while start > 0
+            && chars
+                .get(start - 1)
+                .map(|c| is_word_char(*c))
+                .unwrap_or(false)
+        {
             start -= 1;
         }
-        
+
         let mut end = cur.column;
         while end < chars.len() && chars.get(end).map(|c| is_word_char(*c)).unwrap_or(false) {
             end += 1;
         }
-        
+
         let start_offset = self.pos_to_offset(cur.line, start);
         self.cursors[self.active_cursor].anchor = Some(start_offset);
         self.cursors[self.active_cursor].column = end;
@@ -293,14 +298,14 @@ impl EditorBuffer {
     pub fn selection_text(&self) -> Option<String> {
         let cur = self.cursor();
         let anchor = cur.anchor?;
-        
+
         let cursor_offset = self.pos_to_offset(cur.line, cur.column);
         let (start, end) = if anchor <= cursor_offset {
             (anchor, cursor_offset)
         } else {
             (cursor_offset, anchor)
         };
-        
+
         let text = self.buffer.text();
         if start >= text.len() {
             return Some(String::new());
@@ -316,29 +321,34 @@ impl EditorBuffer {
         let cur = self.cursor();
         let line_text = self.buffer.line(cur.line).unwrap_or_default();
         let chars: Vec<char> = line_text.chars().collect();
-        
+
         if chars.is_empty() {
             return String::new();
         }
-        
+
         let is_word_char = |c: char| c.is_alphanumeric() || c == '_';
-        
+
         let column = cur.column.min(chars.len().saturating_sub(1));
-        
+
         if !chars.get(column).map(|c| is_word_char(*c)).unwrap_or(false) {
             return String::new();
         }
-        
+
         let mut start = column;
-        while start > 0 && chars.get(start - 1).map(|c| is_word_char(*c)).unwrap_or(false) {
+        while start > 0
+            && chars
+                .get(start - 1)
+                .map(|c| is_word_char(*c))
+                .unwrap_or(false)
+        {
             start -= 1;
         }
-        
+
         let mut end = column;
         while end < chars.len() && chars.get(end).map(|c| is_word_char(*c)).unwrap_or(false) {
             end += 1;
         }
-        
+
         chars[start..end].iter().collect()
     }
 
@@ -353,23 +363,23 @@ impl EditorBuffer {
         if self.has_selection() {
             self.delete_selection();
         }
-        
+
         let (offset, cur_column) = {
             let cur = self.cursor();
             (self.pos_to_offset(cur.line, cur.column), cur.column)
         };
-        
+
         let text = if c == '\n' { "\n" } else { &c.to_string() };
         self.track_insert(offset, text);
         self.insert_at_offset(offset, text);
-        
+
         if c == '\n' {
             self.cursors[self.active_cursor].line += 1;
             self.cursors[self.active_cursor].column = 0;
         } else {
             self.cursors[self.active_cursor].column = cur_column + 1;
         }
-        
+
         self.cursors[self.active_cursor].anchor = None;
     }
 
@@ -377,20 +387,21 @@ impl EditorBuffer {
         if self.has_selection() {
             self.delete_selection();
         }
-        
+
         let offset = self.pos_to_offset(self.cursor().line, self.cursor().column);
         self.track_insert(offset, text);
         self.insert_at_offset(offset, text);
-        
+
         let lines: Vec<&str> = text.split('\n').collect();
-        
+
         if lines.len() == 1 {
             self.cursors[self.active_cursor].column += text.chars().count();
         } else {
             self.cursors[self.active_cursor].line += lines.len() - 1;
-            self.cursors[self.active_cursor].column = lines.last().map(|l| l.chars().count()).unwrap_or(0);
+            self.cursors[self.active_cursor].column =
+                lines.last().map(|l| l.chars().count()).unwrap_or(0);
         }
-        
+
         self.cursors[self.active_cursor].anchor = None;
     }
 
@@ -399,18 +410,18 @@ impl EditorBuffer {
             self.delete_selection();
             return;
         }
-        
+
         let cur = self.cursor();
         let line_len = self.line_length(cur.line);
         let is_last_line = cur.line >= self.buffer.line_count().saturating_sub(1);
-        
+
         if cur.column < line_len || !is_last_line {
             let offset = self.pos_to_offset(cur.line, cur.column);
             let deleted = self.buffer.text().chars().nth(offset).unwrap().to_string();
             self.track_delete(offset, &deleted);
             self.delete_at_offset(offset, 1);
         }
-        
+
         self.cursors[self.active_cursor].anchor = None;
     }
 
@@ -419,9 +430,9 @@ impl EditorBuffer {
             self.delete_selection();
             return;
         }
-        
+
         let cur = self.cursor();
-        
+
         if cur.column > 0 {
             let offset = self.pos_to_offset(cur.line, cur.column - 1);
             let content = self.buffer.text();
@@ -439,7 +450,7 @@ impl EditorBuffer {
             self.cursors[self.active_cursor].line -= 1;
             self.cursors[self.active_cursor].column = prev_line_len;
         }
-        
+
         self.cursors[self.active_cursor].anchor = None;
     }
 
@@ -463,11 +474,11 @@ impl EditorBuffer {
         if text.is_empty() {
             return;
         }
-        
+
         if self.has_selection() {
             self.delete_selection();
         }
-        
+
         self.insert_text(text);
         self.history.clear_redo();
     }
@@ -476,19 +487,22 @@ impl EditorBuffer {
         if self.selection_text().is_some() {
             let (anchor, cursor_offset) = {
                 let cur = self.cursor();
-                (cur.anchor.unwrap(), self.pos_to_offset(cur.line, cur.column))
+                (
+                    cur.anchor.unwrap(),
+                    self.pos_to_offset(cur.line, cur.column),
+                )
             };
-            
+
             let (start, end) = if anchor <= cursor_offset {
                 (anchor, cursor_offset)
             } else {
                 (cursor_offset, anchor)
             };
-            
+
             let deleted = self.buffer.text()[start..end].to_string();
             self.track_delete(start, &deleted);
             self.delete_at_offset(start, end - start);
-            
+
             let pos = self.offset_to_pos(start);
             self.cursors[self.active_cursor].line = pos.0;
             self.cursors[self.active_cursor].column = pos.1;
@@ -612,13 +626,15 @@ impl EditorBuffer {
     /// Track an insert edit for undo
     fn track_insert(&mut self, pos: usize, text: &str) {
         let cursor_before = self.pos_to_offset(self.cursor().line, self.cursor().column);
-        self.history.push(EditAction::insert(pos, text.to_string(), cursor_before));
+        self.history
+            .push(EditAction::insert(pos, text.to_string(), cursor_before));
     }
 
     /// Track a delete edit for undo
     fn track_delete(&mut self, pos: usize, text: &str) {
         let cursor_before = self.pos_to_offset(self.cursor().line, self.cursor().column);
-        self.history.push(EditAction::delete(pos, text.to_string(), cursor_before));
+        self.history
+            .push(EditAction::delete(pos, text.to_string(), cursor_before));
     }
 }
 
@@ -803,16 +819,16 @@ mod tests {
         buf.move_right();
         buf.move_right();
         buf.move_right();
-        
+
         let copied = buf.copy().unwrap();
         assert_eq!(copied, "Hello");
-        
+
         let cut = buf.cut().unwrap();
         assert_eq!(cut, "Hello");
         assert_eq!(buf.text(), " World");
-        
+
         buf.paste(&copied);
-        assert_eq!(buf.text(), "Hello World");  // Paste at cursor pos 0
+        assert_eq!(buf.text(), "Hello World"); // Paste at cursor pos 0
     }
 
     // Undo/Redo tests
@@ -822,12 +838,12 @@ mod tests {
         buf.insert_char('H');
         buf.insert_char('i');
         assert_eq!(buf.text(), "Hi");
-        
+
         buf.undo();
-        assert_eq!(buf.text(), "H");  // Undo reverts to state before last edit
-        
+        assert_eq!(buf.text(), "H"); // Undo reverts to state before last edit
+
         buf.undo();
-        assert_eq!(buf.text(), "");  // Second undo goes back to empty
+        assert_eq!(buf.text(), ""); // Second undo goes back to empty
     }
 
     #[test]
@@ -836,7 +852,7 @@ mod tests {
         buf.insert_char('H');
         buf.undo();
         assert_eq!(buf.text(), "");
-        
+
         buf.redo();
         assert_eq!(buf.text(), "H");
     }
@@ -860,7 +876,7 @@ mod tests {
         buf.move_right();
         buf.move_right();
         buf.move_right();
-        
+
         buf.insert_char('X');
         assert_eq!(buf.text(), "X World");
         assert!(!buf.has_selection());

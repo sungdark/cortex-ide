@@ -1,15 +1,14 @@
 use crate::protocol::{
+    Breakpoint, Capabilities, DapRequest, DapResponse, Scope, Source, StackFrame, Thread, Variable,
     requests::{
-        ContinueArguments, DisconnectArguments, LaunchArguments, NextArguments,
-        ScopesArguments, SetBreakpointsArguments, SourceBreakpoint, StackTraceArguments,
-        StepInArguments, StepOutArguments, VariablesArguments,
+        ContinueArguments, DisconnectArguments, LaunchArguments, NextArguments, ScopesArguments,
+        SetBreakpointsArguments, SourceBreakpoint, StackTraceArguments, StepInArguments,
+        StepOutArguments, VariablesArguments,
     },
     responses::{
-        ContinueResponseBody, LaunchResponseBody, ScopesResponseBody,
-        SetBreakpointsResponseBody, StackTraceResponseBody, ThreadsResponseBody,
-        VariablesResponseBody,
+        ContinueResponseBody, LaunchResponseBody, ScopesResponseBody, SetBreakpointsResponseBody,
+        StackTraceResponseBody, ThreadsResponseBody, VariablesResponseBody,
     },
-    Breakpoint, Capabilities, DapRequest, DapResponse, Scope, Source, StackFrame, Thread, Variable,
 };
 use anyhow::Result;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -43,8 +42,14 @@ impl DapClient {
             .stderr(Stdio::null())
             .spawn()?;
 
-        let stdin = process.stdin.take().ok_or_else(|| anyhow::anyhow!("No stdin"))?;
-        let stdout = process.stdout.take().ok_or_else(|| anyhow::anyhow!("No stdout"))?;
+        let stdin = process
+            .stdin
+            .take()
+            .ok_or_else(|| anyhow::anyhow!("No stdin"))?;
+        let stdout = process
+            .stdout
+            .take()
+            .ok_or_else(|| anyhow::anyhow!("No stdout"))?;
 
         info!("Started DAP adapter: {}", adapter);
 
@@ -73,8 +78,11 @@ impl DapClient {
 
         let content = serde_json::to_string(&request)?;
         let header = format!("Content-Length: {}\r\n\r\n", content.len());
-        
-        let stdin = self.stdin.as_mut().ok_or_else(|| anyhow::anyhow!("Not connected"))?;
+
+        let stdin = self
+            .stdin
+            .as_mut()
+            .ok_or_else(|| anyhow::anyhow!("Not connected"))?;
         stdin.write_all(header.as_bytes())?;
         stdin.write_all(content.as_bytes())?;
         stdin.flush()?;
@@ -84,8 +92,11 @@ impl DapClient {
     }
 
     fn receive_response<T: for<'de> serde::Deserialize<'de>>(&mut self) -> Result<T> {
-        let stdout = self.stdout.as_mut().ok_or_else(|| anyhow::anyhow!("Not connected"))?;
-        
+        let stdout = self
+            .stdout
+            .as_mut()
+            .ok_or_else(|| anyhow::anyhow!("Not connected"))?;
+
         let mut header = String::new();
         stdout.read_line(&mut header)?;
 
@@ -109,11 +120,15 @@ impl DapClient {
         if !response.success {
             return Err(anyhow::anyhow!(
                 "Request failed: {}",
-                response.message.unwrap_or_else(|| "Unknown error".to_string())
+                response
+                    .message
+                    .unwrap_or_else(|| "Unknown error".to_string())
             ));
         }
 
-        let body = response.body.ok_or_else(|| anyhow::anyhow!("No body in response"))?;
+        let body = response
+            .body
+            .ok_or_else(|| anyhow::anyhow!("No body in response"))?;
         let result: T = serde_json::from_value(body)?;
         Ok(result)
     }
@@ -134,7 +149,7 @@ impl DapClient {
 
         self.send_request("initialize", Some(serde_json::to_value(args)?))?;
         let result: crate::protocol::responses::InitializeResponseBody = self.receive_response()?;
-        
+
         self.capabilities = Some(result.capabilities.clone());
         info!("DAP initialized");
 
@@ -143,8 +158,14 @@ impl DapClient {
 
     pub async fn launch(&mut self, program: &Path) -> Result<()> {
         let mut additional = std::collections::HashMap::new();
-        additional.insert("program".to_string(), serde_json::json!(program.to_string_lossy()));
-        additional.insert("cwd".to_string(), serde_json::json!(program.parent().unwrap_or(Path::new(".")).to_string_lossy()));
+        additional.insert(
+            "program".to_string(),
+            serde_json::json!(program.to_string_lossy()),
+        );
+        additional.insert(
+            "cwd".to_string(),
+            serde_json::json!(program.parent().unwrap_or(Path::new(".")).to_string_lossy()),
+        );
 
         let args = LaunchArguments {
             no_debug: false,
@@ -153,7 +174,7 @@ impl DapClient {
 
         self.send_request("launch", Some(serde_json::to_value(args)?))?;
         let _: LaunchResponseBody = self.receive_response()?;
-        
+
         self.send_request("configurationDone", None)?;
         let _: serde_json::Value = self.receive_response()?;
 
@@ -161,11 +182,7 @@ impl DapClient {
         Ok(())
     }
 
-    pub async fn set_breakpoints(
-        &mut self,
-        path: &Path,
-        lines: &[u32],
-    ) -> Result<Vec<Breakpoint>> {
+    pub async fn set_breakpoints(&mut self, path: &Path, lines: &[u32]) -> Result<Vec<Breakpoint>> {
         let source = Source {
             name: path.file_name().map(|n| n.to_string_lossy().to_string()),
             path: Some(path.to_string_lossy().to_string()),
@@ -216,7 +233,7 @@ impl DapClient {
 
         self.send_request("continue", Some(serde_json::to_value(args)?))?;
         let result: ContinueResponseBody = self.receive_response()?;
-        
+
         Ok(result.all_threads_continued.unwrap_or(false))
     }
 
@@ -267,7 +284,7 @@ impl DapClient {
 
         self.send_request("stackTrace", Some(serde_json::to_value(args)?))?;
         let result: StackTraceResponseBody = self.receive_response()?;
-        
+
         debug!("Received {} stack frames", result.stack_frames.len());
         Ok(result.stack_frames)
     }
@@ -277,7 +294,7 @@ impl DapClient {
 
         self.send_request("scopes", Some(serde_json::to_value(args)?))?;
         let result: ScopesResponseBody = self.receive_response()?;
-        
+
         debug!("Received {} scopes", result.scopes.len());
         Ok(result.scopes)
     }
@@ -293,7 +310,7 @@ impl DapClient {
 
         self.send_request("variables", Some(serde_json::to_value(args)?))?;
         let result: VariablesResponseBody = self.receive_response()?;
-        
+
         debug!("Received {} variables", result.variables.len());
         Ok(result.variables)
     }
@@ -307,7 +324,7 @@ impl DapClient {
 
         self.send_request("disconnect", Some(serde_json::to_value(args)?))?;
         let _: serde_json::Value = self.receive_response()?;
-        
+
         info!("Disconnected from debug adapter");
         Ok(())
     }
@@ -377,7 +394,7 @@ mod tests {
     fn test_capabilities_checks() {
         let mut client = DapClient::new();
         assert!(!client.has_conditional_breakpoints());
-        
+
         client.capabilities = Some(Capabilities {
             supports_conditional_breakpoints: true,
             supports_hit_conditional_breakpoints: false,
@@ -402,7 +419,7 @@ mod tests {
             supports_breakpoint_locations_request: false,
             supports_clipboard_context: false,
         });
-        
+
         assert!(client.has_conditional_breakpoints());
     }
 }

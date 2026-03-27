@@ -103,10 +103,12 @@ mod tests {
     async fn test_write_and_read_file() {
         let dir = tempdir().unwrap();
         let file_path = dir.path().join("test.txt");
-        
-        FileSystem::write_file(&file_path, "hello world").await.unwrap();
+
+        FileSystem::write_file(&file_path, "hello world")
+            .await
+            .unwrap();
         let content = FileSystem::read_file(&file_path).await.unwrap();
-        
+
         assert_eq!(content, "hello world");
     }
 
@@ -114,9 +116,9 @@ mod tests {
     async fn test_create_and_list_dir() {
         let dir = tempdir().unwrap();
         let subdir = dir.path().join("subdir");
-        
+
         FileSystem::create_dir(&subdir).await.unwrap();
-        
+
         let entries = FileSystem::list_dir(dir.path()).await.unwrap();
         assert_eq!(entries.len(), 1);
         assert!(entries[0].is_dir);
@@ -127,10 +129,10 @@ mod tests {
         let dir = tempdir().unwrap();
         let src = dir.path().join("src.txt");
         let dst = dir.path().join("dst.txt");
-        
+
         FileSystem::write_file(&src, "content").await.unwrap();
         FileSystem::copy(&src, &dst).await.unwrap();
-        
+
         let content = FileSystem::read_file(&dst).await.unwrap();
         assert_eq!(content, "content");
     }
@@ -140,10 +142,10 @@ mod tests {
         let dir = tempdir().unwrap();
         let src = dir.path().join("src.txt");
         let dst = dir.path().join("dst.txt");
-        
+
         FileSystem::write_file(&src, "content").await.unwrap();
         FileSystem::move_file(&src, &dst).await.unwrap();
-        
+
         assert!(!FileSystem::exists(&src).await);
         let content = FileSystem::read_file(&dst).await.unwrap();
         assert_eq!(content, "content");

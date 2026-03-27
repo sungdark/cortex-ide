@@ -32,7 +32,13 @@ pub struct RebaseTodo {
 }
 
 impl RebaseTodo {
-    pub fn new(action: RebaseAction, sha: impl Into<String>, short: impl Into<String>, message: impl Into<String>, order: usize) -> Self {
+    pub fn new(
+        action: RebaseAction,
+        sha: impl Into<String>,
+        short: impl Into<String>,
+        message: impl Into<String>,
+        order: usize,
+    ) -> Self {
         Self {
             action,
             commit_sha: sha.into(),
@@ -102,7 +108,10 @@ impl RebaseState {
     }
 
     pub fn squashes_count(&self) -> usize {
-        self.todos.iter().filter(|t| matches!(t.action, RebaseAction::Squash | RebaseAction::Fixup)).count()
+        self.todos
+            .iter()
+            .filter(|t| matches!(t.action, RebaseAction::Squash | RebaseAction::Fixup))
+            .count()
     }
 }
 
@@ -111,7 +120,13 @@ mod tests {
     use super::*;
 
     fn test_todo(order: usize) -> RebaseTodo {
-        RebaseTodo::new(RebaseAction::Pick, format!("sha{}", order), format!("s{}", order), format!("msg{}", order), order)
+        RebaseTodo::new(
+            RebaseAction::Pick,
+            format!("sha{}", order),
+            format!("s{}", order),
+            format!("msg{}", order),
+            order,
+        )
     }
 
     #[test]

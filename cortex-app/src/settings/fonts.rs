@@ -124,16 +124,12 @@ impl FontSettings {
 
     /// Default editor font settings
     pub fn editor_default() -> Self {
-        Self::new("Monaco")
-            .size(14)
-            .ligatures(true)
+        Self::new("Monaco").size(14).ligatures(true)
     }
 
     /// Default terminal font settings
     pub fn terminal_default() -> Self {
-        Self::new("Monaco")
-            .size(13)
-            .ligatures(false)
+        Self::new("Monaco").size(13).ligatures(false)
     }
 }
 
@@ -193,7 +189,7 @@ impl Default for FontState {
             FontFamily::new("Consolas", true),
             FontFamily::new("Source Code Pro", true),
         ];
-        
+
         Self {
             available_fonts,
             editor_settings: FontSettings::editor_default(),
@@ -229,7 +225,10 @@ impl FontState {
 
     /// Get monospace fonts only
     pub fn monospace_fonts(&self) -> Vec<&FontFamily> {
-        self.available_fonts.iter().filter(|f| f.is_monospace).collect()
+        self.available_fonts
+            .iter()
+            .filter(|f| f.is_monospace)
+            .collect()
     }
 
     /// Set editor font family
@@ -281,13 +280,17 @@ impl FontState {
 
     /// Get all font names
     pub fn font_names(&self) -> Vec<&str> {
-        self.available_fonts.iter().map(|f| f.name.as_str()).collect()
+        self.available_fonts
+            .iter()
+            .map(|f| f.name.as_str())
+            .collect()
     }
 
     /// Search fonts by name
     pub fn search(&self, query: &str) -> Vec<&FontFamily> {
         let query_lower = query.to_lowercase();
-        self.available_fonts.iter()
+        self.available_fonts
+            .iter()
             .filter(|f| f.name.to_lowercase().contains(&query_lower))
             .collect()
     }
@@ -315,8 +318,7 @@ mod tests {
 
     #[test]
     fn test_font_family_with_path() {
-        let font = FontFamily::new("CustomFont", false)
-            .with_path("/path/to/font.ttf");
+        let font = FontFamily::new("CustomFont", false).with_path("/path/to/font.ttf");
         assert!(font.path.is_some());
         assert!(!font.is_system_font());
     }
@@ -328,7 +330,7 @@ mod tests {
             .weight("bold")
             .line_height(1.6)
             .ligatures(false);
-        
+
         assert_eq!(settings.family, "Monaco");
         assert_eq!(settings.size, 16);
         assert_eq!(settings.weight, "bold");
@@ -346,10 +348,10 @@ mod tests {
     fn test_font_settings_weight_value() {
         let settings = FontSettings::new("Monaco").weight("bold");
         assert_eq!(settings.weight_value(), 700);
-        
+
         let settings = FontSettings::new("Monaco").weight("normal");
         assert_eq!(settings.weight_value(), 400);
-        
+
         let settings = FontSettings::new("Monaco").weight("600");
         assert_eq!(settings.weight_value(), 600);
     }
@@ -364,14 +366,14 @@ mod tests {
     fn test_font_state_add_remove() {
         let mut state = FontState::new();
         let initial_count = state.available_fonts.len();
-        
+
         state.add_font(FontFamily::new("CustomFont", true));
         assert_eq!(state.available_fonts.len(), initial_count + 1);
-        
+
         // Adding same font again should not duplicate
         state.add_font(FontFamily::new("CustomFont", true));
         assert_eq!(state.available_fonts.len(), initial_count + 1);
-        
+
         assert!(state.remove_font("CustomFont"));
         assert_eq!(state.available_fonts.len(), initial_count);
     }
@@ -394,12 +396,12 @@ mod tests {
     #[test]
     fn test_font_state_set_font() {
         let mut state = FontState::default();
-        
+
         assert!(state.set_editor_font("Monaco"));
         assert_eq!(state.editor_settings.family, "Monaco");
-        
+
         assert!(!state.set_editor_font("Nonexistent"));
-        
+
         assert!(state.set_terminal_font("Fira Code"));
         assert_eq!(state.terminal_settings.family, "Fira Code");
     }
@@ -407,13 +409,13 @@ mod tests {
     #[test]
     fn test_font_state_size_clamping() {
         let mut state = FontState::default();
-        
+
         state.set_editor_size(100);
         assert_eq!(state.editor_settings.size, 72);
-        
+
         state.set_editor_size(4);
         assert_eq!(state.editor_settings.size, 8);
-        
+
         state.set_editor_size(20);
         assert_eq!(state.editor_settings.size, 20);
     }
@@ -423,7 +425,7 @@ mod tests {
         let preview = FontPreview::new("Monaco")
             .sample("Hello World")
             .weights(vec!["normal".to_string(), "bold".to_string()]);
-        
+
         assert_eq!(preview.family, "Monaco");
         assert_eq!(preview.sample, "Hello World");
         assert_eq!(preview.available_weights.len(), 2);
@@ -441,7 +443,7 @@ mod tests {
     fn test_font_state_search() {
         let mut state = FontState::default();
         state.add_font(FontFamily::new("CustomMonoFont", true));
-        
+
         let results = state.search("mono");
         assert!(!results.is_empty());
         assert!(results.iter().any(|f| f.name == "CustomMonoFont"));

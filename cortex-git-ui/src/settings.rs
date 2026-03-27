@@ -44,13 +44,17 @@ impl GitSettingsState {
     }
 
     pub fn filtered_entries(&self) -> Vec<&GitConfigEntry> {
-        self.entries.iter().filter(|e| {
-            let matches_filter = self.filter.is_empty() ||
-                e.key.to_lowercase().contains(&self.filter.to_lowercase()) ||
-                e.value.to_lowercase().contains(&self.filter.to_lowercase());
-            let matches_scope = self.scope_filter.is_none() || self.scope_filter == Some(e.scope);
-            matches_filter && matches_scope
-        }).collect()
+        self.entries
+            .iter()
+            .filter(|e| {
+                let matches_filter = self.filter.is_empty()
+                    || e.key.to_lowercase().contains(&self.filter.to_lowercase())
+                    || e.value.to_lowercase().contains(&self.filter.to_lowercase());
+                let matches_scope =
+                    self.scope_filter.is_none() || self.scope_filter == Some(e.scope);
+                matches_filter && matches_scope
+            })
+            .collect()
     }
 
     pub fn get(&self, key: &str) -> Option<&GitConfigEntry> {

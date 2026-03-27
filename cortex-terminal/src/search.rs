@@ -127,7 +127,7 @@ impl Default for TerminalSearch {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Color, CellStyle};
+    use crate::{CellStyle, Color};
 
     fn make_cell(c: char) -> Cell {
         Cell {

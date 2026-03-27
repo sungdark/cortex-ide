@@ -1,8 +1,10 @@
+mod api;
 mod app;
 mod fonts;
 mod icons;
 mod layout;
 mod message;
+mod screenshot;
 mod theme;
 mod widgets;
 
@@ -18,5 +20,6 @@ fn main() -> iced::Result {
             ..Default::default()
         })
         .theme(CortexApp::theme)
+        .subscription(CortexApp::subscription)
         .run()
 }

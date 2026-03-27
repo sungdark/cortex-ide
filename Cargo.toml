@@ -30,7 +30,7 @@ xi-rope = "0.3"
 tree-sitter = "0.24"
 
 # GUI framework
-iced = { version = "0.13", features = ["wgpu", "canvas", "svg"] }
+iced = { version = "0.13", features = ["tiny-skia", "canvas", "svg", "tokio"] }
 
 # Accessibility
 accesskit = "0.24"
@@ -40,6 +40,8 @@ accesskit_winit = "0.32"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util", "net", "fs", "process", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tiny_http = "0.12"
+image = { version = "0.25", features = ["png"] }
 anyhow = "1"
 thiserror = "1"
 tracing = "0.1"

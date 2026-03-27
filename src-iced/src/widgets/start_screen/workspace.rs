@@ -1,0 +1,444 @@
+//! Workspace content area for Start Screen (1384x804px, Figma Node 1958:31521).
+
+use super::dimensions::*;
+use crate::fonts::FONT_FIGTREE;
+use crate::theme::tokens::{
+    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, RADIUS_12, SPACE_8, SPACE_16, TEXT_PLACEHOLDER,
+    TEXT_PRIMARY, TEXT_SECONDARY,
+};
+
+use crate::icons::ai::{SEND_CIRCLE, SPARKLES};
+use crate::icons::brand::GITHUB;
+use crate::icons::footer::CHEVRON_RIGHT;
+use crate::icons::header::PAPERCLIP;
+use crate::icons::sidebar::{FILE, FOLDER};
+
+use iced::widget::{Space, column, container, row, svg, text};
+use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
+
+#[derive(Debug, Clone, Default)]
+pub struct StartWorkspace {
+    hovered_card: Option<usize>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StartWorkspaceMessage {
+    CardClicked(usize),
+    InputFocused,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ActionCard {
+    pub label: &'static str,
+    pub icon: &'static str,
+}
+
+impl ActionCard {
+    pub fn all() -> [Self; 3] {
+        [
+            Self {
+                label: "Open Folder",
+                icon: "folder",
+            },
+            Self {
+                label: "Open File",
+                icon: "file",
+            },
+            Self {
+                label: "Clone Repo",
+                icon: "github",
+            },
+        ]
+    }
+
+    pub fn icon_svg(&self) -> &'static str {
+        match self.icon {
+            "folder" => FOLDER,
+            "file" => FILE,
+            "github" => GITHUB,
+            _ => FOLDER,
+        }
+    }
+}
+
+impl StartWorkspace {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn with_hovered_card(mut self, index: Option<usize>) -> Self {
+        self.hovered_card = index;
+        self
+    }
+
+    pub fn view<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let title = self.view_title();
+        let cards = self.view_cards();
+        let ai_input = self.view_ai_input();
+
+        let top_content = column![title, cards]
+            .spacing(WORKSPACE_GAP)
+            .align_x(Alignment::Center);
+
+        let centered_content = container(top_content)
+            .height(Length::Fill)
+            .align_y(iced::alignment::Vertical::Center);
+
+        let main_column = column![centered_content, ai_input]
+            .spacing(WORKSPACE_GAP)
+            .align_x(Alignment::Center);
+
+        container(main_column)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .align_x(iced::alignment::Horizontal::Center)
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_title<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let hey_text =
+            text("Hey,")
+                .font(FONT_FIGTREE)
+                .size(TITLE_FONT_SIZE)
+                .style(|_theme: &Theme| text::Style {
+                    color: Some(parse_color(TEXT_SECONDARY)),
+                });
+
+        let main_text = text(" start building or open your project.")
+            .font(FONT_FIGTREE)
+            .size(TITLE_FONT_SIZE)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_PRIMARY)),
+            });
+
+        let title_row = row![hey_text, main_text]
+            .spacing(0)
+            .align_y(Alignment::Center);
+
+        container(title_row)
+            .width(Length::Fixed(TITLE_WIDTH as f32))
+            .height(Length::Fixed(TITLE_HEIGHT as f32))
+            .align_x(iced::alignment::Horizontal::Center)
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_cards<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let mut row_widgets = row![].spacing(CARD_GAP).align_y(Alignment::Center);
+
+        for (index, card) in ActionCard::all().iter().enumerate() {
+            let is_hovered = self.hovered_card == Some(index);
+            let card_elem = self.view_card(card, is_hovered);
+            row_widgets = row_widgets.push(card_elem);
+        }
+
+        row_widgets.into()
+    }
+
+    fn view_card<Message: Clone + 'static>(
+        &self,
+        card: &ActionCard,
+        is_hovered: bool,
+    ) -> Element<'_, Message> {
+        let icon_svg = svg::Svg::new(svg::Handle::from_memory(card.icon_svg().as_bytes()))
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let label_text = text(card.label)
+            .font(FONT_FIGTREE)
+            .size(14)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_PRIMARY)),
+            });
+
+        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes()))
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let content = row![
+            icon_svg,
+            label_text,
+            Space::with_width(Length::Fill),
+            chevron_svg
+        ]
+        .spacing(SPACE_8)
+        .align_y(Alignment::Center);
+
+        let border_color = if is_hovered {
+            parse_color(ACCENT_YELLOW)
+        } else {
+            parse_color(BORDER_DEFAULT)
+        };
+
+        container(content)
+            .width(Length::Fixed(CARD_WIDTH as f32))
+            .height(Length::Fixed(CARD_HEIGHT as f32))
+            .padding([CARD_PADDING_V, CARD_PADDING_H])
+            .style(move |_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: CARD_RADIUS.into(),
+                    width: 1.0,
+                    color: border_color,
+                },
+                ..Default::default()
+            })
+            .align_x(iced::alignment::Horizontal::Center)
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_ai_input<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let banner = self.view_ai_banner_content();
+        let input = self.view_ai_text_input_content();
+        let toolbar = self.view_ai_toolbar();
+
+        // Stack: banner + input + toolbar. Heights must add to AI_INPUT_HEIGHT (140px).
+        // Banner: 64px, Input: 36px, Toolbar: 40px = 140px total
+        let content = column![banner, input, toolbar]
+            .spacing(0)
+            .width(Length::Fill);
+
+        container(content)
+            .width(Length::Fixed(AI_INPUT_WIDTH as f32))
+            .height(Length::Fixed(140.0)) // Figma: 140px total (64px banner + 76px input area)
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: AI_INPUT_RADIUS.into(),
+                    width: 1.0,
+                    color: parse_color(BORDER_DEFAULT),
+                },
+                ..Default::default()
+            })
+            .into()
+    }
+
+    fn view_ai_toolbar<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let attach_svg = svg::Svg::new(svg::Handle::from_memory(PAPERCLIP.as_bytes()))
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let build_btn = text("Build ▾")
+            .font(FONT_FIGTREE)
+            .size(12)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        // Sparkles icon for Gemini/AI model indicator
+        let sparkles_svg = svg::Svg::new(svg::Handle::from_memory(SPARKLES.as_bytes()))
+            .width(Length::Fixed(12.0))
+            .height(Length::Fixed(12.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(Color::parse("#A78BFA").unwrap_or(Color::WHITE)), // Purple for AI
+            });
+
+        let model = text("Gemini 2.0 Flash Thinking")
+            .font(FONT_FIGTREE)
+            .size(11)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        // Circular send button
+        let send_svg = svg::Svg::new(svg::Handle::from_memory(SEND_CIRCLE.as_bytes()))
+            .width(Length::Fixed(18.0))
+            .height(Length::Fixed(18.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let toolbar_content = row![
+            attach_svg,
+            Space::with_width(Length::Fill),
+            build_btn,
+            Space::with_width(4),
+            sparkles_svg,
+            Space::with_width(4),
+            model,
+            Space::with_width(SPACE_8),
+            send_svg,
+        ]
+        .spacing(0)
+        .align_y(Alignment::Center);
+
+        container(toolbar_content)
+            .width(Length::Fixed(AI_TEXT_INPUT_WIDTH as f32))
+            .height(Length::Fixed(40.0))
+            .padding([10, 16])
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: 0.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .align_x(iced::alignment::Horizontal::Left)
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_ai_banner_content<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let banner_text = text("Get access to all powerful AI models with")
+            .font(FONT_FIGTREE)
+            .size(14)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(Color::parse("#AFAFB1").unwrap_or(Color::WHITE)),
+            });
+
+        let pro_badge = text("PRO")
+            .font(FONT_FIGTREE)
+            .size(10)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color("#1B1B1C")),
+            });
+
+        let badge_container = container(pro_badge)
+            .width(Length::Fixed(PRO_BADGE_WIDTH as f32))
+            .height(Length::Fixed(PRO_BADGE_HEIGHT as f32))
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(ACCENT_YELLOW))),
+                border: Border {
+                    radius: PRO_BADGE_RADIUS.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .align_x(iced::alignment::Horizontal::Center)
+            .align_y(iced::alignment::Vertical::Center);
+
+        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes()))
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let content = row![
+            banner_text,
+            badge_container,
+            Space::with_width(Length::Fill),
+            chevron_svg
+        ]
+        .spacing(SPACE_8)
+        .align_y(Alignment::Center);
+
+        // Accent banner uses BORDER_DEFAULT (#2e2e31) for two-tone effect
+        container(content)
+            .width(Length::Fixed(AI_BANNER_WIDTH as f32))
+            .height(Length::Fixed(AI_BANNER_HEIGHT as f32))
+            .padding(iced::Padding::new(SPACE_16 as f32).bottom(SPACE_16 as f32 + SPACE_16 as f32))
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BORDER_DEFAULT))),
+                border: Border {
+                    radius: 12.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .align_x(iced::alignment::Horizontal::Left)
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_ai_text_input_content<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let placeholder = text("Send a prompt or run a command...")
+            .font(FONT_FIGTREE)
+            .size(14)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_PLACEHOLDER)),
+            });
+
+        container(placeholder)
+            .width(Length::Fill)
+            .height(Length::Fixed(36.0))
+            .padding([8, SPACE_16])
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: 0.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .align_x(iced::alignment::Horizontal::Left)
+            .align_y(iced::alignment::Vertical::Top)
+            .into()
+    }
+}
+
+fn parse_color(hex: &str) -> Color {
+    match Color::parse(hex) {
+        Some(color) => color,
+        None => {
+            let hex = hex.strip_prefix('#').unwrap_or(hex);
+            if hex.len() >= 6 {
+                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+                Color::from_rgb8(r, g, b)
+            } else {
+                Color::WHITE
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn workspace_width_matches_figma() {
+        assert_eq!(WORKSPACE_WIDTH, 1384);
+    }
+
+    #[test]
+    fn workspace_height_matches_figma() {
+        assert_eq!(WORKSPACE_HEIGHT, 804);
+    }
+
+    #[test]
+    fn title_font_size_matches_figma() {
+        assert_eq!(TITLE_FONT_SIZE, 28);
+    }
+
+    #[test]
+    fn card_count_is_3() {
+        assert_eq!(ActionCard::all().len(), 3);
+    }
+
+    #[test]
+    fn workspace_default_no_hover() {
+        let workspace = StartWorkspace::new();
+        assert!(workspace.hovered_card.is_none());
+    }
+
+    #[test]
+    fn workspace_can_set_hover() {
+        let workspace = StartWorkspace::new().with_hovered_card(Some(1));
+        assert_eq!(workspace.hovered_card, Some(1));
+    }
+
+    #[test]
+    fn workspace_view_produces_element() {
+        let workspace = StartWorkspace::new();
+        let _view: Element<'_, ()> = workspace.view();
+    }
+}

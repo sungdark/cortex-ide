@@ -7,6 +7,6 @@ pub mod pty;
 pub mod reader;
 pub mod writer;
 
-pub use pty::{PtySession, PtySize, PtyError};
+pub use pty::{PtyError, PtySession, PtySize};
 pub use reader::PtyReader;
 pub use writer::PtyWriter;

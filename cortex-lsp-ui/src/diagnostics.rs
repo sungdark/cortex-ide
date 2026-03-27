@@ -34,7 +34,9 @@ impl DiagnosticsState {
 
     /// Get the most severe diagnostic on a line (Error > Warning > Info > Hint)
     pub fn get_line_severity(&self, line: usize) -> Option<DiagnosticSeverity> {
-        self.by_line.get(&line).and_then(|severities| severities.iter().min().copied())
+        self.by_line
+            .get(&line)
+            .and_then(|severities| severities.iter().min().copied())
     }
 
     /// Get all diagnostics that span a given line
@@ -80,10 +82,7 @@ impl DiagnosticsState {
 
         for diag in &self.diagnostics {
             for line in diag.range.start.line..=diag.range.end.line {
-                self.by_line
-                    .entry(line)
-                    .or_default()
-                    .push(diag.severity);
+                self.by_line.entry(line).or_default().push(diag.severity);
             }
         }
     }
@@ -104,7 +103,10 @@ mod tests {
         Diagnostic {
             range: Range {
                 start: Position { line, character: 0 },
-                end: Position { line, character: 10 },
+                end: Position {
+                    line,
+                    character: 10,
+                },
             },
             severity,
             message: "test".into(),
@@ -156,8 +158,14 @@ mod tests {
         let mut state = DiagnosticsState::new();
         let diag = Diagnostic {
             range: Range {
-                start: Position { line: 1, character: 0 },
-                end: Position { line: 3, character: 10 },
+                start: Position {
+                    line: 1,
+                    character: 0,
+                },
+                end: Position {
+                    line: 3,
+                    character: 10,
+                },
             },
             severity: DiagnosticSeverity::Warning,
             message: "multiline".into(),
@@ -166,9 +174,18 @@ mod tests {
         };
         state.set_diagnostics(vec![diag]);
 
-        assert_eq!(state.get_line_severity(1), Some(DiagnosticSeverity::Warning));
-        assert_eq!(state.get_line_severity(2), Some(DiagnosticSeverity::Warning));
-        assert_eq!(state.get_line_severity(3), Some(DiagnosticSeverity::Warning));
+        assert_eq!(
+            state.get_line_severity(1),
+            Some(DiagnosticSeverity::Warning)
+        );
+        assert_eq!(
+            state.get_line_severity(2),
+            Some(DiagnosticSeverity::Warning)
+        );
+        assert_eq!(
+            state.get_line_severity(3),
+            Some(DiagnosticSeverity::Warning)
+        );
         assert!(state.get_line_severity(0).is_none());
         assert!(state.get_line_severity(4).is_none());
     }

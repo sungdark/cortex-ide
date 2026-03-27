@@ -6,7 +6,7 @@ pub mod state;
 pub mod watch;
 
 pub use files::FileSystem;
-pub use git::{GitOps, GitStatus, BranchInfo, FileStatus, FileStatusKind, DiffHunk};
+pub use git::{BranchInfo, DiffHunk, FileStatus, FileStatusKind, GitOps, GitStatus};
 pub use history::History;
 pub use search::ContentSearch;
 pub use state::AppState;

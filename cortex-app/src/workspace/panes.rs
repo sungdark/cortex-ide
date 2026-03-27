@@ -16,7 +16,12 @@ pub struct PaneSplit {
 }
 
 impl PaneSplit {
-    pub fn new(id: String, direction: SplitDirection, first: PaneLayout, second: PaneLayout) -> Self {
+    pub fn new(
+        id: String,
+        direction: SplitDirection,
+        first: PaneLayout,
+        second: PaneLayout,
+    ) -> Self {
         Self {
             id,
             direction,
@@ -103,7 +108,12 @@ impl PaneLayout {
         PaneLayout::Leaf(PaneLeaf::new(id, tab_group_id))
     }
 
-    pub fn split(id: String, direction: SplitDirection, first: PaneLayout, second: PaneLayout) -> Self {
+    pub fn split(
+        id: String,
+        direction: SplitDirection,
+        first: PaneLayout,
+        second: PaneLayout,
+    ) -> Self {
         PaneLayout::Split(PaneSplit::new(id, direction, first, second))
     }
 
@@ -119,9 +129,10 @@ impl PaneLayout {
         match self {
             PaneLayout::Leaf(leaf) if leaf.id == id => Some(leaf),
             PaneLayout::Leaf(_) => None,
-            PaneLayout::Split(split) => {
-                split.first.find_leaf(id).or_else(|| split.second.find_leaf(id))
-            }
+            PaneLayout::Split(split) => split
+                .first
+                .find_leaf(id)
+                .or_else(|| split.second.find_leaf(id)),
         }
     }
 
@@ -129,9 +140,10 @@ impl PaneLayout {
         match self {
             PaneLayout::Leaf(leaf) if leaf.id == id => Some(leaf),
             PaneLayout::Leaf(_) => None,
-            PaneLayout::Split(split) => {
-                split.first.find_leaf_mut(id).or_else(|| split.second.find_leaf_mut(id))
-            }
+            PaneLayout::Split(split) => split
+                .first
+                .find_leaf_mut(id)
+                .or_else(|| split.second.find_leaf_mut(id)),
         }
     }
 
@@ -139,9 +151,10 @@ impl PaneLayout {
         match self {
             PaneLayout::Leaf(_) => None,
             PaneLayout::Split(split) if split.id == id => Some(split),
-            PaneLayout::Split(split) => {
-                split.first.find_split(id).or_else(|| split.second.find_split(id))
-            }
+            PaneLayout::Split(split) => split
+                .first
+                .find_split(id)
+                .or_else(|| split.second.find_split(id)),
         }
     }
 

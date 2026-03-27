@@ -1,5 +1,5 @@
 use anyhow::Result;
-use portable_pty::{native_pty_system, CommandBuilder, PtyPair, PtySize as NativePtySize};
+use portable_pty::{CommandBuilder, PtyPair, PtySize as NativePtySize, native_pty_system};
 use std::io::{Read, Write};
 use thiserror::Error;
 

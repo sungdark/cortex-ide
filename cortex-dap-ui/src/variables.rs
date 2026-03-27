@@ -140,7 +140,10 @@ impl VariablesState {
 
     /// Get scopes of a specific type
     pub fn filtered_scopes(&self, scope_type: ScopeType) -> Vec<&VariableScope> {
-        self.scopes.iter().filter(|s| s.scope_type == scope_type).collect()
+        self.scopes
+            .iter()
+            .filter(|s| s.scope_type == scope_type)
+            .collect()
     }
 
     /// Clear all state
@@ -166,8 +169,9 @@ mod tests {
     #[test]
     fn test_variable_node_with_children() {
         let child = VariableNode::new("a".to_string(), "1".to_string(), VariableType::Number);
-        let parent = VariableNode::new("obj".to_string(), "{...}".to_string(), VariableType::Object)
-            .with_children(vec![child]);
+        let parent =
+            VariableNode::new("obj".to_string(), "{...}".to_string(), VariableType::Object)
+                .with_children(vec![child]);
         assert!(parent.expandable);
         assert_eq!(parent.children.len(), 1);
     }
@@ -175,18 +179,22 @@ mod tests {
     #[test]
     fn test_scope() {
         let mut scope = VariableScope::new("Local".to_string(), ScopeType::Local);
-        scope.add(VariableNode::new("x".to_string(), "1".to_string(), VariableType::Number));
+        scope.add(VariableNode::new(
+            "x".to_string(),
+            "1".to_string(),
+            VariableType::Number,
+        ));
         assert_eq!(scope.variables.len(), 1);
     }
 
     #[test]
     fn test_variables_state_expansion() {
         let mut state = VariablesState::new();
-        
+
         // Toggle on
         assert!(state.toggle_expand("root.x"));
         assert!(state.is_expanded("root.x"));
-        
+
         // Toggle off
         assert!(!state.toggle_expand("root.x"));
         assert!(!state.is_expanded("root.x"));
@@ -200,7 +208,7 @@ mod tests {
             VariableScope::new("Global".to_string(), ScopeType::Global),
             VariableScope::new("Args".to_string(), ScopeType::Arguments),
         ]);
-        
+
         let local = state.filtered_scopes(ScopeType::Local);
         assert_eq!(local.len(), 1);
         assert_eq!(local[0].name, "Local");

@@ -1,13 +1,5 @@
-# Dependencies
-node_modules/
-
-# Font Awesome Kit (junction to kit-a943e80cf4-desktop)
-public/kit-a943e80cf4-desktop/
-
 # Build outputs
-dist/
 target/
-src-tauri/target/
 .cargo/registry/
 .cargo/git/
 
@@ -36,13 +28,8 @@ Thumbs.db
 .env.local
 .env.*.local
 
-# Tauri
-src-tauri/WixTools/
-
-.npm
-
 # Build cache
-.cargo/
 .sccache/
+
 # Coverage output
 coverage/

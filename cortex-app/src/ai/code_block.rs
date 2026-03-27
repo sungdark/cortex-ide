@@ -204,7 +204,7 @@ impl CodeBlockParser {
                         CodeBlock::new()
                             .with_language(current_language.clone())
                             .with_code(current_code.clone())
-                            .editable(true)
+                            .editable(true),
                     );
                     current_language.clear();
                     current_code.clear();
@@ -233,25 +233,30 @@ impl CodeBlockParser {
 
         let end_header = text.find('\n')?;
         let language = text[3..end_header].trim().to_string();
-        
+
         let code_start = end_header + 1;
-        let code_end = text[code_start..].find("\n```")
+        let code_end = text[code_start..]
+            .find("\n```")
             .map(|i| code_start + i)
             .unwrap_or(text.len());
-        
+
         let code = text[code_start..code_end].to_string();
 
         Some(
             CodeBlock::new()
                 .with_language(language)
                 .with_code(code)
-                .editable(true)
+                .editable(true),
         )
     }
 
     /// Renders code blocks back to markdown
     pub fn render(blocks: &[CodeBlock]) -> String {
-        blocks.iter().map(|b| b.to_markdown()).collect::<Vec<_>>().join("\n\n")
+        blocks
+            .iter()
+            .map(|b| b.to_markdown())
+            .collect::<Vec<_>>()
+            .join("\n\n")
     }
 }
 
@@ -336,11 +341,13 @@ mod tests {
 
     #[test]
     fn test_code_block_metadata_syntax_error() {
-        let meta = CodeBlockMetadata::new()
-            .with_syntax_error("Unexpected token");
+        let meta = CodeBlockMetadata::new().with_syntax_error("Unexpected token");
 
         assert!(meta.has_syntax_error);
-        assert_eq!(meta.syntax_error_message, Some("Unexpected token".to_string()));
+        assert_eq!(
+            meta.syntax_error_message,
+            Some("Unexpected token".to_string())
+        );
     }
 
     #[test]
@@ -386,8 +393,12 @@ mod tests {
     #[test]
     fn test_parser_render() {
         let blocks = vec![
-            CodeBlock::new().with_language("rust").with_code("fn main() {}"),
-            CodeBlock::new().with_language("python").with_code("print('hi')"),
+            CodeBlock::new()
+                .with_language("rust")
+                .with_code("fn main() {}"),
+            CodeBlock::new()
+                .with_language("python")
+                .with_code("print('hi')"),
         ];
 
         let rendered = CodeBlockParser::render(&blocks);

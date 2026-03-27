@@ -39,12 +39,13 @@ impl CompletionDropdown {
     pub fn select_previous(&mut self) {
         if !self.filtered_items.is_empty() {
             self.selected_index = self.selected_index.saturating_sub(1);
-
         }
     }
 
     pub fn selected_item(&self) -> Option<&CompletionItem> {
-        self.filtered_items.get(self.selected_index).map(|(_, item)| item)
+        self.filtered_items
+            .get(self.selected_index)
+            .map(|(_, item)| item)
     }
 
     pub fn filtered_items(&self) -> impl Iterator<Item = &CompletionItem> {
@@ -75,21 +76,31 @@ impl CompletionDropdown {
 
     fn apply_filter(&mut self) {
         let query = &self.query;
-        self.filtered_items = self.items
+        self.filtered_items = self
+            .items
             .iter()
             .enumerate()
             .filter(|(_, item)| self.matches_filter(&item.label))
             .map(|(i, item)| (i, item.clone()))
             .collect();
 
-        let scored: Vec<_> = self.filtered_items
+        let scored: Vec<_> = self
+            .filtered_items
             .iter()
             .map(|(i, item)| (*i, Self::score_item_static(query, item)))
             .collect();
 
         self.filtered_items.sort_by(|a, b| {
-            let score_a = scored.iter().find(|(i, _)| *i == a.0).map(|(_, s)| *s).unwrap_or(0);
-            let score_b = scored.iter().find(|(i, _)| *i == b.0).map(|(_, s)| *s).unwrap_or(0);
+            let score_a = scored
+                .iter()
+                .find(|(i, _)| *i == a.0)
+                .map(|(_, s)| *s)
+                .unwrap_or(0);
+            let score_b = scored
+                .iter()
+                .find(|(i, _)| *i == b.0)
+                .map(|(_, s)| *s)
+                .unwrap_or(0);
             score_b.cmp(&score_a)
         });
 
@@ -191,9 +202,10 @@ mod tests {
     #[test]
     fn test_fuzzy_match() {
         let mut dropdown = CompletionDropdown::new();
-        dropdown.set_items(vec![
-            make_item("handleSubmit", CompletionItemKind::Function),
-        ]);
+        dropdown.set_items(vec![make_item(
+            "handleSubmit",
+            CompletionItemKind::Function,
+        )]);
 
         dropdown.set_query("hsm");
         assert_eq!(dropdown.filtered_len(), 1);
@@ -307,7 +319,7 @@ mod tests {
 
         dropdown.set_query("test");
         let items: Vec<_> = dropdown.filtered_items().collect();
-        
+
         assert_eq!(items[0].label, "test_func");
     }
 
@@ -321,7 +333,7 @@ mod tests {
 
         dropdown.set_query("my");
         let items: Vec<_> = dropdown.filtered_items().collect();
-        
+
         assert_eq!(items.first().unwrap().label, "myFunction");
     }
 
@@ -329,7 +341,7 @@ mod tests {
     fn test_empty_items() {
         let mut dropdown = CompletionDropdown::new();
         dropdown.show();
-        
+
         assert!(!dropdown.is_visible());
         assert_eq!(dropdown.filtered_len(), 0);
         assert!(dropdown.selected_item().is_none());

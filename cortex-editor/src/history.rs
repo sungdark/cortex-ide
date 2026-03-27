@@ -9,14 +9,8 @@ const DEFAULT_MAX_HISTORY: usize = 1000;
 /// An undoable edit action
 #[derive(Debug, Clone)]
 pub enum EditType {
-    Insert {
-        pos: usize,
-        text: String,
-    },
-    Delete {
-        pos: usize,
-        text: String,
-    },
+    Insert { pos: usize, text: String },
+    Delete { pos: usize, text: String },
     Group(Vec<EditAction>),
 }
 
@@ -71,12 +65,10 @@ impl EditAction {
                 pos + text.len(),
             ),
             EditType::Group(actions) => {
-                let inverted: Vec<EditAction> = actions
-                    .iter()
-                    .rev()
-                    .map(|a| a.inverse())
-                    .collect();
-                let new_cursor = inverted.last().map_or(self.cursor_before, |a| a.cursor_after);
+                let inverted: Vec<EditAction> = actions.iter().rev().map(|a| a.inverse()).collect();
+                let new_cursor = inverted
+                    .last()
+                    .map_or(self.cursor_before, |a| a.cursor_after);
                 (EditType::Group(inverted), new_cursor)
             }
         };

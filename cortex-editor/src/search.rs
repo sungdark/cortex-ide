@@ -39,7 +39,9 @@ impl EditorBuffer {
         }
 
         self.search_from(&lines, pattern, options, 0, 0)
-            .filter(|m| m.line < cursor.line || (m.line == cursor.line && m.start_col < cursor.column))
+            .filter(|m| {
+                m.line < cursor.line || (m.line == cursor.line && m.start_col < cursor.column)
+            })
     }
 
     /// Find previous occurrence of pattern from cursor position.
@@ -72,7 +74,12 @@ impl EditorBuffer {
     }
 
     /// Replace next match, returns true if replacement was made.
-    pub fn replace_next(&mut self, pattern: &str, replacement: &str, options: &SearchOptions) -> bool {
+    pub fn replace_next(
+        &mut self,
+        pattern: &str,
+        replacement: &str,
+        options: &SearchOptions,
+    ) -> bool {
         if let Some(m) = self.find_next(pattern, options) {
             self.replace_match(m, replacement);
             true
@@ -82,7 +89,12 @@ impl EditorBuffer {
     }
 
     /// Replace all matches, returns count of replacements.
-    pub fn replace_all(&mut self, pattern: &str, replacement: &str, options: &SearchOptions) -> usize {
+    pub fn replace_all(
+        &mut self,
+        pattern: &str,
+        replacement: &str,
+        options: &SearchOptions,
+    ) -> usize {
         let matches = self.find_all(pattern, options);
         let count = matches.len();
         for m in matches.into_iter().rev() {
@@ -193,16 +205,18 @@ impl EditorBuffer {
                 .nth(start.saturating_sub(1))
                 .map_or(true, |c| !is_word_char(c));
 
-        let after_ok = end >= text.len()
-            || text
-                .chars()
-                .nth(end)
-                .map_or(true, |c| !is_word_char(c));
+        let after_ok =
+            end >= text.len() || text.chars().nth(end).map_or(true, |c| !is_word_char(c));
 
         before_ok && after_ok
     }
 
-    fn collect_all_matches(&self, lines: &[&str], pattern: &str, options: &SearchOptions) -> Vec<Match> {
+    fn collect_all_matches(
+        &self,
+        lines: &[&str],
+        pattern: &str,
+        options: &SearchOptions,
+    ) -> Vec<Match> {
         let mut matches = Vec::new();
 
         for (line_idx, &line_text) in lines.iter().enumerate() {
@@ -248,12 +262,26 @@ mod tests {
         let options = SearchOptions::default();
 
         let m = buf.find_next("Hello", &options);
-        assert_eq!(m, Some(Match { line: 0, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 0,
+                start_col: 0,
+                end_col: 5
+            })
+        );
 
         let mut buf2 = EditorBuffer::from_text("Hello World\nHello Rust");
         buf2.set_cursor_position(0, 6);
         let m2 = buf2.find_next("Hello", &options);
-        assert_eq!(m2, Some(Match { line: 1, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m2,
+            Some(Match {
+                line: 1,
+                start_col: 0,
+                end_col: 5
+            })
+        );
     }
 
     #[test]
@@ -263,7 +291,14 @@ mod tests {
         let options = SearchOptions::default();
 
         let m = buf.find_next("Hello", &options);
-        assert_eq!(m, Some(Match { line: 0, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 0,
+                start_col: 0,
+                end_col: 5
+            })
+        );
     }
 
     #[test]
@@ -273,12 +308,26 @@ mod tests {
         let options = SearchOptions::default();
 
         let m = buf.find_previous("Hello", &options);
-        assert_eq!(m, Some(Match { line: 1, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 1,
+                start_col: 0,
+                end_col: 5
+            })
+        );
 
         let mut buf2 = EditorBuffer::from_text("Hello World\nHello Rust");
         buf2.set_cursor_position(1, 0);
         let m2 = buf2.find_previous("Hello", &options);
-        assert_eq!(m2, Some(Match { line: 0, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m2,
+            Some(Match {
+                line: 0,
+                start_col: 0,
+                end_col: 5
+            })
+        );
     }
 
     #[test]
@@ -303,10 +352,24 @@ mod tests {
         };
 
         let m = buf.find_next("HELLO", &options);
-        assert_eq!(m, Some(Match { line: 0, start_col: 0, end_col: 5 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 0,
+                start_col: 0,
+                end_col: 5
+            })
+        );
 
         let m2 = buf.find_next("world", &options);
-        assert_eq!(m2, Some(Match { line: 0, start_col: 6, end_col: 11 }));
+        assert_eq!(
+            m2,
+            Some(Match {
+                line: 0,
+                start_col: 6,
+                end_col: 11
+            })
+        );
     }
 
     #[test]
@@ -319,7 +382,14 @@ mod tests {
         };
 
         let m = buf.find_next("hello", &options);
-        assert_eq!(m, Some(Match { line: 0, start_col: 6, end_col: 11 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 0,
+                start_col: 6,
+                end_col: 11
+            })
+        );
     }
 
     #[test]
@@ -368,7 +438,14 @@ mod tests {
         };
 
         let m = buf.find_next(r"\d+", &options);
-        assert_eq!(m, Some(Match { line: 0, start_col: 4, end_col: 7 }));
+        assert_eq!(
+            m,
+            Some(Match {
+                line: 0,
+                start_col: 4,
+                end_col: 7
+            })
+        );
     }
 
     #[test]

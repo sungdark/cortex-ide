@@ -24,14 +24,14 @@ impl ShellType {
                 return ShellType::Fish;
             }
         }
-        
+
         if cfg!(windows) {
             ShellType::PowerShell
         } else {
             ShellType::Sh
         }
     }
-    
+
     pub fn executable(&self) -> Cow<'static, str> {
         match self {
             ShellType::Bash => Cow::Borrowed("bash"),
@@ -61,14 +61,15 @@ impl ShellInfo {
             environment_vars: Vec::new(),
         }
     }
-    
+
     pub fn with_shell(mut self, shell: ShellType) -> Self {
         self.shell_type = shell;
         self
     }
-    
+
     pub fn with_env(mut self, key: &str, value: &str) -> Self {
-        self.environment_vars.push((key.to_string(), value.to_string()));
+        self.environment_vars
+            .push((key.to_string(), value.to_string()));
         self
     }
 }
@@ -91,18 +92,18 @@ impl PtyState {
             shell_info,
         }
     }
-    
+
     pub fn set_running(&mut self, pid: u32) {
         self.process_id = Some(pid);
         self.running = true;
         self.exit_code = None;
     }
-    
+
     pub fn set_exited(&mut self, code: i32) {
         self.running = false;
         self.exit_code = Some(code);
     }
-    
+
     pub fn is_running(&self) -> bool {
         self.running
     }
@@ -111,33 +112,33 @@ impl PtyState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_shell_info_new() {
         let info = ShellInfo::new(PathBuf::from("/home/user"));
         assert!(!info.working_directory.to_str().unwrap().is_empty());
     }
-    
+
     #[test]
     fn test_shell_info_with_env() {
         let info = ShellInfo::new(PathBuf::from("/home/user"))
             .with_env("TERM", "xterm-256color")
             .with_env("COLORTERM", "truecolor");
-        
+
         assert_eq!(info.environment_vars.len(), 2);
     }
-    
+
     #[test]
     fn test_pty_state_lifecycle() {
         let info = ShellInfo::new(PathBuf::from("/home/user"));
         let mut pty = PtyState::new(info);
-        
+
         assert!(!pty.is_running());
-        
+
         pty.set_running(12345);
         assert!(pty.is_running());
         assert_eq!(pty.process_id, Some(12345));
-        
+
         pty.set_exited(0);
         assert!(!pty.is_running());
         assert_eq!(pty.exit_code, Some(0));

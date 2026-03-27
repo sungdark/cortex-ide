@@ -126,7 +126,7 @@ impl PromptTemplate {
     fn extract_variables(template: &str) -> Vec<String> {
         let mut vars = Vec::new();
         let mut chars = template.chars().peekable();
-        
+
         while let Some(c) = chars.next() {
             if c == '{' {
                 let mut var_name = String::new();
@@ -146,7 +146,7 @@ impl PromptTemplate {
                 }
             }
         }
-        
+
         vars.sort();
         vars.dedup();
         vars
@@ -182,8 +182,15 @@ impl PromptTemplate {
     pub fn matches_query(&self, query: &str) -> bool {
         let query_lower = query.to_lowercase();
         self.name.to_lowercase().contains(&query_lower)
-            || self.description.as_ref().map(|d| d.to_lowercase().contains(&query_lower)).unwrap_or(false)
-            || self.tags.iter().any(|t| t.to_lowercase().contains(&query_lower))
+            || self
+                .description
+                .as_ref()
+                .map(|d| d.to_lowercase().contains(&query_lower))
+                .unwrap_or(false)
+            || self
+                .tags
+                .iter()
+                .any(|t| t.to_lowercase().contains(&query_lower))
     }
 }
 
@@ -227,7 +234,7 @@ impl PromptLibrary {
             PromptCategory::new("analysis", "Analysis").with_description("Analysis and review"),
             PromptCategory::new("debug", "Debugging").with_description("Bug fixing and debugging"),
         ];
-        
+
         for cat in categories {
             self.categories.insert(cat.id.clone(), cat);
         }
@@ -241,21 +248,18 @@ impl PromptLibrary {
                 .with_category("code")
                 .with_description("Explain what a piece of code does")
                 .builtin(),
-            
             PromptTemplate::new()
                 .with_name("Fix Bug")
                 .with_template("Fix the following bug:\n\n{bug_description}\n\nCode:\n{code}")
                 .with_category("debug")
                 .with_description("Help fix a bug in your code")
                 .builtin(),
-            
             PromptTemplate::new()
                 .with_name("Generate Tests")
                 .with_template("Generate unit tests for:\n\n{code}")
                 .with_category("code")
                 .with_description("Generate unit tests for code")
                 .builtin(),
-            
             PromptTemplate::new()
                 .with_name("Refactor")
                 .with_template("Refactor the following code to improve {goal}:\n\n{code}")
@@ -263,7 +267,7 @@ impl PromptLibrary {
                 .with_description("Refactor code with specific goals")
                 .builtin(),
         ];
-        
+
         for tmpl in templates {
             self.templates.insert(tmpl.id.clone(), tmpl);
         }
@@ -332,7 +336,10 @@ impl PromptLibrary {
     }
 
     pub fn templates_by_category(&self, category: &str) -> Vec<&PromptTemplate> {
-        self.templates.values().filter(|t| t.category == category).collect()
+        self.templates
+            .values()
+            .filter(|t| t.category == category)
+            .collect()
     }
 
     pub fn favorite_templates(&self) -> Vec<&PromptTemplate> {
@@ -421,8 +428,7 @@ mod tests {
 
     #[test]
     fn test_prompt_template_render() {
-        let tmpl = PromptTemplate::new()
-            .with_template("Hello {name}, you are {age} years old.");
+        let tmpl = PromptTemplate::new().with_template("Hello {name}, you are {age} years old.");
 
         let mut values = HashMap::new();
         values.insert("name".to_string(), "Alice".to_string());
@@ -434,9 +440,8 @@ mod tests {
 
     #[test]
     fn test_prompt_template_extract_variables() {
-        let tmpl = PromptTemplate::new()
-            .with_template("{a} and {b} and {a} again");
-        
+        let tmpl = PromptTemplate::new().with_template("{a} and {b} and {a} again");
+
         assert_eq!(tmpl.variables, vec!["a", "b"]);
     }
 
@@ -444,7 +449,7 @@ mod tests {
     fn test_prompt_template_increment_usage() {
         let mut tmpl = PromptTemplate::new();
         assert_eq!(tmpl.usage_count, 0);
-        
+
         tmpl.increment_usage();
         assert_eq!(tmpl.usage_count, 1);
     }
@@ -453,10 +458,10 @@ mod tests {
     fn test_prompt_template_favorite() {
         let mut tmpl = PromptTemplate::new();
         assert!(!tmpl.is_favorite);
-        
+
         tmpl.toggle_favorite();
         assert!(tmpl.is_favorite);
-        
+
         tmpl.toggle_favorite();
         assert!(!tmpl.is_favorite);
     }
@@ -472,13 +477,13 @@ mod tests {
     fn test_prompt_library_add_template() {
         let mut lib = PromptLibrary::new();
         let initial_count = lib.template_count();
-        
+
         lib.add_template(
             PromptTemplate::new()
                 .with_name("Custom")
-                .with_template("Custom template")
+                .with_template("Custom template"),
         );
-        
+
         assert_eq!(lib.template_count(), initial_count + 1);
     }
 
@@ -486,7 +491,7 @@ mod tests {
     fn test_prompt_library_use_template() {
         let mut lib = PromptLibrary::new();
         let id = lib.templates.keys().next().unwrap().clone();
-        
+
         let result = lib.use_template(&id);
         assert!(result.is_some());
         assert_eq!(result.unwrap().usage_count, 1);
@@ -497,11 +502,11 @@ mod tests {
     fn test_prompt_library_toggle_favorite() {
         let mut lib = PromptLibrary::new();
         let id = lib.templates.keys().next().unwrap().clone();
-        
+
         lib.toggle_favorite(&id);
         assert!(lib.favorites.contains(&id));
         assert!(lib.get_template(&id).unwrap().is_favorite);
-        
+
         lib.toggle_favorite(&id);
         assert!(!lib.favorites.contains(&id));
     }
@@ -509,7 +514,7 @@ mod tests {
     #[test]
     fn test_prompt_library_search() {
         let lib = PromptLibrary::new();
-        
+
         let results = lib.search("explain");
         assert!(!results.is_empty());
     }
@@ -517,7 +522,7 @@ mod tests {
     #[test]
     fn test_prompt_library_by_category() {
         let lib = PromptLibrary::new();
-        
+
         let code_templates = lib.templates_by_category("code");
         assert!(!code_templates.is_empty());
     }
@@ -526,7 +531,7 @@ mod tests {
     fn test_prompt_library_filter() {
         let mut lib = PromptLibrary::new();
         lib.set_category_filter(Some("code".to_string()));
-        
+
         let filtered = lib.filtered_templates();
         assert!(filtered.iter().all(|t| t.category == "code"));
     }
@@ -536,7 +541,7 @@ mod tests {
         let mut lib = PromptLibrary::new();
         let id = lib.templates.keys().next().unwrap().clone();
         let initial_count = lib.template_count();
-        
+
         let removed = lib.remove_template(&id);
         assert!(removed.is_some());
         assert_eq!(lib.template_count(), initial_count - 1);

@@ -3,12 +3,12 @@
 #[cfg(test)]
 mod tests {
     use crate::backend::{
-        BackendInterface, CallResult, DirectCallError, Event, EventBus, EventEmitter,
-        StateRef, StateSnapshot,
+        BackendInterface, CallResult, DirectCallError, Event, EventBus, EventEmitter, StateRef,
+        StateSnapshot,
     };
     use std::collections::{BTreeMap, HashMap};
-    use std::sync::atomic::{AtomicU32, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
 
     #[test]
     fn test_direct_call_error_integration() {
@@ -23,16 +23,15 @@ mod tests {
 
     #[test]
     fn test_call_result_chain() {
-        let result: CallResult<i32> = CallResult::success(10)
-            .map(|v| v * 2)
-            .map(|v| v + 5);
+        let result: CallResult<i32> = CallResult::success(10).map(|v| v * 2).map(|v| v + 5);
 
         assert_eq!(result.ok().unwrap(), 25);
     }
 
     #[test]
     fn test_call_result_error_propagation() {
-        let result: CallResult<i32> = CallResult::error(DirectCallError::permission_denied("write"));
+        let result: CallResult<i32> =
+            CallResult::error(DirectCallError::permission_denied("write"));
         let mapped = result.map(|v| v * 2);
 
         assert!(mapped.is_error());
@@ -41,8 +40,7 @@ mod tests {
 
     #[test]
     fn test_backend_interface_workflow() {
-        let mut iface = BackendInterface::new()
-            .with_version("1.0.0");
+        let mut iface = BackendInterface::new().with_version("1.0.0");
 
         iface.register_call("read_file");
         iface.register_call("write_file");
@@ -68,7 +66,10 @@ mod tests {
 
         let fe = file_events.clone();
         let id1 = bus.subscribe(Arc::new(move |e| {
-            if matches!(e, Event::FileChanged { .. } | Event::FileCreated { .. } | Event::FileDeleted { .. }) {
+            if matches!(
+                e,
+                Event::FileChanged { .. } | Event::FileCreated { .. } | Event::FileDeleted { .. }
+            ) {
                 fe.fetch_add(1, Ordering::Relaxed);
             }
         }));
@@ -116,7 +117,11 @@ mod tests {
         });
 
         let summary = state.read(|s| {
-            (s.open_files.len(), s.active_file.clone(), s.cursor_positions.len())
+            (
+                s.open_files.len(),
+                s.active_file.clone(),
+                s.cursor_positions.len(),
+            )
         });
 
         assert_eq!(summary.0, 2);
@@ -131,9 +136,12 @@ mod tests {
         snapshot.insert("active_file", serde_json::json!("/src/main.rs"));
         snapshot.insert("cursor_line", serde_json::json!(42));
         snapshot.insert("cursor_col", serde_json::json!(10));
-        snapshot.insert("selections", serde_json::json!([
-            {"start": [40, 0], "end": [45, 20]}
-        ]));
+        snapshot.insert(
+            "selections",
+            serde_json::json!([
+                {"start": [40, 0], "end": [45, 20]}
+            ]),
+        );
 
         assert_eq!(snapshot.entry_count(), 4);
 
@@ -171,7 +179,11 @@ mod tests {
             data,
         };
 
-        if let Event::Custom { name, data: event_data } = event {
+        if let Event::Custom {
+            name,
+            data: event_data,
+        } = event
+        {
             assert_eq!(name, "plugin_event");
             assert_eq!(event_data.get("key"), Some(&"value".to_string()));
         } else {

@@ -11,6 +11,7 @@ pub mod panel;
 pub mod settings;
 pub mod shared;
 pub mod sidebar;
+pub mod start_screen;
 pub mod terminal;
 pub mod toggle;
 pub mod welcome;
@@ -60,6 +61,11 @@ pub use settings::{
 pub use shared::{EmptyState, EmptyStateAction, EmptyStateBuilder};
 pub use sidebar::Sidebar;
 pub use sidebar::SidebarContainer;
+pub use start_screen::{
+    ActionCard, SCREEN_HEIGHT, SCREEN_RADIUS, SCREEN_WIDTH, StartFooter, StartFooterMessage,
+    StartHeader, StartHeaderMessage, StartScreen, StartScreenMessage, StartSidebar,
+    StartSidebarMessage, StartWorkspace, StartWorkspaceMessage,
+};
 pub use terminal::{
     Key, KeyModifiers, ScrollMessage, ScrollState, ScrollbackBuffer, TerminalCell, TerminalColor,
     TerminalGrid, TerminalGridMessage, TerminalGridState, TerminalInput, TerminalInputMessage,

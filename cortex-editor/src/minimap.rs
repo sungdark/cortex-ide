@@ -121,7 +121,9 @@ impl Minimap {
         }
         let ratio = viewport_height / total_content_height;
         let calculated_height = ratio * minimap_height;
-        calculated_height.max(self.config.visible_region_min_height).min(minimap_height)
+        calculated_height
+            .max(self.config.visible_region_min_height)
+            .min(minimap_height)
     }
 
     /// Convert a minimap click Y position to a scroll position.
@@ -457,14 +459,14 @@ mod tests {
     #[test]
     fn test_edge_case_zero_content() {
         let minimap = Minimap::default();
-        
+
         // Zero total content
         let y = minimap.viewport_y(0.0, 0.0, 300.0);
         assert_eq!(y, 0.0);
-        
+
         let h = minimap.viewport_height(400.0, 0.0, 300.0);
         assert_eq!(h, 300.0);
-        
+
         let scroll = minimap.click_to_scroll(150.0, 0.0, 400.0, 300.0);
         assert_eq!(scroll, 0.0);
     }
@@ -472,10 +474,10 @@ mod tests {
     #[test]
     fn test_edge_case_zero_minimap_height() {
         let minimap = Minimap::default();
-        
+
         let scroll = minimap.click_to_scroll(150.0, 2000.0, 400.0, 0.0);
         assert_eq!(scroll, 0.0);
-        
+
         let line = minimap.y_to_line(150.0, 100, 0.0);
         assert_eq!(line, 0);
     }
@@ -490,7 +492,7 @@ mod tests {
         let minimap = Minimap::new(config);
         assert_eq!(minimap.width(), 150.0);
         assert_eq!(minimap.line_height(), 4.0);
-        
+
         // Test minimum height is respected
         let height = minimap.viewport_height(100.0, 10000.0, 400.0);
         assert!((height - 40.0).abs() < 0.001);

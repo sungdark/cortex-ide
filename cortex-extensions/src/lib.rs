@@ -11,10 +11,14 @@ pub mod marketplace;
 pub mod permissions;
 pub mod settings_ext;
 
-pub use extension::{ExtensionMeta, ExtensionLoadState, ExtensionState};
+pub use extension::{ExtensionLoadState, ExtensionMeta, ExtensionState};
 pub use marketplace::{ExtensionListing, MarketplaceState, SortOrder};
-pub use permissions::{Permission, PermissionGrant, PermissionScope, PermissionRequest, PermissionState};
-pub use settings_ext::{ExtensionSetting, ExtensionSettings, SettingValue, SettingSchema, SettingType};
+pub use permissions::{
+    Permission, PermissionGrant, PermissionRequest, PermissionScope, PermissionState,
+};
+pub use settings_ext::{
+    ExtensionSetting, ExtensionSettings, SettingSchema, SettingType, SettingValue,
+};
 
 #[cfg(test)]
 mod tests {
@@ -28,7 +32,12 @@ mod tests {
         let _marketplace = MarketplaceState::default();
         let _permission = Permission::FileSystemRead;
         let _perm_state = PermissionState::default();
-        let _setting = ExtensionSetting::new("test", "key", SettingValue::default(), SettingSchema::default());
+        let _setting = ExtensionSetting::new(
+            "test",
+            "key",
+            SettingValue::default(),
+            SettingSchema::default(),
+        );
         let _settings = ExtensionSettings::default();
     }
 }

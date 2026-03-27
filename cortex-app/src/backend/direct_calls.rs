@@ -40,15 +40,24 @@ impl DirectCallError {
     }
 
     pub fn not_found(resource: impl Into<String>) -> Self {
-        Self::new("NOT_FOUND", format!("Resource not found: {}", resource.into()))
+        Self::new(
+            "NOT_FOUND",
+            format!("Resource not found: {}", resource.into()),
+        )
     }
 
     pub fn permission_denied(action: impl Into<String>) -> Self {
-        Self::new("PERMISSION_DENIED", format!("Permission denied for: {}", action.into()))
+        Self::new(
+            "PERMISSION_DENIED",
+            format!("Permission denied for: {}", action.into()),
+        )
     }
 
     pub fn invalid_input(field: impl Into<String>) -> Self {
-        Self::new("INVALID_INPUT", format!("Invalid input for field: {}", field.into()))
+        Self::new(
+            "INVALID_INPUT",
+            format!("Invalid input for field: {}", field.into()),
+        )
     }
 
     pub fn internal(msg: impl Into<String>) -> Self {
@@ -264,8 +273,7 @@ mod tests {
 
     #[test]
     fn test_direct_call_error_with_detail() {
-        let err = DirectCallError::new("TEST", "Test")
-            .with_detail("field", "value");
+        let err = DirectCallError::new("TEST", "Test").with_detail("field", "value");
         assert_eq!(err.details.get("field"), Some(&"value".to_string()));
     }
 

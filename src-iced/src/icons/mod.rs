@@ -20,19 +20,52 @@
 //! ));
 //! ```
 
+pub mod ai;
+pub mod brand;
 pub mod footer;
 pub mod header;
 pub mod sidebar;
 
 // Re-export all icons at module level for convenience
-pub use footer::{CHEVRON_LEFT, CHEVRON_RIGHT, PLUS, SETTINGS};
-pub use header::{CHEVRON_DOWN, CONFIG, MAXIMIZE, MINUS, X};
+pub use ai::{SEND_CIRCLE, SPARKLES};
+pub use brand::GITHUB;
+pub use footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, PLUS, SETTINGS, TERMINAL};
+pub use header::{ARROW_RIGHT, CHEVRON_DOWN, CONFIG, MAXIMIZE, MINUS, PAPERCLIP, X};
 pub use sidebar::{
-    ACCOUNT, BOOK, BRUSH, FOLDER, GIT, GRID, HOME, MAP, PLAY, PLUGINS, SEARCH, USERS,
+    ACCOUNT, BOOK, BRUSH, DOWNLOAD, FILE, FOLDER, GIT, GRID, HOME, MAP, PLAY, PLUGINS, SEARCH,
+    USERS,
 };
 
 /// Total count of all icons across modules
-pub const TOTAL_ICONS: usize = 21; // 12 sidebar + 5 header + 4 footer
+pub const TOTAL_ICONS: usize = 31; // 14 sidebar + 7 header + 7 footer + 1 brand + 2 ai
+
+/// Icons that use fill-based design from Figma (16x16 viewBox, no stroke)
+/// All sidebar icons and footer chevrons/info/terminal/git-branch are fill-based.
+const FILL_BASED_ICONS: &[&str] = &[
+    // Sidebar icons - all fill-based 16x16
+    "home",
+    "folder",
+    "search",
+    "git",
+    "play",
+    "plugins",
+    "users",
+    "grid",
+    "book",
+    "map",
+    "brush",
+    "account",
+    "file",
+    "download",
+    // Header icons - chevron-down is fill-based
+    "chevron-down",
+    // Footer icons - fill-based from Figma
+    "chevron-left",
+    "chevron-right",
+    "info",
+    "git-branch",
+    "terminal",
+];
 
 #[cfg(test)]
 mod tests {
@@ -47,7 +80,7 @@ mod tests {
         for (name, svg) in sidebar::ALL {
             assert!(
                 svg.starts_with("<svg"),
-                "Sidebar icon '{}' should start with <svg>",
+                "Sidebar icon '{}' should start with <svg",
                 name
             );
             count += 1;
@@ -57,7 +90,7 @@ mod tests {
         for (name, svg) in header::ALL {
             assert!(
                 svg.starts_with("<svg"),
-                "Header icon '{}' should start with <svg>",
+                "Header icon '{}' should start with <svg",
                 name
             );
             count += 1;
@@ -67,7 +100,27 @@ mod tests {
         for (name, svg) in footer::ALL {
             assert!(
                 svg.starts_with("<svg"),
-                "Footer icon '{}' should start with <svg>",
+                "Footer icon '{}' should start with <svg",
+                name
+            );
+            count += 1;
+        }
+
+        // Check brand icons
+        for (name, svg) in brand::ALL {
+            assert!(
+                svg.starts_with("<svg"),
+                "Brand icon '{}' should start with <svg",
+                name
+            );
+            count += 1;
+        }
+
+        // Check ai icons
+        for (name, svg) in ai::ALL {
+            assert!(
+                svg.starts_with("<svg"),
+                "AI icon '{}' should start with <svg",
                 name
             );
             count += 1;
@@ -77,26 +130,33 @@ mod tests {
     }
 
     /// Verify all icons have stroke-based styling (not fill)
+    /// Note: Fill-based icons use Figma design (16x16 viewBox, fill="currentColor")
     #[test]
     fn icons_are_stroke_based() {
         let all_icons: Vec<&(&str, &str)> = sidebar::ALL
             .iter()
             .chain(header::ALL.iter())
             .chain(footer::ALL.iter())
+            .chain(brand::ALL.iter())
+            .chain(ai::ALL.iter())
             .collect();
 
         for (name, svg) in all_icons {
+            // Skip fill-based icons - they use fill-based design from Figma
+            if FILL_BASED_ICONS.contains(name) {
+                continue;
+            }
             // Should have stroke attribute
             assert!(
                 svg.contains("stroke="),
                 "Icon '{}' should use stroke (stroke-based design)",
                 name
             );
-            // Should not have fill (except "none")
+            // Should not have fill (except "none" or "currentColor" for brand icons)
             if svg.contains("fill=") {
                 assert!(
-                    svg.contains("fill=\"none\""),
-                    "Icon '{}' should not have fill (except 'none')",
+                    svg.contains("fill=\"none\"") || svg.contains("fill=\"currentColor\""),
+                    "Icon '{}' should not have fill (except 'none' or 'currentColor')",
                     name
                 );
             }
@@ -104,15 +164,22 @@ mod tests {
     }
 
     /// Verify consistent icon styling
+    /// Note: Fill-based icons use Figma design (16x16 viewBox, fill="currentColor")
     #[test]
     fn icons_have_consistent_styling() {
         let all_icons: Vec<&(&str, &str)> = sidebar::ALL
             .iter()
             .chain(header::ALL.iter())
             .chain(footer::ALL.iter())
+            .chain(brand::ALL.iter())
+            .chain(ai::ALL.iter())
             .collect();
 
         for (name, svg) in all_icons {
+            // Skip fill-based icons - they use fill-based design from Figma
+            if FILL_BASED_ICONS.contains(name) {
+                continue;
+            }
             // Check for consistent stroke-width
             assert!(
                 svg.contains("stroke-width=\"1.5\""),
@@ -122,13 +189,13 @@ mod tests {
             // Check for rounded linecap
             assert!(
                 svg.contains("stroke-linecap=\"round\""),
-                "Icon '{}' should have stroke-linecap=\"round\"",
+                "Icon '{}' should have stroke-linecap=\"round'",
                 name
             );
             // Check for rounded linejoin
             assert!(
                 svg.contains("stroke-linejoin=\"round\""),
-                "Icon '{}' should have stroke-linejoin=\"round\"",
+                "Icon '{}' should have stroke-linejoin=\"round'",
                 name
             );
         }

@@ -423,15 +423,13 @@ mod tests {
     #[test]
     fn test_lsp_state_set_completions() {
         let mut state = LspState::new();
-        state.set_completions(vec![
-            CompletionItem {
-                label: "foo".into(),
-                kind: CompletionItemKind::Function,
-                detail: None,
-                documentation: None,
-                insert_text: None,
-            },
-        ]);
+        state.set_completions(vec![CompletionItem {
+            label: "foo".into(),
+            kind: CompletionItemKind::Function,
+            detail: None,
+            documentation: None,
+            insert_text: None,
+        }]);
         assert_eq!(state.completions.len(), 1);
     }
 

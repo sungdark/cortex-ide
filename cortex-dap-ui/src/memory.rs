@@ -52,14 +52,21 @@ pub struct MemoryRow {
 impl MemoryRow {
     /// Create a new memory row
     pub fn new(address: u64, bytes: Vec<u8>) -> Self {
-        let ascii = bytes.iter()
-            .map(|b| if *b >= 32 && *b < 127 {
-                *b as char
-            } else {
-                '.'
+        let ascii = bytes
+            .iter()
+            .map(|b| {
+                if *b >= 32 && *b < 127 {
+                    *b as char
+                } else {
+                    '.'
+                }
             })
             .collect();
-        Self { address, bytes, ascii }
+        Self {
+            address,
+            bytes,
+            ascii,
+        }
     }
 }
 
@@ -94,22 +101,30 @@ impl MemoryViewerState {
 
     /// Set the memory data
     pub fn set_data(&mut self, data: &[u8]) {
-        self.rows = data.chunks(self.bytes_per_row)
+        self.rows = data
+            .chunks(self.bytes_per_row)
             .enumerate()
             .map(|(i, chunk)| {
-                MemoryRow::new(self.base_address + (i * self.bytes_per_row) as u64, chunk.to_vec())
+                MemoryRow::new(
+                    self.base_address + (i * self.bytes_per_row) as u64,
+                    chunk.to_vec(),
+                )
             })
             .collect();
     }
 
     /// Scroll up by n rows
     pub fn scroll_up(&mut self, n: usize) {
-        self.base_address = self.base_address.saturating_sub((n * self.bytes_per_row) as u64);
+        self.base_address = self
+            .base_address
+            .saturating_sub((n * self.bytes_per_row) as u64);
     }
 
     /// Scroll down by n rows
     pub fn scroll_down(&mut self, n: usize) {
-        self.base_address = self.base_address.saturating_add((n * self.bytes_per_row) as u64);
+        self.base_address = self
+            .base_address
+            .saturating_add((n * self.bytes_per_row) as u64);
     }
 
     /// Set display format
@@ -180,7 +195,7 @@ mod tests {
         viewer.set_base_address(0x1000);
         viewer.scroll_down(4);
         assert_eq!(viewer.base_address(), 0x1000 + 64);
-        
+
         viewer.scroll_up(2);
         assert_eq!(viewer.base_address(), 0x1000 + 32);
     }
@@ -189,10 +204,11 @@ mod tests {
     fn test_memory_viewer_set_data() {
         let mut viewer = MemoryViewerState::new();
         viewer.set_base_address(0x8000);
-        viewer.set_data(&[0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-                         0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
-                         0x11, 0x12]);
-        
+        viewer.set_data(&[
+            0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
+            0x0f, 0x10, 0x11, 0x12,
+        ]);
+
         assert_eq!(viewer.rows().len(), 2); // 16 bytes per row
         assert_eq!(viewer.rows()[0].address, 0x8000);
         assert_eq!(viewer.rows()[1].address, 0x8010);
@@ -210,7 +226,7 @@ mod tests {
         let mut viewer = MemoryViewerState::new();
         viewer.set_bytes_per_row(0); // should clamp to 1
         assert_eq!(viewer.bytes_per_row, 1);
-        
+
         viewer.set_bytes_per_row(100); // should clamp to 64
         assert_eq!(viewer.bytes_per_row, 64);
     }

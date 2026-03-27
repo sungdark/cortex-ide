@@ -22,6 +22,8 @@
 
 use crate::app::Tab;
 use crate::widgets::a11y::{FocusRingMessage, KeyboardNavMessage};
+use crate::widgets::start_screen::StartScreenMessage;
+use iced::window;
 
 // =============================================================================
 // Top-Level Message Enum
@@ -61,6 +63,16 @@ pub enum AppMessage {
     Chat(ChatAction),
     /// Accessibility: focus management, keyboard navigation
     Accessibility(AccessibilityMessage),
+    /// Start screen: welcome page actions when no workspace is open
+    StartScreen(StartScreenMessage),
+    /// Request a screenshot capture for the given window
+    CaptureScreenshot(window::Id),
+    /// Window screenshot captured
+    ScreenshotCaptured(window::Screenshot),
+    /// Window event from subscription
+    WindowEvent(window::Id, window::Event),
+    /// Periodic timer to request screenshot capture (for headless environments)
+    RequestScreenshot,
 }
 
 // =============================================================================

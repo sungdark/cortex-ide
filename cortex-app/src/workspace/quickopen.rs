@@ -229,19 +229,22 @@ impl QuickOpenState {
     fn fuzzy_match(text: &str, query: &str) -> Option<f64> {
         let query_chars: Vec<char> = query.chars().collect();
         let text_chars: Vec<char> = text.chars().collect();
-        
+
         if query_chars.is_empty() {
             return Some(1.0);
         }
-        
+
         let mut query_idx = 0;
         let mut consecutive_bonus = 0.0;
         let mut total_score = 0.0;
-        
+
         for (i, &ch) in text_chars.iter().enumerate() {
             if query_idx < query_chars.len() && ch == query_chars[query_idx] {
                 let pos_bonus = 1.0 / (i + 1) as f64;
-                let word_start_bonus = if i == 0 || text_chars[i - 1].is_whitespace() || text_chars[i - 1].is_uppercase() {
+                let word_start_bonus = if i == 0
+                    || text_chars[i - 1].is_whitespace()
+                    || text_chars[i - 1].is_uppercase()
+                {
                     0.5
                 } else {
                     0.0
@@ -253,7 +256,7 @@ impl QuickOpenState {
                 consecutive_bonus = 0.0;
             }
         }
-        
+
         if query_idx == query_chars.len() {
             Some(total_score / query_chars.len() as f64)
         } else {
@@ -385,7 +388,12 @@ mod tests {
         let mut state = QuickOpenState::new();
         state.max_results = 2;
         let items: Vec<_> = (0..10)
-            .map(|i| QuickOpenItem::file(format!("file{}.rs", i), PathBuf::from(format!("/file{}.rs", i))))
+            .map(|i| {
+                QuickOpenItem::file(
+                    format!("file{}.rs", i),
+                    PathBuf::from(format!("/file{}.rs", i)),
+                )
+            })
             .collect();
         state = state.with_items(items);
         state.filter();
