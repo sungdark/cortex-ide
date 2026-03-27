@@ -1,5 +1,7 @@
 //! Sidebar for Start Screen (40px width, 400px height, Figma Node 1958:31520).
 
+use std::sync::LazyLock;
+
 use super::dimensions::*;
 use crate::icons::sidebar::{
     ACCOUNT, AI, DEBUG, EXPLORER, EXTENSIONS, FEEDBACK, GIT, HELP, SEARCH, SETTINGS, TERMINAL,
@@ -7,6 +9,29 @@ use crate::icons::sidebar::{
 use crate::theme::tokens::{parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8};
 use iced::widget::{button, column, container, image};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
+
+static EXPLORER_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(EXPLORER.to_vec()));
+static SEARCH_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(SEARCH.to_vec()));
+static GIT_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(GIT.to_vec()));
+static DEBUG_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(DEBUG.to_vec()));
+static EXTENSIONS_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(EXTENSIONS.to_vec()));
+static TERMINAL_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(TERMINAL.to_vec()));
+static AI_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(AI.to_vec()));
+static SETTINGS_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(SETTINGS.to_vec()));
+static ACCOUNT_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(ACCOUNT.to_vec()));
+static HELP_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(HELP.to_vec()));
+static FEEDBACK_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(FEEDBACK.to_vec()));
 
 #[derive(Debug, Clone, Default)]
 pub struct StartSidebar {
@@ -58,6 +83,22 @@ impl SidebarButton {
             Self::Account => ACCOUNT,
             Self::Help => HELP,
             Self::Feedback => FEEDBACK,
+        }
+    }
+
+    pub fn icon_handle(&self) -> image::Handle {
+        match self {
+            Self::Explorer => EXPLORER_HANDLE.clone(),
+            Self::Search => SEARCH_HANDLE.clone(),
+            Self::Git => GIT_HANDLE.clone(),
+            Self::Debug => DEBUG_HANDLE.clone(),
+            Self::Extensions => EXTENSIONS_HANDLE.clone(),
+            Self::Terminal => TERMINAL_HANDLE.clone(),
+            Self::AI => AI_HANDLE.clone(),
+            Self::Settings => SETTINGS_HANDLE.clone(),
+            Self::Account => ACCOUNT_HANDLE.clone(),
+            Self::Help => HELP_HANDLE.clone(),
+            Self::Feedback => FEEDBACK_HANDLE.clone(),
         }
     }
 }
@@ -123,7 +164,7 @@ impl StartSidebar {
         index: usize,
         _is_selected: bool,
     ) -> Element<'_, StartSidebarMessage> {
-        let icon_img = image(image::Handle::from_bytes(btn.icon_data().to_vec()))
+        let icon_img = image(btn.icon_handle())
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0));
 

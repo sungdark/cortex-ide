@@ -73,6 +73,14 @@ pub enum AppMessage {
     WindowEvent(window::Id, window::Event),
     /// Periodic timer to request screenshot capture (for headless environments)
     RequestScreenshot,
+    /// Set initial window size to 75% of monitor
+    SetInitialSize(window::Id),
+    /// Monitor size received, resize window to 75%
+    ResizeToMonitorSize {
+        window_id: window::Id,
+        width: f32,
+        height: f32,
+    },
 }
 
 // =============================================================================

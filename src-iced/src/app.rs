@@ -205,8 +205,6 @@ impl CortexApp {
                 }
             }
             AppMessage::ScreenshotCaptured(screenshot) => {
-                // In Iced 0.14, Screenshot has `rgba` field instead of `bytes`
-                // The rgba field contains raw RGBA pixel data (4 bytes per pixel)
                 let pixel_count = screenshot.rgba.len() / 4;
                 let captured = Screenshot::new(
                     screenshot.size.width,
@@ -219,8 +217,33 @@ impl CortexApp {
             AppMessage::WindowEvent(id, event) => {
                 if matches!(event, window::Event::Opened { .. }) {
                     self.main_window_id = Some(id);
+                    window::monitor_size(id).map(move |size_opt| {
+                        if let Some(size) = size_opt {
+                            AppMessage::ResizeToMonitorSize {
+                                window_id: id,
+                                width: size.width,
+                                height: size.height,
+                            }
+                        } else {
+                            AppMessage::SetInitialSize(id)
+                        }
+                    })
+                } else {
+                    Task::none()
                 }
-                Task::none()
+            }
+            AppMessage::SetInitialSize(window_id) => {
+                let default_size = iced::Size::new(1440.0, 900.0);
+                window::resize(window_id, default_size)
+            }
+            AppMessage::ResizeToMonitorSize {
+                window_id,
+                width,
+                height,
+            } => {
+                let target_width = width * 0.75;
+                let target_height = height * 0.75;
+                window::resize(window_id, iced::Size::new(target_width, target_height))
             }
         }
     }

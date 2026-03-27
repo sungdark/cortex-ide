@@ -37,6 +37,9 @@ static LAYOUT_SPLIT_HANDLE: LazyLock<svg::Handle> =
 static LAYOUT_FULLSCREEN_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(LAYOUT_FULLSCREEN.as_bytes().to_vec()));
 
+static CORTEX_LOGO_HANDLE: LazyLock<image::Handle> =
+    LazyLock::new(|| image::Handle::from_bytes(CORTEX_LOGO.to_vec()));
+
 /// Menu items for the header navigation
 pub const MENU_ITEMS: [&str; 10] = [
     "File",
@@ -275,7 +278,8 @@ impl StartHeader {
         let right_section = self.view_right_section();
 
         let drag_region = mouse_area(Space::new().width(Length::Fill).height(Length::Fill))
-            .on_press(StartHeaderMessage::DragWindow);
+            .on_press(StartHeaderMessage::DragWindow)
+            .on_double_click(StartHeaderMessage::MaximizeClicked);
 
         row![left_section, drag_region, right_section,]
             .spacing(0.0)
@@ -346,7 +350,7 @@ impl StartHeader {
     }
 
     fn view_logo(&self) -> Element<'_, StartHeaderMessage> {
-        let logo_img = image(image::Handle::from_bytes(CORTEX_LOGO.to_vec()))
+        let logo_img = image(CORTEX_LOGO_HANDLE.clone())
             .width(Length::Fixed(20.0))
             .height(Length::Fixed(20.0));
 
