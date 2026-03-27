@@ -81,8 +81,8 @@ impl SidebarItemKind {
         match self {
             SidebarItemKind::Home => sidebar::HOME,
             SidebarItemKind::Folder => sidebar::FOLDER,
-            SidebarItemKind::Search => sidebar::SEARCH,
-            SidebarItemKind::Git => sidebar::GIT,
+            SidebarItemKind::Search => sidebar::SEARCH_SVG,
+            SidebarItemKind::Git => sidebar::GIT_SVG,
             SidebarItemKind::Play => sidebar::PLAY,
             SidebarItemKind::Plugins => sidebar::PLUGINS,
             SidebarItemKind::Users => sidebar::USERS,
@@ -90,7 +90,7 @@ impl SidebarItemKind {
             SidebarItemKind::Book => sidebar::BOOK,
             SidebarItemKind::Map => sidebar::MAP,
             SidebarItemKind::Brush => sidebar::BRUSH,
-            SidebarItemKind::Account => sidebar::ACCOUNT,
+            SidebarItemKind::Account => sidebar::ACCOUNT_SVG,
         }
     }
 
@@ -339,8 +339,8 @@ mod tests {
 
         assert_eq!(SidebarItemKind::Home.svg_data(), sidebar::HOME);
         assert_eq!(SidebarItemKind::Folder.svg_data(), sidebar::FOLDER);
-        assert_eq!(SidebarItemKind::Search.svg_data(), sidebar::SEARCH);
-        assert_eq!(SidebarItemKind::Git.svg_data(), sidebar::GIT);
+        assert_eq!(SidebarItemKind::Search.svg_data(), sidebar::SEARCH_SVG);
+        assert_eq!(SidebarItemKind::Git.svg_data(), sidebar::GIT_SVG);
         assert_eq!(SidebarItemKind::Play.svg_data(), sidebar::PLAY);
         assert_eq!(SidebarItemKind::Plugins.svg_data(), sidebar::PLUGINS);
         assert_eq!(SidebarItemKind::Users.svg_data(), sidebar::USERS);
@@ -348,7 +348,7 @@ mod tests {
         assert_eq!(SidebarItemKind::Book.svg_data(), sidebar::BOOK);
         assert_eq!(SidebarItemKind::Map.svg_data(), sidebar::MAP);
         assert_eq!(SidebarItemKind::Brush.svg_data(), sidebar::BRUSH);
-        assert_eq!(SidebarItemKind::Account.svg_data(), sidebar::ACCOUNT);
+        assert_eq!(SidebarItemKind::Account.svg_data(), sidebar::ACCOUNT_SVG);
     }
 
     // -------------------------------------------------------------------------

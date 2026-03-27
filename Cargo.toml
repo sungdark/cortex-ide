@@ -30,7 +30,7 @@ xi-rope = "0.3"
 tree-sitter = "0.24"
 
 # GUI framework
-iced = { version = "0.13", features = ["tiny-skia", "canvas", "svg", "tokio"] }
+iced = { version = "0.13", features = ["tiny-skia", "canvas", "svg", "tokio", "image"] }
 
 # Accessibility
 accesskit = "0.24"

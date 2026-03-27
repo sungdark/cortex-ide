@@ -26,14 +26,16 @@ pub mod footer;
 pub mod header;
 pub mod sidebar;
 
+pub const CORTEX_LOGO: &[u8] = include_bytes!("../../assets/logo.png");
+
 // Re-export all icons at module level for convenience
 pub use ai::{SEND_CIRCLE, SPARKLES};
 pub use brand::GITHUB;
 pub use footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, PLUS, SETTINGS, TERMINAL};
 pub use header::{ARROW_RIGHT, CHEVRON_DOWN, CONFIG, MAXIMIZE, MINUS, PAPERCLIP, X};
 pub use sidebar::{
-    ACCOUNT, BOOK, BRUSH, DOWNLOAD, FILE, FOLDER, GIT, GRID, HOME, MAP, PLAY, PLUGINS, SEARCH,
-    USERS,
+    ACCOUNT, ACCOUNT_SVG, AI, BRUSH, DEBUG, DOWNLOAD, EXPLORER, EXTENSIONS, FEEDBACK, FILE, FOLDER,
+    GIT, GIT_SVG, GRID, HELP, HOME, MAP, PLAY, PLUGINS, SEARCH, SEARCH_SVG, USERS,
 };
 
 /// Total count of all icons across modules
@@ -84,7 +86,7 @@ mod tests {
         let mut count = 0usize;
 
         // Check sidebar icons
-        for (name, svg) in sidebar::ALL {
+        for (name, svg) in sidebar::SVG_ALL {
             assert!(
                 svg.starts_with("<svg"),
                 "Sidebar icon '{}' should start with <svg",
@@ -140,7 +142,7 @@ mod tests {
     /// Note: Fill-based icons use Figma design (16x16 viewBox, fill="currentColor")
     #[test]
     fn icons_are_stroke_based() {
-        let all_icons: Vec<&(&str, &str)> = sidebar::ALL
+        let all_icons: Vec<&(&str, &str)> = sidebar::SVG_ALL
             .iter()
             .chain(header::ALL.iter())
             .chain(footer::ALL.iter())
@@ -174,7 +176,7 @@ mod tests {
     /// Note: Fill-based icons use Figma design (16x16 viewBox, fill="currentColor")
     #[test]
     fn icons_have_consistent_styling() {
-        let all_icons: Vec<&(&str, &str)> = sidebar::ALL
+        let all_icons: Vec<&(&str, &str)> = sidebar::SVG_ALL
             .iter()
             .chain(header::ALL.iter())
             .chain(footer::ALL.iter())

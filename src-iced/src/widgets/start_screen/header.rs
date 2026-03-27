@@ -5,13 +5,13 @@ use crate::fonts::FONT_FIGTREE;
 use crate::icons::header::{
     CHEVRON_DOWN, CLOSE_16, COPY_16, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MINIMIZE_16,
 };
-use crate::icons::sidebar::HOME;
+use crate::icons::CORTEX_LOGO;
 use crate::theme::tokens::{
     BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, ICON_ACTION, ICON_DEFAULT, RADIUS_12, RADIUS_4,
     RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
-use iced::widget::{button, column, container, mouse_area, row, svg, text};
+use iced::widget::{button, column, container, image, mouse_area, row, svg, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Menu items for the header navigation
@@ -272,14 +272,11 @@ impl StartHeader {
     }
 
     fn view_logo(&self) -> Element<'_, StartHeaderMessage> {
-        let logo_svg = svg::Svg::new(svg::Handle::from_memory(HOME.as_bytes().to_vec()))
+        let logo_img = image(image::Handle::from_bytes(CORTEX_LOGO.to_vec()))
             .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(TEXT_PRIMARY)),
-            });
+            .height(Length::Fixed(16.0));
 
-        container(logo_svg)
+        container(logo_img)
             .width(Length::Fixed(LOGO_SIZE as f32))
             .height(Length::Fixed(LOGO_SIZE as f32))
             .style(|_theme: &Theme| container::Style {

@@ -2,12 +2,10 @@
 
 use super::dimensions::*;
 use crate::icons::sidebar::{
-    ACCOUNT, BOOK, BRUSH, FOLDER, GIT, GRID, MAP, PLAY, PLUGINS, SEARCH, USERS,
+    ACCOUNT, AI, DEBUG, EXPLORER, EXTENSIONS, FEEDBACK, GIT, HELP, SEARCH, SETTINGS, TERMINAL,
 };
-use crate::theme::tokens::{
-    BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, ICON_DEFAULT, ICON_SELECTED, RADIUS_8,
-};
-use iced::widget::{button, column, container, svg};
+use crate::theme::tokens::{BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8};
+use iced::widget::{button, column, container, image};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 #[derive(Debug, Clone, Default)]
@@ -47,20 +45,19 @@ impl SidebarButton {
         ]
     }
 
-    /// Returns the SVG icon data for this button
-    pub fn icon_data(&self) -> &'static str {
+    pub fn icon_data(&self) -> &'static [u8] {
         match self {
-            Self::Explorer => FOLDER,
+            Self::Explorer => EXPLORER,
             Self::Search => SEARCH,
             Self::Git => GIT,
-            Self::Debug => PLAY,
-            Self::Extensions => PLUGINS,
-            Self::Terminal => GRID,
-            Self::AI => USERS,
-            Self::Settings => BRUSH,
+            Self::Debug => DEBUG,
+            Self::Extensions => EXTENSIONS,
+            Self::Terminal => TERMINAL,
+            Self::AI => AI,
+            Self::Settings => SETTINGS,
             Self::Account => ACCOUNT,
-            Self::Help => BOOK,
-            Self::Feedback => MAP,
+            Self::Help => HELP,
+            Self::Feedback => FEEDBACK,
         }
     }
 }
@@ -91,7 +88,6 @@ impl StartSidebar {
             buttons = buttons.push(btn);
         }
 
-        // Inner button column (transparent background for buttons)
         let button_container = container(buttons)
             .padding(SIDEBAR_PADDING)
             .style(|_theme: &Theme| container::Style {
@@ -105,7 +101,6 @@ impl StartSidebar {
             })
             .align_x(iced::alignment::Horizontal::Center);
 
-        // Outer floating container with BG_SURFACE background and BORDER_DEFAULT border
         container(button_container)
             .width(Length::Fixed(SIDEBAR_WIDTH as f32))
             .height(Length::Fixed(SIDEBAR_CONTAINER_HEIGHT as f32))
@@ -126,24 +121,13 @@ impl StartSidebar {
         &self,
         btn: &SidebarButton,
         index: usize,
-        is_selected: bool,
+        _is_selected: bool,
     ) -> Element<'_, StartSidebarMessage> {
-        let icon_color = if is_selected {
-            parse_color(ICON_SELECTED)
-        } else {
-            parse_color(ICON_DEFAULT)
-        };
+        let icon_img = image(image::Handle::from_bytes(btn.icon_data().to_vec()))
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0));
 
-        let icon_svg = svg::Svg::new(svg::Handle::from_memory(
-            btn.icon_data().as_bytes().to_vec(),
-        ))
-        .width(Length::Fixed(16.0))
-        .height(Length::Fixed(16.0))
-        .style(move |_theme: &Theme, _status: svg::Status| svg::Style {
-            color: Some(icon_color),
-        });
-
-        button(icon_svg)
+        button(icon_img)
             .style(move |_theme: &Theme, status: button::Status| {
                 let bg = match status {
                     button::Status::Hovered => parse_color(BG_ELEVATED),
@@ -222,11 +206,11 @@ mod tests {
     }
 
     #[test]
-    fn sidebar_icon_data_is_valid_svg() {
+    fn sidebar_icon_data_is_valid_png() {
         for button in SidebarButton::all() {
             let icon_data = button.icon_data();
-            assert!(icon_data.starts_with("<svg"), "Icon should start with <svg");
-            assert!(icon_data.contains("</svg>"), "Icon should end with </svg>");
+            assert!(icon_data.len() > 8, "Icon should have content");
+            assert_eq!(icon_data[0], 0x89, "Icon should start with PNG magic byte");
         }
     }
 }

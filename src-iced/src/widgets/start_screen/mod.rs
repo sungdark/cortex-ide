@@ -144,7 +144,7 @@ impl StartScreen {
         // 8px gap between sidebar and workspace for floating effect
         let main_row = row![sidebar, workspace]
             .spacing(SPACE_8)
-            .align_y(Alignment::Center);
+            .align_y(Alignment::Start);
 
         // 8px padding all around for floating panels effect (matches Figma)
         container(main_row)
