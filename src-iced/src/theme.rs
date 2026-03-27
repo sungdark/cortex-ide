@@ -1,3 +1,4 @@
+pub mod editor_tokens;
 pub mod tokens;
 
 use iced::{Color, Theme};
@@ -59,7 +60,7 @@ impl ThemeColors {
             elevated: Color::from_rgb8(0x25, 0x25, 0x28),
             border: Color::from_rgb8(0x2E, 0x2E, 0x31),
             text: Color::from_rgb8(0xFC, 0xFC, 0xFC),
-            text_muted: Color::from_rgb8(0x8C, 0x8C, 0x8F),
+            text_muted: Color::from_rgb8(0x98, 0x98, 0x9A), // #98989a - matches editor_tokens::TEXT_SECONDARY
             accent: Color::from_rgb8(0xB1, 0xFF, 0x22),
             accent_hover: Color::from_rgb8(0xA5, 0xE6, 0x00),
             error: Color::from_rgb8(0xEF, 0x44, 0x44),

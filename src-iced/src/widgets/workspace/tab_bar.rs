@@ -250,10 +250,10 @@ impl TabBar {
             let mut tab_content = row![].spacing(4).align_y(iced::Alignment::Center);
 
             if let Some(icon) = &tab.icon {
-                tab_content = tab_content.push(text(icon).size(12));
+                tab_content = tab_content.push(text(icon).size(12).color(colors.text));
             }
 
-            tab_content = tab_content.push(text(tab.display_title()).size(12));
+            tab_content = tab_content.push(text(tab.display_title()).size(12).color(colors.text));
 
             if tab.modified || is_hovered {
                 let close_text = if tab.modified { "●" } else { "×" };

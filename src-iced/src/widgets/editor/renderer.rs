@@ -1,3 +1,4 @@
+use crate::theme::editor_tokens;
 use crate::theme::{CortexTheme, ThemeColors};
 use cortex_editor::EditorBuffer;
 use iced::alignment::{Horizontal, Vertical};
@@ -204,7 +205,7 @@ impl<Message> canvas::Program<Message> for EditorRenderer {
                 frame.fill_text(canvas::Text {
                     content: line_num.to_string(),
                     position: Point::new(GUTTER_WIDTH - 10.0, y + FONT_SIZE),
-                    color: colors.text_muted,
+                    color: editor_tokens::TEXT_SECONDARY,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
                     align_x: Alignment::Right,
@@ -337,7 +338,7 @@ impl<Message> canvas::Program<Message> for EditorRendererClone {
                 frame.fill_text(canvas::Text {
                     content: line_num.to_string(),
                     position: Point::new(GUTTER_WIDTH - 10.0, y + FONT_SIZE),
-                    color: colors.text_muted,
+                    color: editor_tokens::TEXT_SECONDARY,
                     size: FONT_SIZE.into(),
                     font: Font::MONOSPACE,
                     align_x: Alignment::Right,
