@@ -76,6 +76,9 @@ pub const ACCENT_YELLOW: &str = "#F7E62D";
 /// Purple accent color for sparkles/AI indicator
 pub const ACCENT_PURPLE: &str = "#A78BFA";
 
+/// Purple accent for focus states (input focus border)
+pub const ACCENT_FOCUS: &str = "#8A38F5";
+
 /// PRO badge text color (dark)
 pub const PRO_TEXT_DARK: &str = "#1B1B1C";
 

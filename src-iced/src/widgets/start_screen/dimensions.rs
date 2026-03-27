@@ -162,23 +162,25 @@ pub const CARD_PADDING_V: f32 = 8.0;
 /// Number of action cards (3 from Figma spec line 1805)
 pub const CARD_COUNT: usize = 3;
 
-// AI Input Panel (Figma Node 2007-52033: 684x140px)
-/// AI input width (684px from Figma spec)
-pub const AI_INPUT_WIDTH: f32 = 684.0;
-/// AI input total height (140px from Figma spec - Node 2007-52033)
-pub const AI_INPUT_HEIGHT: f32 = 140.0;
+// AI Input Panel (Figma Node 1125:20600 - input-ai component)
+/// AI input width (680px from Figma spec)
+pub const AI_INPUT_WIDTH: f32 = 680.0;
+/// AI input total height base (48px - type area only, no attachments)
+pub const AI_INPUT_HEIGHT: f32 = 48.0;
+/// AI input with attachments area (48 + 44 = 92px)
+pub const AI_INPUT_HEIGHT_WITH_ATTACHMENTS: f32 = 92.0;
 /// AI input border radius (12px from Figma spec)
 pub const AI_INPUT_RADIUS: f32 = 12.0;
-
-// AI Banner (top part of AI input - Accent Banner Node 2007-52029)
-/// AI banner width (684px from Figma spec)
-pub const AI_BANNER_WIDTH: f32 = 684.0;
-/// AI banner height (64px from Figma spec - Node 2007-52029)
-pub const AI_BANNER_HEIGHT: f32 = 64.0;
-
-// AI Text Input Area (input field + toolbar = 76px total)
-/// AI input field area width (684px from Figma spec)
-pub const AI_TEXT_INPUT_WIDTH: f32 = 684.0;
+/// Attachments area height (44px from Figma spec)
+pub const AI_ATTACHMENTS_HEIGHT: f32 = 44.0;
+/// Type area (input row) height (48px from Figma spec)
+pub const AI_TYPE_AREA_HEIGHT: f32 = 48.0;
+/// Button icon size (28x28 from Figma spec)
+pub const AI_BUTTON_ICON_SIZE: f32 = 28.0;
+/// Icon container size (16x16 from Figma spec)
+pub const AI_ICON_SIZE: f32 = 16.0;
+/// Label height (24px from Figma spec)
+pub const AI_LABEL_HEIGHT: f32 = 24.0;
 
 // PRO Badge
 /// PRO badge width (32px from Figma spec line 1576)
@@ -272,19 +274,22 @@ mod tests {
 
     #[test]
     fn ai_input_dimensions_match_figma() {
-        assert_eq!(AI_INPUT_WIDTH, 684.0, "AI input width must be 684px");
+        assert_eq!(AI_INPUT_WIDTH, 680.0, "AI input width must be 680px");
         assert_eq!(
-            AI_INPUT_HEIGHT, 140.0,
-            "AI input height must be 140px (Figma Node 2007-52033)"
+            AI_INPUT_HEIGHT, 48.0,
+            "AI input height must be 48px (type area only)"
         );
         assert_eq!(
-            AI_BANNER_HEIGHT, 64.0,
-            "AI banner height must be 64px (Figma Node 2007-52029)"
+            AI_INPUT_HEIGHT_WITH_ATTACHMENTS, 92.0,
+            "AI input with attachments must be 92px"
         );
         assert_eq!(
-            AI_TEXT_INPUT_WIDTH, 684.0,
-            "AI text input width must be 684px"
+            AI_ATTACHMENTS_HEIGHT, 44.0,
+            "Attachments area height must be 44px"
         );
+        assert_eq!(AI_TYPE_AREA_HEIGHT, 48.0, "Type area height must be 48px");
+        assert_eq!(AI_BUTTON_ICON_SIZE, 28.0, "Button icon size must be 28px");
+        assert_eq!(AI_ICON_SIZE, 16.0, "Icon size must be 16px");
     }
 
     #[test]

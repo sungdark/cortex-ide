@@ -68,7 +68,12 @@ impl StartScreen {
                     StartWorkspaceMessage::CardHovered(index) => {
                         self.workspace.hovered_card = index;
                     }
-                    StartWorkspaceMessage::InputFocused => {}
+                    StartWorkspaceMessage::InputFocused => {
+                        self.workspace.ai_input_focused = true;
+                    }
+                    StartWorkspaceMessage::InputBlurred => {
+                        self.workspace.ai_input_focused = false;
+                    }
                     StartWorkspaceMessage::AiInputChanged(value) => {
                         self.workspace.ai_input_value = value;
                     }

@@ -5,12 +5,12 @@ use std::sync::LazyLock;
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_PURPLE, ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN,
-    BORDER_HOVER, PRO_TEXT_DARK, SELECTION_BG, SPACE_16, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY,
-    TEXT_SECONDARY, TEXT_TERTIARY,
+    parse_color, ACCENT_FOCUS, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN, BORDER_HOVER,
+    RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY,
+    TEXT_SECONDARY,
 };
 
-use crate::icons::ai::{SEND_CIRCLE, SPARKLES};
+use crate::icons::ai::SEND_CIRCLE;
 use crate::icons::brand::GITHUB;
 use crate::icons::footer::CHEVRON_RIGHT;
 use crate::icons::header::PAPERCLIP;
@@ -29,8 +29,6 @@ static CHEVRON_RIGHT_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes().to_vec()));
 static PAPERCLIP_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(PAPERCLIP.as_bytes().to_vec()));
-static SPARKLES_HANDLE: LazyLock<svg::Handle> =
-    LazyLock::new(|| svg::Handle::from_memory(SPARKLES.as_bytes().to_vec()));
 static SEND_CIRCLE_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(SEND_CIRCLE.as_bytes().to_vec()));
 
@@ -38,6 +36,7 @@ static SEND_CIRCLE_HANDLE: LazyLock<svg::Handle> =
 pub struct StartWorkspace {
     pub(crate) hovered_card: Option<usize>,
     pub(crate) ai_input_value: String,
+    pub(crate) ai_input_focused: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,6 +44,7 @@ pub enum StartWorkspaceMessage {
     CardHovered(Option<usize>),
     CardClicked(usize),
     InputFocused,
+    InputBlurred,
     AiInputChanged(String),
     AiInputSubmitted,
 }
@@ -224,203 +224,116 @@ impl StartWorkspace {
     }
 
     fn view_ai_input(&self) -> Element<'_, StartWorkspaceMessage> {
-        let banner = self.view_ai_banner_content();
-        let input = self.view_ai_text_input_content();
-        let toolbar = self.view_ai_toolbar();
+        let type_area = self.view_type_area();
 
-        // AI Input Panel stack: 140px container (Figma Node 2007-52033)
-        // Banner: 64px, Input: 48px (field), Toolbar: 44px
-        // Container clips overflow for visual fidelity
-        let content = column![banner, input, toolbar]
-            .spacing(0)
-            .width(Length::Fill);
+        let border_color = if self.ai_input_focused {
+            parse_color(ACCENT_FOCUS)
+        } else {
+            parse_color(BORDER_DEFAULT)
+        };
 
-        container(content)
-            .width(Length::Fixed(AI_INPUT_WIDTH as f32))
-            .height(Length::Fixed(140.0)) // Figma: 140px total (64px banner + 76px input area)
-            .style(|_theme: &Theme| container::Style {
+        container(type_area)
+            .width(Length::Fixed(AI_INPUT_WIDTH))
+            .height(Length::Fixed(AI_TYPE_AREA_HEIGHT))
+            .style(move |_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
                 border: Border {
-                    radius: AI_INPUT_RADIUS.into(),
+                    radius: RADIUS_12.into(),
                     width: 1.0,
-                    color: parse_color(BORDER_DEFAULT),
+                    color: border_color,
                 },
                 ..Default::default()
             })
             .into()
     }
 
-    fn view_ai_toolbar(&self) -> Element<'_, StartWorkspaceMessage> {
+    fn view_type_area(&self) -> Element<'_, StartWorkspaceMessage> {
+        let attach_button = self.view_attach_button();
+        let input_field = self.view_text_input();
+        let send_button = self.view_send_button();
+
+        let content = row![
+            attach_button,
+            input_field,
+            Space::new().width(Length::Fixed(SPACE_8)),
+            send_button,
+        ]
+        .spacing(SPACE_4)
+        .align_y(Alignment::Center);
+
+        container(content)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .padding(iced::Padding::new(SPACE_16 as f32))
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_attach_button(&self) -> Element<'_, StartWorkspaceMessage> {
         let attach_svg = svg::Svg::new(PAPERCLIP_HANDLE.clone())
-            .width(Length::Fixed(14.0))
-            .height(Length::Fixed(14.0))
+            .width(Length::Fixed(AI_ICON_SIZE))
+            .height(Length::Fixed(AI_ICON_SIZE))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
-        let attach_button = button(attach_svg)
+        button(attach_svg)
             .padding(0)
-            .width(Length::Fixed(28.0))
-            .height(Length::Fixed(28.0))
+            .width(Length::Fixed(AI_BUTTON_ICON_SIZE))
+            .height(Length::Fixed(AI_BUTTON_ICON_SIZE))
             .style(|_theme: &Theme, _status: button::Status| button::Style {
-                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                background: Some(Background::Color(Color::TRANSPARENT)),
                 border: Border {
-                    radius: 8.0.into(),
+                    radius: RADIUS_8.into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
                 ..Default::default()
-            });
+            })
+            .into()
+    }
 
-        let build_btn = text("Build ▾")
-            .font(FONT_FIGTREE)
-            .size(12)
-            .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(TEXT_SECONDARY)),
-            });
-
-        let sparkles_svg = svg::Svg::new(SPARKLES_HANDLE.clone())
-            .width(Length::Fixed(12.0))
-            .height(Length::Fixed(12.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(ACCENT_PURPLE)),
-            });
-
-        let model = text("Gemini 2.0 Flash Thinking")
-            .font(FONT_FIGTREE)
-            .size(11)
-            .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(TEXT_SECONDARY)),
-            });
-
+    fn view_send_button(&self) -> Element<'_, StartWorkspaceMessage> {
         let send_svg = svg::Svg::new(SEND_CIRCLE_HANDLE.clone())
-            .width(Length::Fixed(18.0))
-            .height(Length::Fixed(18.0))
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(TEXT_SECONDARY)),
+                color: Some(parse_color(TEXT_PRIMARY)),
             });
 
-        let send_button = button(send_svg)
+        button(send_svg)
             .on_press(StartWorkspaceMessage::AiInputSubmitted)
             .padding(0)
-            .width(Length::Fixed(28.0))
-            .height(Length::Fixed(28.0))
+            .width(Length::Fixed(AI_BUTTON_ICON_SIZE))
+            .height(Length::Fixed(AI_BUTTON_ICON_SIZE))
             .style(|_theme: &Theme, _status: button::Status| button::Style {
                 background: Some(Background::Color(parse_color(BORDER_DROPDOWN))),
                 border: Border {
-                    radius: 14.0.into(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            });
-
-        let toolbar_content = row![
-            attach_button,
-            Space::new().width(Length::Fill),
-            build_btn,
-            Space::new().width(4.0),
-            sparkles_svg,
-            Space::new().width(4.0),
-            model,
-            Space::new().width(SPACE_8),
-            send_button,
-        ]
-        .spacing(0.0)
-        .align_y(Alignment::Center);
-
-        container(toolbar_content)
-            .width(Length::Fixed(AI_TEXT_INPUT_WIDTH as f32))
-            .height(Length::Fixed(44.0))
-            .padding([10, 16])
-            .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(parse_color(BG_SURFACE))),
-                border: Border {
-                    radius: 0.0.into(),
+                    radius: (AI_BUTTON_ICON_SIZE / 2.0).into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
                 ..Default::default()
             })
-            .align_x(iced::alignment::Horizontal::Left)
-            .align_y(iced::alignment::Vertical::Center)
             .into()
     }
 
-    fn view_ai_banner_content(&self) -> Element<'_, StartWorkspaceMessage> {
-        let banner_text = text("Get access to all powerful AI models with")
-            .font(FONT_FIGTREE)
-            .size(14)
-            .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(TEXT_TERTIARY)),
-            });
+    fn view_text_input(&self) -> Element<'_, StartWorkspaceMessage> {
+        let placeholder = if self.ai_input_focused {
+            "Start typing..."
+        } else {
+            "Send a prompt or run a command..."
+        };
 
-        let pro_badge = text("PRO")
-            .font(FONT_FIGTREE)
-            .size(10)
-            .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(PRO_TEXT_DARK)),
-            });
-
-        let badge_container = container(pro_badge)
-            .width(Length::Fixed(PRO_BADGE_WIDTH as f32))
-            .height(Length::Fixed(PRO_BADGE_HEIGHT as f32))
-            .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(parse_color(ACCENT_YELLOW))),
-                border: Border {
-                    radius: PRO_BADGE_RADIUS.into(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            })
-            .align_x(iced::alignment::Horizontal::Center)
-            .align_y(iced::alignment::Vertical::Center);
-
-        let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
-            .width(Length::Fixed(14.0))
-            .height(Length::Fixed(14.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(TEXT_SECONDARY)),
-            });
-
-        let content = row![
-            banner_text,
-            badge_container,
-            Space::new().width(Length::Fill),
-            chevron_svg
-        ]
-        .spacing(SPACE_8)
-        .align_y(Alignment::Center);
-
-        // Accent banner uses BORDER_DEFAULT (#2e2e31) for two-tone effect
-        container(content)
-            .width(Length::Fixed(AI_BANNER_WIDTH as f32))
-            .height(Length::Fixed(AI_BANNER_HEIGHT as f32))
-            .padding(iced::Padding::new(SPACE_16 as f32).bottom(SPACE_16 as f32 + SPACE_16 as f32))
-            .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(parse_color(BORDER_DEFAULT))),
-                border: Border {
-                    radius: iced::border::Radius::default().top(12.0),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            })
-            .align_x(iced::alignment::Horizontal::Left)
-            .align_y(iced::alignment::Vertical::Center)
-            .into()
-    }
-
-    fn view_ai_text_input_content(&self) -> Element<'_, StartWorkspaceMessage> {
-        let input = text_input("Send a prompt or run a command...", &self.ai_input_value)
+        text_input(placeholder, &self.ai_input_value)
             .font(FONT_FIGTREE)
             .size(14)
             .on_input(StartWorkspaceMessage::AiInputChanged)
             .on_submit(StartWorkspaceMessage::AiInputSubmitted)
+            .width(Length::Fill)
             .style(
                 |_theme: &Theme, _status: text_input::Status| text_input::Style {
-                    background: Background::Color(parse_color(BG_SURFACE)),
+                    background: Background::Color(Color::TRANSPARENT),
                     border: Border {
                         radius: 0.0.into(),
                         width: 0.0,
@@ -431,23 +344,7 @@ impl StartWorkspace {
                     value: parse_color(TEXT_PRIMARY),
                     selection: parse_color(SELECTION_BG),
                 },
-            );
-
-        container(input)
-            .width(Length::Fill)
-            .height(Length::Fixed(48.0))
-            .padding([8.0, SPACE_16])
-            .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(parse_color(BG_SURFACE))),
-                border: Border {
-                    radius: 0.0.into(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            })
-            .align_x(iced::alignment::Horizontal::Left)
-            .align_y(iced::alignment::Vertical::Top)
+            )
             .into()
     }
 }
