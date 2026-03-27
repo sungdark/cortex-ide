@@ -3,7 +3,8 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::header::{
-    CHEVRON_DOWN, CLOSE_16, COPY_16, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MINIMIZE_16,
+    CHEVRON_DOWN, CLOSE_PNG, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MAXIMIZE_PNG,
+    MINIMIZE_PNG,
 };
 use crate::icons::CORTEX_LOGO;
 use crate::theme::tokens::{
@@ -273,8 +274,8 @@ impl StartHeader {
 
     fn view_logo(&self) -> Element<'_, StartHeaderMessage> {
         let logo_img = image(image::Handle::from_bytes(CORTEX_LOGO.to_vec()))
-            .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0));
+            .width(Length::Fixed(20.0))
+            .height(Length::Fixed(20.0));
 
         container(logo_img)
             .width(Length::Fixed(LOGO_SIZE as f32))
@@ -423,27 +424,17 @@ impl StartHeader {
     }
 
     fn view_window_controls(&self) -> Element<'_, StartHeaderMessage> {
-        let minimize_icon =
-            svg::Svg::new(svg::Handle::from_memory(MINIMIZE_16.as_bytes().to_vec()))
-                .width(Length::Fixed(16.0))
-                .height(Length::Fixed(16.0))
-                .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                    color: Some(parse_color(ICON_ACTION)),
-                });
-
-        let maximize_icon = svg::Svg::new(svg::Handle::from_memory(COPY_16.as_bytes().to_vec()))
+        let minimize_icon = image(image::Handle::from_bytes(MINIMIZE_PNG.to_vec()))
             .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(ICON_ACTION)),
-            });
+            .height(Length::Fixed(16.0));
 
-        let close_icon = svg::Svg::new(svg::Handle::from_memory(CLOSE_16.as_bytes().to_vec()))
+        let maximize_icon = image(image::Handle::from_bytes(MAXIMIZE_PNG.to_vec()))
             .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(ICON_ACTION)),
-            });
+            .height(Length::Fixed(16.0));
+
+        let close_icon = image(image::Handle::from_bytes(CLOSE_PNG.to_vec()))
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0));
 
         row![
             button(minimize_icon)

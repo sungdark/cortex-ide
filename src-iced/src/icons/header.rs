@@ -39,6 +39,19 @@ pub const COPY_16: &str = include_str!("../../assets/icons/header/copy-16.svg");
 pub const CLOSE_16: &str = include_str!("../../assets/icons/header/close-16.svg");
 
 // ============================================================================
+// PNG WINDOW CONTROL ICONS (from Figma)
+// ============================================================================
+
+/// Minimize icon (PNG from Figma)
+pub const MINIMIZE_PNG: &[u8] = include_bytes!("../../assets/icons/header/minimize.png");
+
+/// Maximize icon (PNG from Figma)
+pub const MAXIMIZE_PNG: &[u8] = include_bytes!("../../assets/icons/header/maximize.png");
+
+/// Close icon (PNG from Figma)
+pub const CLOSE_PNG: &[u8] = include_bytes!("../../assets/icons/header/close.png");
+
+// ============================================================================
 // LAYOUT TOGGLE ICONS (16x16)
 // ============================================================================
 
