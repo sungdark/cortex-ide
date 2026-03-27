@@ -1,7 +1,8 @@
 //! Git Panel - Unified Git status and commit interface
 
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_PRIMARY, RADIUS_8, SPACE_4, SPACE_8, SPACE_12, SPACE_16, parse_color,
+    parse_color, ACCENT_LIME, BG_PRIMARY, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, SPACE_4,
+    SPACE_8,
 };
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::git::{
@@ -289,12 +290,12 @@ impl GitPanel {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(Background::Color(Color::from_rgb8(0x14, 0x14, 0x15))),
+                background: Some(Background::Color(parse_color(BG_PRIMARY))),
                 text_color: None,
                 border: Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
-                    color: Color::from_rgb8(0x2E, 0x2F, 0x31),
+                    color: parse_color(BORDER_DEFAULT),
                 },
                 shadow: Default::default(),
                 snap: true,

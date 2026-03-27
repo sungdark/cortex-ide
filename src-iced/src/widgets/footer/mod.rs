@@ -14,9 +14,9 @@
 //! - Padding: 8px (`tokens::SPACE_8`)
 //! - Height: 32px (hug content)
 
-use crate::theme::tokens;
+use crate::theme::tokens::{self, parse_color};
 use iced::widget::{button, container, row, text};
-use iced::{Alignment, Background, Border, Color, Element, Length, Theme, theme};
+use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Footer variant state
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -136,13 +136,13 @@ impl Footer {
         .style(move |_theme: &Theme, _status: button::Status| {
             if is_active {
                 button::Style {
-                    background: Some(Background::Color(Color::from_rgb8(0x1C, 0x1C, 0x1D))),
+                    background: Some(Background::Color(parse_color(tokens::BG_SURFACE))),
                     border: Border {
                         radius: tokens::RADIUS_8.into(),
                         width: 1.0,
-                        color: Color::from_rgb8(0x2E, 0x2E, 0x31),
+                        color: parse_color(tokens::BORDER_DEFAULT),
                     },
-                    text_color: Color::from_rgb8(0xFC, 0xFC, 0xFC),
+                    text_color: parse_color(tokens::TEXT_PRIMARY),
                     ..Default::default()
                 }
             } else {
@@ -153,7 +153,7 @@ impl Footer {
                         width: 0.0,
                         color: Color::TRANSPARENT,
                     },
-                    text_color: Color::from_rgb8(0x8C, 0x8D, 0x8F),
+                    text_color: parse_color(tokens::TEXT_SECONDARY),
                     ..Default::default()
                 }
             }
@@ -172,13 +172,13 @@ impl Footer {
             .flat_map(|(i, item)| {
                 let text_elem = text(*item)
                     .size(tokens::FONT_SIZE_BODY)
-                    .color(Color::from_rgb8(0x8C, 0x8D, 0x8F));
+                    .color(parse_color(tokens::TEXT_SECONDARY));
 
                 if i < breadcrumb_items.len() - 1 {
                     // Add chevron after all but last item
                     let chevron = text(">")
                         .size(tokens::FONT_SIZE_BODY)
-                        .color(Color::from_rgb8(0xFF, 0xFF, 0xFF));
+                        .color(parse_color(tokens::TEXT_PRIMARY));
 
                     vec![text_elem.into(), chevron.into()]
                 } else {
@@ -203,7 +203,7 @@ impl Footer {
                     .height(Length::Fixed(tokens::INNER_ICON_SIZE as f32)),
                 text("Code Navigation Help")
                     .size(tokens::FONT_SIZE_BODY)
-                    .color(Color::from_rgb8(0xFC, 0xFC, 0xFC)),
+                    .color(parse_color(tokens::TEXT_PRIMARY)),
             )
             .spacing(tokens::SPACE_4)
             .align_y(Alignment::Center),
@@ -225,7 +225,7 @@ impl Footer {
 
 /// Footer widget dimensions matching Figma specs
 pub mod dimensions {
-    use crate::theme::tokens;
+    use crate::theme::tokens::{self, parse_color};
 
     /// Gap between footer sections (40px)
     pub const SECTION_GAP: f32 = tokens::SPACE_40;

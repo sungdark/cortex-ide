@@ -5,7 +5,8 @@
 //! Width: 1543px (fill within main panel)
 
 use crate::theme::tokens::{
-    ICON_ACTION, LOGO_SIZE, RADIUS_12, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_20, SPACE_44,
+    parse_color, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_12, RADIUS_6, SPACE_12, SPACE_16,
+    SPACE_20, SPACE_4, SPACE_44, SPACE_8,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
@@ -156,9 +157,9 @@ impl Header {
         container(toggle_text)
             .padding([SPACE_4, SPACE_8])
             .style(|_theme: &Theme| container::Style {
-                background: Some(Background::Color(Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0))),
+                background: Some(Background::Color(parse_color(BG_SEGMENT))),
                 border: Border {
-                    radius: 6.0.into(),
+                    radius: RADIUS_6.into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },

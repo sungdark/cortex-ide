@@ -1,5 +1,6 @@
 //! Focus indicator widget for accessibility
 
+use crate::theme::tokens::{parse_color, ACCENT_LIME};
 use crate::theme::{CortexTheme, ThemeColors};
 use iced::widget::container;
 use iced::{Border, Color, Element, Length};
@@ -80,7 +81,7 @@ impl FocusRing {
     pub fn new() -> Self {
         Self {
             style: FocusRingStyle::Solid,
-            color: Color::from_rgb8(0xB1, 0xFF, 0x22),
+            color: parse_color(ACCENT_LIME),
             visible: false,
             offset: 2.0,
             priority: FocusPriority::Normal,

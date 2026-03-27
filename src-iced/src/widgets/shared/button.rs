@@ -10,7 +10,7 @@
 
 use crate::theme::tokens::{
     ACCENT_BLUE, ACCENT_LIME, BG_PRIMARY, BORDER_DEFAULT, ICON_BUTTON_SIZE, INNER_ICON_SIZE,
-    RADIUS_8, RADIUS_12, SIDEBAR_ITEM_SIZE, SPACE_8, SPACE_16, TEXT_PRIMARY, TEXT_SECONDARY,
+    RADIUS_12, RADIUS_8, SIDEBAR_ITEM_SIZE, SPACE_16, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, container, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
