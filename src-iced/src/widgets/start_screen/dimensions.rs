@@ -2,6 +2,40 @@
 //!
 //! All values extracted directly from Figma design-system.md spec.
 //! Canvas size: 1440px × 900px (Desktop)
+//!
+//! ## Dimension Strategy: Fixed vs Flexible
+//!
+//! This module defines two categories of dimensions:
+//!
+//! ### Fixed Dimensions (Visual Design Constants)
+//!
+//! These values are **absolute** and must remain fixed for pixel-perfect fidelity:
+//! - `CARD_WIDTH`, `CARD_HEIGHT` — Action card sizes (220×32px)
+//! - `BUTTON_SIZES` — All button dimensions (`TAB_BUTTON_*`, `SIDEBAR_BUTTON_SIZE`, etc.)
+//! - `PADDING_*`, `GAP_*`, `RADIUS_*` — Spacing and border radius values
+//! - `AI_INPUT_HEIGHT`, `AI_BANNER_HEIGHT` — AI panel component heights
+//! - `PRO_BADGE_*` — Badge dimensions
+//! - `FOOTER_BUTTON_SIZE` — Footer control sizes
+//!
+//! These constants represent visual design decisions from Figma and should not
+//! be changed without updating the design system.
+//!
+//! ### Flexible Dimensions (Layout References)
+//!
+//! These are **reference values** for a 1440×900 canvas and can be overridden
+//! by `iced::Length::Fill` or computed at runtime:
+//!
+//! - `SCREEN_WIDTH` (1440), `SCREEN_HEIGHT` (900) — Design canvas basis
+//! - `WORKSPACE_WIDTH` — Reference: 1384px, calculated as:
+//!   `SCREEN_WIDTH - SIDEBAR_WIDTH - WORKSPACE_GAP*2`
+//!   (1440 - 40 - 8 - 8 = 1384)
+//! - `WORKSPACE_HEIGHT` — Reference: 804px, calculated as:
+//!   `SCREEN_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT`
+//!   (900 - 48 - 48 = 804)
+//!
+//! **Implementation Note:** In actual layout, use `Length::Fill` for workspace
+//! dimensions rather than these constants, allowing the layout to adapt to
+//! different window sizes while maintaining the fixed visual elements.
 
 // ============================================================================
 // SCREEN DIMENSIONS
@@ -78,12 +112,27 @@ pub const SIDEBAR_PADDING: u16 = 4;
 
 // ============================================================================
 // WORKSPACE DIMENSIONS
+//
+// CALCULATION NOTES:
+// ------------------
+// WORKSPACE_WIDTH is derived from screen layout:
+//   SCREEN_WIDTH - SIDEBAR_WIDTH - left_gap - right_gap
+//   1440 - 40 - 8 - 8 = 1384px
+//
+// WORKSPACE_HEIGHT is derived from vertical layout:
+//   SCREEN_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT
+//   900 - 48 - 48 = 804px
+//
+// In runtime layouts, prefer Length::Fill over these constants
+// to allow responsive window resizing.
 // ============================================================================
 
-/// Workspace width (1384px from Figma spec line 1479)
+/// Workspace width (1384px from Figma spec line 1479).
+/// NOTE: Reference value. Use `Length::Fill` in layouts for responsive sizing.
 pub const WORKSPACE_WIDTH: u16 = 1384;
 
-/// Workspace height (804px from Figma spec line 1479)
+/// Workspace height (804px from Figma spec line 1479).
+/// NOTE: Reference value. Use `Length::Fill` in layouts for responsive sizing.
 pub const WORKSPACE_HEIGHT: u16 = 804;
 
 /// Workspace gap between elements (10px from Figma spec line 1481)

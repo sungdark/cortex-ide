@@ -12,7 +12,7 @@ use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 #[derive(Debug, Clone, Default)]
 pub struct StartSidebar {
-    selected_index: Option<usize>,
+    pub(crate) selected_index: Option<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,7 +80,7 @@ impl StartSidebar {
         self
     }
 
-    pub fn view<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+    pub fn view(&self) -> Element<'_, StartSidebarMessage> {
         let mut buttons = column![]
             .spacing(SIDEBAR_BUTTON_GAP)
             .align_x(Alignment::Center);
@@ -122,12 +122,12 @@ impl StartSidebar {
             .into()
     }
 
-    fn view_button<Message: Clone + 'static>(
+    fn view_button(
         &self,
         btn: &SidebarButton,
-        _index: usize,
+        index: usize,
         is_selected: bool,
-    ) -> Element<'_, Message> {
+    ) -> Element<'_, StartSidebarMessage> {
         let icon_color = if is_selected {
             parse_color(ICON_SELECTED)
         } else {
@@ -162,6 +162,7 @@ impl StartSidebar {
             .padding(0)
             .width(Length::Fixed(SIDEBAR_BUTTON_SIZE as f32))
             .height(Length::Fixed(SIDEBAR_BUTTON_SIZE as f32))
+            .on_press(StartSidebarMessage::ButtonClicked(index))
             .into()
     }
 }
@@ -217,7 +218,7 @@ mod tests {
     #[test]
     fn sidebar_view_produces_element() {
         let sidebar = StartSidebar::new();
-        let _view: Element<'_, ()> = sidebar.view();
+        let _view: Element<'_, StartSidebarMessage> = sidebar.view();
     }
 
     #[test]

@@ -7,8 +7,8 @@ use crate::icons::header::{
 };
 use crate::icons::sidebar::HOME;
 use crate::theme::tokens::{
-    BG_SURFACE, BORDER_DEFAULT, ICON_ACTION, ICON_DEFAULT, RADIUS_12, RADIUS_4, RADIUS_8, SPACE_12,
-    SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
+    BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, ICON_ACTION, ICON_DEFAULT, RADIUS_12, RADIUS_4,
+    RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 use iced::widget::{button, container, mouse_area, row, svg, text};
@@ -28,8 +28,16 @@ const MENU_ITEMS: [&str; 10] = [
     "Help",
 ];
 
+/// Layout toggle icons in order
+const LAYOUT_ICONS: [&str; 3] = [LAYOUT_PANEL, LAYOUT_SPLIT, LAYOUT_FULLSCREEN];
+
 #[derive(Debug, Clone, Default)]
-pub struct StartHeader {}
+pub struct StartHeader {
+    /// Currently hovered menu item index
+    hovered_menu: Option<usize>,
+    /// Currently hovered layout button index
+    hovered_layout: Option<usize>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StartHeaderMessage {
@@ -41,11 +49,34 @@ pub enum StartHeaderMessage {
     MaximizeClicked,
     CloseClicked,
     DragWindow,
+    MenuHovered(usize),
+    MenuUnhovered,
+    LayoutToggled(usize),
+    LayoutHovered(usize),
+    LayoutUnhovered,
 }
 
 impl StartHeader {
     pub fn new() -> Self {
-        Self {}
+        Self::default()
+    }
+
+    pub fn update(&mut self, message: StartHeaderMessage) {
+        match message {
+            StartHeaderMessage::MenuHovered(index) => {
+                self.hovered_menu = Some(index);
+            }
+            StartHeaderMessage::MenuUnhovered => {
+                self.hovered_menu = None;
+            }
+            StartHeaderMessage::LayoutHovered(index) => {
+                self.hovered_layout = Some(index);
+            }
+            StartHeaderMessage::LayoutUnhovered => {
+                self.hovered_layout = None;
+            }
+            _ => {}
+        }
     }
 
     pub fn view(&self) -> Element<'_, StartHeaderMessage> {
@@ -78,7 +109,9 @@ impl StartHeader {
     fn view_menu_bar(&self) -> Element<'_, StartHeaderMessage> {
         let mut menu_row = row![].spacing(SPACE_4).align_y(Alignment::Center);
 
-        for menu_item in MENU_ITEMS.iter() {
+        for (index, menu_item) in MENU_ITEMS.iter().enumerate() {
+            let is_hovered = self.hovered_menu == Some(index);
+
             let item_text = text(*menu_item)
                 .font(FONT_FIGTREE)
                 .size(13)
@@ -88,8 +121,12 @@ impl StartHeader {
 
             let item_container = container(item_text)
                 .padding([MENU_ITEM_PADDING_V as f32, MENU_ITEM_PADDING_H as f32])
-                .style(|_theme: &Theme| container::Style {
-                    background: None,
+                .style(move |_theme: &Theme| container::Style {
+                    background: if is_hovered {
+                        Some(Background::Color(parse_color(BG_ELEVATED)))
+                    } else {
+                        None
+                    },
                     border: Border {
                         radius: 4.0.into(),
                         width: 0.0,
@@ -100,7 +137,11 @@ impl StartHeader {
                 .align_x(iced::alignment::Horizontal::Center)
                 .align_y(iced::alignment::Vertical::Center);
 
-            menu_row = menu_row.push(item_container);
+            let menu_element = mouse_area(item_container)
+                .on_enter(StartHeaderMessage::MenuHovered(index))
+                .on_exit(StartHeaderMessage::MenuUnhovered);
+
+            menu_row = menu_row.push(menu_element);
         }
 
         menu_row.into()
@@ -211,29 +252,37 @@ impl StartHeader {
     }
 
     fn view_layout_toggles(&self) -> Element<'_, StartHeaderMessage> {
-        let panel_btn = self.view_layout_button(LAYOUT_PANEL);
-        let split_btn = self.view_layout_button(LAYOUT_SPLIT);
-        let fullscreen_btn = self.view_layout_button(LAYOUT_FULLSCREEN);
+        let mut toggle_row = row![].spacing(SPACE_4).align_y(Alignment::Center);
 
-        row![panel_btn, split_btn, fullscreen_btn]
-            .spacing(SPACE_4)
-            .align_y(Alignment::Center)
-            .into()
+        for (index, _icon) in LAYOUT_ICONS.iter().enumerate() {
+            let toggle_btn = self.view_layout_button(index);
+            toggle_row = toggle_row.push(toggle_btn);
+        }
+
+        toggle_row.into()
     }
 
-    fn view_layout_button(&self, icon_svg: &'static str) -> Element<'_, StartHeaderMessage> {
-        let icon = svg::Svg::new(svg::Handle::from_memory(icon_svg.as_bytes().to_vec()))
-            .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0))
-            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(ICON_DEFAULT)),
-            });
+    fn view_layout_button(&self, index: usize) -> Element<'_, StartHeaderMessage> {
+        let is_hovered = self.hovered_layout == Some(index);
 
-        container(icon)
+        let icon = svg::Svg::new(svg::Handle::from_memory(
+            LAYOUT_ICONS[index].as_bytes().to_vec(),
+        ))
+        .width(Length::Fixed(16.0))
+        .height(Length::Fixed(16.0))
+        .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+            color: Some(parse_color(ICON_DEFAULT)),
+        });
+
+        let icon_container = container(icon)
             .width(Length::Fixed(20.0))
             .height(Length::Fixed(20.0))
-            .style(|_theme: &Theme| container::Style {
-                background: None,
+            .style(move |_theme: &Theme| container::Style {
+                background: if is_hovered {
+                    Some(Background::Color(parse_color(BG_ELEVATED)))
+                } else {
+                    None
+                },
                 border: Border {
                     radius: RADIUS_4.into(),
                     width: 0.0,
@@ -242,7 +291,12 @@ impl StartHeader {
                 ..Default::default()
             })
             .align_x(iced::alignment::Horizontal::Center)
-            .align_y(iced::alignment::Vertical::Center)
+            .align_y(iced::alignment::Vertical::Center);
+
+        mouse_area(icon_container)
+            .on_enter(StartHeaderMessage::LayoutHovered(index))
+            .on_exit(StartHeaderMessage::LayoutUnhovered)
+            .on_press(StartHeaderMessage::LayoutToggled(index))
             .into()
     }
 
@@ -361,5 +415,47 @@ mod tests {
     #[test]
     fn header_menu_item_count_is_10() {
         assert_eq!(MENU_ITEMS.len(), 10);
+    }
+
+    #[test]
+    fn layout_icons_count_is_3() {
+        assert_eq!(LAYOUT_ICONS.len(), 3);
+    }
+
+    #[test]
+    fn start_header_default_has_no_hover() {
+        let header = StartHeader::default();
+        assert_eq!(header.hovered_menu, None);
+        assert_eq!(header.hovered_layout, None);
+    }
+
+    #[test]
+    fn update_sets_hovered_menu() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(2));
+        assert_eq!(header.hovered_menu, Some(2));
+    }
+
+    #[test]
+    fn update_clears_hovered_menu() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(2));
+        header.update(StartHeaderMessage::MenuUnhovered);
+        assert_eq!(header.hovered_menu, None);
+    }
+
+    #[test]
+    fn update_sets_hovered_layout() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::LayoutHovered(1));
+        assert_eq!(header.hovered_layout, Some(1));
+    }
+
+    #[test]
+    fn update_clears_hovered_layout() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::LayoutHovered(1));
+        header.update(StartHeaderMessage::LayoutUnhovered);
+        assert_eq!(header.hovered_layout, None);
     }
 }

@@ -227,14 +227,15 @@ pub const MAIN_PANEL_OFFSET_Y: u16 = 75;
 // TYPOGRAPHY
 // ============================================================================
 
+// Using Figtree to match Figma design and start_screen components
 /// Font family for UI text
-pub const FONT_FAMILY: &str = "Inter";
+pub const FONT_FAMILY: &str = "Figtree";
 
 /// Font family for code
 pub const FONT_FAMILY_MONO: &str = "JetBrains Mono";
 
-/// Font family for alternative UI (Figtree)
-pub const FONT_FAMILY_ALT: &str = "Figtree";
+/// Font family for alternative UI (Inter is now fallback)
+pub const FONT_FAMILY_ALT: &str = "Inter";
 
 // Font sizes (in pixels)
 pub const FONT_SIZE_CAPTION: f32 = 12.0;
@@ -347,14 +348,14 @@ mod tests {
     /// Test typography values match Figma
     #[test]
     fn tokens_typography_match() {
-        assert_eq!(FONT_FAMILY, "Inter", "FONT_FAMILY must be Inter");
+        assert_eq!(FONT_FAMILY, "Figtree", "FONT_FAMILY must be Figtree");
         assert_eq!(
             FONT_FAMILY_MONO, "JetBrains Mono",
             "FONT_FAMILY_MONO must be JetBrains Mono"
         );
         assert_eq!(
-            FONT_FAMILY_ALT, "Figtree",
-            "FONT_FAMILY_ALT must be Figtree"
+            FONT_FAMILY_ALT, "Inter",
+            "FONT_FAMILY_ALT must be Inter"
         );
 
         assert_eq!(FONT_SIZE_CAPTION, 12.0, "FONT_SIZE_CAPTION must be 12px");

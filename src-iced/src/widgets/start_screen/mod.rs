@@ -9,7 +9,7 @@ pub mod header;
 pub mod sidebar;
 pub mod workspace;
 
-use crate::theme::tokens::{BG_PRIMARY, BORDER_HOVER, SPACE_8};
+use crate::theme::tokens::{BG_PRIMARY, SPACE_8};
 pub use dimensions::*;
 pub use footer::{StartFooter, StartFooterMessage};
 pub use header::{StartHeader, StartHeaderMessage};
@@ -17,7 +17,7 @@ pub use sidebar::{SidebarButton, StartSidebar, StartSidebarMessage};
 pub use workspace::{ActionCard, StartWorkspace, StartWorkspaceMessage};
 
 use iced::widget::{column, container, row};
-use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
+use iced::{Alignment, Background, Border, Color, Element, Length, Task, Theme};
 
 #[derive(Debug, Clone, Default)]
 pub struct StartScreen {
@@ -40,18 +40,81 @@ impl StartScreen {
         Self::default()
     }
 
+    /// Updates the start screen state based on the given message.
+    ///
+    /// Routes messages to child components and handles state changes
+    /// for sidebar selected index, workspace hovered card, and footer hovered button.
+    pub fn update(&mut self, message: StartScreenMessage) -> Task<StartScreenMessage> {
+        match message {
+            StartScreenMessage::Header(msg) => {
+                // Handle header messages (hover states, clicks)
+                // Header actions (minimize, maximize, close, drag) are handled by the parent app
+                let _ = msg; // Suppress unused variable warning
+                Task::none()
+            }
+            StartScreenMessage::Sidebar(msg) => {
+                // Handle sidebar messages (update selected_index)
+                match msg {
+                    StartSidebarMessage::ButtonClicked(index) => {
+                        self.sidebar = self.sidebar.clone().with_selected(Some(index));
+                    }
+                }
+                Task::none()
+            }
+            StartScreenMessage::Workspace(msg) => {
+                // Handle workspace messages (ai input, card hover)
+                match msg {
+                    StartWorkspaceMessage::CardClicked(index) => {
+                        // Card clicked - state change handled here
+                        // Future: trigger file open dialog
+                        let _ = index;
+                    }
+                    StartWorkspaceMessage::CardHovered(index) => {
+                        self.workspace = self.workspace.clone().with_hovered_card(index);
+                    }
+                    StartWorkspaceMessage::InputFocused => {
+                        // Input focused - no state change needed yet
+                    }
+                    StartWorkspaceMessage::AiInputChanged(value) => {
+                        self.workspace.ai_input_value = value;
+                    }
+                    StartWorkspaceMessage::AiInputSubmitted => {
+                        // Submit AI prompt - clear input after submission
+                        self.workspace.ai_input_value.clear();
+                    }
+                }
+                Task::none()
+            }
+            StartScreenMessage::Footer(msg) => {
+                // Handle footer messages (button hovers)
+                match msg {
+                    StartFooterMessage::ButtonHovered(index) => {
+                        self.footer = self.footer.clone().with_hovered_button(Some(index));
+                    }
+                    StartFooterMessage::ButtonExited => {
+                        self.footer = self.footer.clone().with_hovered_button(None);
+                    }
+                    StartFooterMessage::HelpClicked => {
+                        // Help button has hover background, no click action needed
+                    }
+                }
+                Task::none()
+            }
+        }
+    }
+
     pub fn view(&self) -> Element<'_, StartScreenMessage> {
         let header = self.header.view().map(StartScreenMessage::Header);
         let main_content = self.view_main();
-        let footer = self.footer.view();
+        let footer = self.footer.view().map(StartScreenMessage::Footer);
 
         let content = column![header, main_content, footer]
             .spacing(0)
             .align_x(Alignment::Center);
 
         container(content)
-            .width(Length::Fixed(SCREEN_WIDTH as f32))
-            .height(Length::Fixed(SCREEN_HEIGHT as f32))
+            .width(Length::Fill)
+            .height(Length::Fill)
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_PRIMARY))),
                 border: Border {
@@ -65,8 +128,8 @@ impl StartScreen {
     }
 
     fn view_main(&self) -> Element<'_, StartScreenMessage> {
-        let sidebar = self.sidebar.view();
-        let workspace = self.workspace.view();
+        let sidebar = self.sidebar.view().map(StartScreenMessage::Sidebar);
+        let workspace = self.workspace.view().map(StartScreenMessage::Workspace);
 
         // 8px gap between sidebar and workspace for floating effect
         let main_row = row![sidebar, workspace]
@@ -142,5 +205,44 @@ mod tests {
     #[test]
     fn action_card_count() {
         assert_eq!(ActionCard::all().len(), 3);
+    }
+
+    #[test]
+    fn update_sidebar_button_clicked() {
+        let mut screen = StartScreen::new();
+        let _ = screen.update(StartScreenMessage::Sidebar(StartSidebarMessage::ButtonClicked(2)));
+        assert_eq!(screen.sidebar.selected_index, Some(2));
+    }
+
+    #[test]
+    fn update_workspace_ai_input_changed() {
+        let mut screen = StartScreen::new();
+        let _ = screen.update(StartScreenMessage::Workspace(StartWorkspaceMessage::AiInputChanged(
+            "Hello, AI!".to_string(),
+        )));
+        assert_eq!(screen.workspace.ai_input_value, "Hello, AI!");
+    }
+
+    #[test]
+    fn update_workspace_ai_input_submitted() {
+        let mut screen = StartScreen::new();
+        screen.workspace.ai_input_value = "test input".to_string();
+        let _ = screen.update(StartScreenMessage::Workspace(StartWorkspaceMessage::AiInputSubmitted));
+        assert!(screen.workspace.ai_input_value.is_empty());
+    }
+
+    #[test]
+    fn update_footer_button_hovered() {
+        let mut screen = StartScreen::new();
+        let _ = screen.update(StartScreenMessage::Footer(StartFooterMessage::ButtonHovered(1)));
+        assert_eq!(screen.footer.hovered_button, Some(1));
+    }
+
+    #[test]
+    fn update_footer_button_exited() {
+        let mut screen = StartScreen::new();
+        screen.footer.hovered_button = Some(2);
+        let _ = screen.update(StartScreenMessage::Footer(StartFooterMessage::ButtonExited));
+        assert!(screen.footer.hovered_button.is_none());
     }
 }
