@@ -2,7 +2,7 @@
 //!
 //! Implements button variants from Figma design:
 //! - Primary: bg #B1FF22, text #141415, padding 8px 16px, radius 8px
-//! - Secondary: bg transparent, border #2E2E31, text #FCFCFC
+//! - Secondary: bg transparent, border #2E2F31, text #FCFCFC
 //! - Ghost: transparent, no border, subtle hover
 //! - Icon: 32×32px or 24×24px, radius 8px or 12px, centered icon
 //!
@@ -27,7 +27,7 @@ pub enum ButtonStyle {
 
     /// Secondary button with border.
     /// - Background: transparent
-    /// - Border: 1px #2E2E31
+    /// - Border: 1px #2E2F31
     /// - Text: #FCFCFC
     /// - Radius: 8px
     #[default]
@@ -395,7 +395,7 @@ mod tests {
 
     #[test]
     fn secondary_button_border_color_matches_figma() {
-        assert_eq!(BORDER_DEFAULT, "#2E2E31");
+        assert_eq!(BORDER_DEFAULT, "#2E2F31");
     }
 
     #[test]

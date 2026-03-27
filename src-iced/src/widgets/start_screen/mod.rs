@@ -9,7 +9,7 @@ pub mod header;
 pub mod sidebar;
 pub mod workspace;
 
-use crate::theme::tokens::{BG_PRIMARY, SPACE_8};
+use crate::theme::tokens::{parse_color, BG_PRIMARY, SPACE_8};
 pub use dimensions::*;
 pub use footer::{StartFooter, StartFooterMessage};
 pub use header::{StartHeader, StartHeaderMessage};
@@ -161,23 +161,6 @@ impl StartScreen {
             .height(Length::Fixed(WORKSPACE_HEIGHT as f32))
             .padding(iced::Padding::new(SPACE_8 as f32))
             .into()
-    }
-}
-
-fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
     }
 }
 

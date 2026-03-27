@@ -8,8 +8,8 @@ use crate::icons::header::{
 };
 use crate::icons::CORTEX_LOGO;
 use crate::theme::tokens::{
-    BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, ICON_ACTION, ICON_DEFAULT, RADIUS_12, RADIUS_4,
-    RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, HOVER_BG, ICON_DEFAULT, RADIUS_12,
+    RADIUS_4, RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 use iced::widget::{button, column, container, image, mouse_area, row, svg, text};
@@ -460,7 +460,7 @@ impl StartHeader {
                 .on_press(StartHeaderMessage::MinimizeClicked)
                 .style(|_theme: &Theme, status: button::Status| {
                     let bg = match status {
-                        button::Status::Hovered => parse_color("#3B3B3F"),
+                        button::Status::Hovered => parse_color(HOVER_BG),
                         _ => Color::TRANSPARENT,
                     };
                     button::Style {
@@ -475,7 +475,7 @@ impl StartHeader {
                 .on_press(StartHeaderMessage::MaximizeClicked)
                 .style(|_theme: &Theme, status: button::Status| {
                     let bg = match status {
-                        button::Status::Hovered => parse_color("#3B3B3F"),
+                        button::Status::Hovered => parse_color(HOVER_BG),
                         _ => Color::TRANSPARENT,
                     };
                     button::Style {
@@ -490,7 +490,7 @@ impl StartHeader {
                 .on_press(StartHeaderMessage::CloseClicked)
                 .style(|_theme: &Theme, status: button::Status| {
                     let bg = match status {
-                        button::Status::Hovered => parse_color("#3B3B3F"),
+                        button::Status::Hovered => parse_color(HOVER_BG),
                         _ => Color::TRANSPARENT,
                     };
                     button::Style {
@@ -504,23 +504,6 @@ impl StartHeader {
         ]
         .spacing(0)
         .into()
-    }
-}
-
-fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
     }
 }
 

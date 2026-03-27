@@ -3,8 +3,9 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, SPACE_16, SPACE_8, TEXT_PLACEHOLDER,
-    TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color, ACCENT_PURPLE, ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN,
+    BORDER_HOVER, PRO_TEXT_DARK, SELECTION_BG, SPACE_16, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY,
+    TEXT_SECONDARY, TEXT_TERTIARY,
 };
 
 use crate::icons::ai::{SEND_CIRCLE, SPARKLES};
@@ -210,8 +211,9 @@ impl StartWorkspace {
         let input = self.view_ai_text_input_content();
         let toolbar = self.view_ai_toolbar();
 
-        // Stack: banner + input + toolbar. Heights must add to AI_INPUT_HEIGHT (140px).
-        // Banner: 64px, Input: 36px, Toolbar: 40px = 140px total
+        // AI Input Panel stack: 140px container (Figma Node 2007-52033)
+        // Banner: 64px, Input: 48px (field), Toolbar: 44px
+        // Container clips overflow for visual fidelity
         let content = column![banner, input, toolbar]
             .spacing(0)
             .width(Length::Fill);
@@ -264,7 +266,7 @@ impl StartWorkspace {
             .width(Length::Fixed(12.0))
             .height(Length::Fixed(12.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(Color::parse("#A78BFA").unwrap_or(Color::WHITE)),
+                color: Some(parse_color(ACCENT_PURPLE)),
             });
 
         let model = text("Gemini 2.0 Flash Thinking")
@@ -287,7 +289,7 @@ impl StartWorkspace {
             .width(Length::Fixed(28.0))
             .height(Length::Fixed(28.0))
             .style(|_theme: &Theme, _status: button::Status| button::Style {
-                background: Some(Background::Color(parse_color("#4C4C4D"))),
+                background: Some(Background::Color(parse_color(BORDER_DROPDOWN))),
                 border: Border {
                     radius: 14.0.into(),
                     width: 0.0,
@@ -333,14 +335,14 @@ impl StartWorkspace {
             .font(FONT_FIGTREE)
             .size(14)
             .style(|_theme: &Theme| text::Style {
-                color: Some(Color::parse("#AFAFB1").unwrap_or(Color::WHITE)),
+                color: Some(parse_color(TEXT_TERTIARY)),
             });
 
         let pro_badge = text("PRO")
             .font(FONT_FIGTREE)
             .size(10)
             .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color("#1B1B1C")),
+                color: Some(parse_color(PRO_TEXT_DARK)),
             });
 
         let badge_container = container(pro_badge)
@@ -410,7 +412,7 @@ impl StartWorkspace {
                     icon: parse_color(TEXT_SECONDARY),
                     placeholder: parse_color(TEXT_PLACEHOLDER),
                     value: parse_color(TEXT_PRIMARY),
-                    selection: Color::parse("#264F78").unwrap_or(Color::BLACK),
+                    selection: parse_color(SELECTION_BG),
                 },
             );
 
@@ -430,23 +432,6 @@ impl StartWorkspace {
             .align_x(iced::alignment::Horizontal::Left)
             .align_y(iced::alignment::Vertical::Top)
             .into()
-    }
-}
-
-fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
     }
 }
 

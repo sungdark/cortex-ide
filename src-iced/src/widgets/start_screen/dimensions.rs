@@ -162,25 +162,23 @@ pub const CARD_PADDING_V: u16 = 8;
 /// Number of action cards (3 from Figma spec line 1805)
 pub const CARD_COUNT: usize = 3;
 
-// AI Input
-/// AI input width (684px from Figma spec line 1502)
+// AI Input Panel (Figma Node 2007-52033: 684x140px)
+/// AI input width (684px from Figma spec)
 pub const AI_INPUT_WIDTH: u16 = 684;
-/// AI input height (92px from Figma spec line 1502)
-pub const AI_INPUT_HEIGHT: u16 = 92;
-/// AI input border radius (12px from Figma spec line 1535)
+/// AI input total height (140px from Figma spec - Node 2007-52033)
+pub const AI_INPUT_HEIGHT: u16 = 140;
+/// AI input border radius (12px from Figma spec)
 pub const AI_INPUT_RADIUS: f32 = 12.0;
 
-// AI Banner (top part of AI input)
-/// AI banner width (684px from Figma spec line 1524)
+// AI Banner (top part of AI input - Accent Banner Node 2007-52029)
+/// AI banner width (684px from Figma spec)
 pub const AI_BANNER_WIDTH: u16 = 684;
-/// AI banner height (64px from Figma spec line 1524)
+/// AI banner height (64px from Figma spec - Node 2007-52029)
 pub const AI_BANNER_HEIGHT: u16 = 64;
 
-// AI Text Input (bottom part of AI input)
-/// AI text input width (684px from Figma spec line 1629)
+// AI Text Input Area (input field + toolbar = 76px total)
+/// AI input field area width (684px from Figma spec)
 pub const AI_TEXT_INPUT_WIDTH: u16 = 684;
-/// AI text input height (92px from Figma spec line 1629)
-pub const AI_TEXT_INPUT_HEIGHT: u16 = 92;
 
 // PRO Badge
 /// PRO badge width (32px from Figma spec line 1576)
@@ -275,11 +273,17 @@ mod tests {
     #[test]
     fn ai_input_dimensions_match_figma() {
         assert_eq!(AI_INPUT_WIDTH, 684, "AI input width must be 684px");
-        assert_eq!(AI_INPUT_HEIGHT, 92, "AI input height must be 92px");
-        assert_eq!(AI_BANNER_HEIGHT, 64, "AI banner height must be 64px");
         assert_eq!(
-            AI_TEXT_INPUT_HEIGHT, 92,
-            "AI text input height must be 92px"
+            AI_INPUT_HEIGHT, 140,
+            "AI input height must be 140px (Figma Node 2007-52033)"
+        );
+        assert_eq!(
+            AI_BANNER_HEIGHT, 64,
+            "AI banner height must be 64px (Figma Node 2007-52029)"
+        );
+        assert_eq!(
+            AI_TEXT_INPUT_WIDTH, 684,
+            "AI text input width must be 684px"
         );
     }
 

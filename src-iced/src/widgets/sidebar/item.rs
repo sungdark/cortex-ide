@@ -5,7 +5,7 @@
 //! - Border radius: 8px (RADIUS_8)
 //! - States: Default (transparent), Hover (#252528), Selected (#252528)
 //! - Icon: 20×20px centered (ICON_SIZE)
-//! - Icon color: #8C8C8F (default/hover), #FCFCFC (selected)
+//! - Icon color: #8C8D8F (default/hover), #FCFCFC (selected)
 
 use crate::icons::sidebar;
 use crate::theme::tokens::{
@@ -24,8 +24,8 @@ use iced::{Element, Length, Theme};
 ///
 /// | State      | Background  | Icon Color |
 /// |------------|-------------|------------|
-/// | Default    | transparent | #8C8C8F    |
-/// | Hover      | #252528     | #8C8C8F    |
+/// | Default    | transparent | #8C8D8F    |
+/// | Hover      | #252528     | #8C8D8F    |
 /// | Selected   | #252528     | #FCFCFC    |
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SidebarItemState {
@@ -290,12 +290,12 @@ mod tests {
         assert_eq!(BG_ELEVATED, "#252528", "BG_ELEVATED must be #252528");
     }
 
-    /// Test icon default color: #8C8C8F.
+    /// Test icon default color: #8C8D8F.
     #[test]
     fn default_icon_color_matches_figma() {
         assert_eq!(
-            TEXT_SECONDARY, "#8C8C8F",
-            "Icon default color must be #8C8C8F"
+            TEXT_SECONDARY, "#8C8D8F",
+            "Icon default color must be #8C8D8F"
         );
     }
 

@@ -3,7 +3,9 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, TERMINAL};
-use crate::theme::tokens::{BG_ELEVATED, RADIUS_8, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY};
+use crate::theme::tokens::{
+    parse_color, BG_ELEVATED, RADIUS_8, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
+};
 
 use iced::widget::{container, mouse_area, row, svg, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -199,23 +201,6 @@ impl StartFooter {
             .on_enter(StartFooterMessage::ButtonHovered(HELP_BUTTON_INDEX))
             .on_exit(StartFooterMessage::ButtonExited)
             .into()
-    }
-}
-
-fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
     }
 }
 

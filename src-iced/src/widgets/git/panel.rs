@@ -418,8 +418,8 @@ mod tests {
         assert_eq!(BG_SURFACE, "#1C1C1D", "Surface must match Figma");
         assert_eq!(BG_ELEVATED, "#252528", "Elevated must match Figma");
         assert_eq!(TEXT_PRIMARY, "#FCFCFC", "Primary text must match Figma");
-        assert_eq!(TEXT_SECONDARY, "#8C8C8F", "Secondary text must match Figma");
-        assert_eq!(BORDER_DEFAULT, "#2E2E31", "Border must match Figma");
+        assert_eq!(TEXT_SECONDARY, "#8C8D8F", "Secondary text must match Figma");
+        assert_eq!(BORDER_DEFAULT, "#2E2F31", "Border must match Figma");
         assert_eq!(
             ACCENT_LIME, "#B1FF22",
             "Commit button accent must be #B1FF22"

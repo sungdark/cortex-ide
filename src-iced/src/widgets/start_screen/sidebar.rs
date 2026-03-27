@@ -4,7 +4,7 @@ use super::dimensions::*;
 use crate::icons::sidebar::{
     ACCOUNT, AI, DEBUG, EXPLORER, EXTENSIONS, FEEDBACK, GIT, HELP, SEARCH, SETTINGS, TERMINAL,
 };
-use crate::theme::tokens::{BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8};
+use crate::theme::tokens::{parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8};
 use iced::widget::{button, column, container, image};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
@@ -148,23 +148,6 @@ impl StartSidebar {
             .height(Length::Fixed(SIDEBAR_BUTTON_SIZE as f32))
             .on_press(StartSidebarMessage::ButtonClicked(index))
             .into()
-    }
-}
-
-fn parse_color(hex: &str) -> Color {
-    match Color::parse(hex) {
-        Some(color) => color,
-        None => {
-            let hex = hex.strip_prefix('#').unwrap_or(hex);
-            if hex.len() >= 6 {
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-                Color::from_rgb8(r, g, b)
-            } else {
-                Color::WHITE
-            }
-        }
     }
 }
 

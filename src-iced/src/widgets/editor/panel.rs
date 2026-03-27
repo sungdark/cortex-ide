@@ -17,7 +17,7 @@
 //!
 //! Close button:
 //! - Icon: ×
-//! - Color: #8C8C8F (TEXT_SECONDARY) default
+//! - Color: #8C8D8F (TEXT_SECONDARY) default
 //! - Hover: #FCFCFC (TEXT_PRIMARY)
 //!
 //! Editor area:
@@ -438,8 +438,8 @@ mod tests {
     #[test]
     fn test_close_button_color() {
         assert_eq!(
-            TEXT_SECONDARY, "#8C8C8F",
-            "Close button default color must be #8C8C8F"
+            TEXT_SECONDARY, "#8C8D8F",
+            "Close button default color must be #8C8D8F"
         );
     }
 

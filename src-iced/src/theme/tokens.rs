@@ -32,13 +32,16 @@ pub const ACCENT_LIME: &str = "#B1FF22";
 pub const TEXT_PRIMARY: &str = "#FCFCFC";
 
 /// Secondary text color for breadcrumbs, muted labels
-pub const TEXT_SECONDARY: &str = "#8C8C8F";
+pub const TEXT_SECONDARY: &str = "#8C8D8F";
+
+/// Tertiary text color for very muted content
+pub const TEXT_TERTIARY: &str = "#AFAFB1";
 
 /// Input placeholder text color
 pub const TEXT_INPUT: &str = "#E9E9EA";
 
 /// Default border color for panels and dividers
-pub const BORDER_DEFAULT: &str = "#2E2E31";
+pub const BORDER_DEFAULT: &str = "#2E2F31";
 
 /// Border color for hover states and toggle borders
 pub const BORDER_HOVER: &str = "#3C3C40";
@@ -50,13 +53,13 @@ pub const BORDER_ALT: &str = "#4E4E54";
 pub const BORDER_DROPDOWN: &str = "#4C4C4D";
 
 /// Chat bubble background
-pub const CHAT_BUBBLE_BG: &str = "#2E2E31";
+pub const CHAT_BUBBLE_BG: &str = "#2E2F31";
 
 /// Send button background
 pub const SEND_BUTTON_BG: &str = "#FCFCFC";
 
 /// Icon color in default state
-pub const ICON_DEFAULT: &str = "#8C8C8F";
+pub const ICON_DEFAULT: &str = "#8C8D8F";
 
 /// Icon color in selected state
 pub const ICON_SELECTED: &str = "#FCFCFC";
@@ -69,6 +72,18 @@ pub const TEXT_PLACEHOLDER: &str = "#6C6C6E";
 
 /// Yellow accent color for PRO badges
 pub const ACCENT_YELLOW: &str = "#F7E62D";
+
+/// Purple accent color for sparkles/AI indicator
+pub const ACCENT_PURPLE: &str = "#A78BFA";
+
+/// PRO badge text color (dark)
+pub const PRO_TEXT_DARK: &str = "#1B1B1C";
+
+/// Selection background color (VS Code style)
+pub const SELECTION_BG: &str = "#264F78";
+
+/// Hover background for window controls
+pub const HOVER_BG: &str = "#3B3B3F";
 
 /// Hover subtle fill (5% white)
 pub const HOVER_SUBTLE: &str = "rgba(255,255,255,0.05)";
@@ -257,6 +272,33 @@ pub const FONT_WEIGHT_MEDIUM: u16 = 500;
 pub const SHADOW_MAIN_PANEL: &str =
     "0px 4px 26px 15px rgba(38,36,37,0.38), inset 0px 0px 13.1px 6px rgba(26,24,25,0.2)";
 
+// ============================================================================
+// UTILITY FUNCTIONS
+// ============================================================================
+
+use iced::Color;
+
+/// Parse a hex color string to an Iced Color.
+///
+/// Accepts hex strings like "#RRGGBB" or "#RGBA" or raw hex values.
+/// Falls back to white if parsing fails.
+pub fn parse_color(hex: &str) -> Color {
+    match Color::parse(hex) {
+        Some(color) => color,
+        None => {
+            let hex = hex.strip_prefix('#').unwrap_or(hex);
+            if hex.len() >= 6 {
+                let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
+                let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
+                let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
+                Color::from_rgb8(r, g, b)
+            } else {
+                Color::WHITE
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -276,18 +318,19 @@ mod tests {
 
         // Text colors
         assert_eq!(TEXT_PRIMARY, "#FCFCFC", "TEXT_PRIMARY must match Figma");
-        assert_eq!(TEXT_SECONDARY, "#8C8C8F", "TEXT_SECONDARY must match Figma");
+        assert_eq!(TEXT_SECONDARY, "#8C8D8F", "TEXT_SECONDARY must match Figma");
+        assert_eq!(TEXT_TERTIARY, "#AFAFB1", "TEXT_TERTIARY must match Figma");
         assert_eq!(TEXT_INPUT, "#E9E9EA", "TEXT_INPUT must match Figma");
 
         // Border colors
-        assert_eq!(BORDER_DEFAULT, "#2E2E31", "BORDER_DEFAULT must match Figma");
+        assert_eq!(BORDER_DEFAULT, "#2E2F31", "BORDER_DEFAULT must match Figma");
         assert_eq!(BORDER_HOVER, "#3C3C40", "BORDER_HOVER must match Figma");
         assert_eq!(BORDER_ALT, "#4E4E54", "BORDER_ALT must match Figma");
 
         // Additional colors
-        assert_eq!(CHAT_BUBBLE_BG, "#2E2E31", "CHAT_BUBBLE_BG must match Figma");
+        assert_eq!(CHAT_BUBBLE_BG, "#2E2F31", "CHAT_BUBBLE_BG must match Figma");
         assert_eq!(SEND_BUTTON_BG, "#FCFCFC", "SEND_BUTTON_BG must match Figma");
-        assert_eq!(ICON_DEFAULT, "#8C8C8F", "ICON_DEFAULT must match Figma");
+        assert_eq!(ICON_DEFAULT, "#8C8D8F", "ICON_DEFAULT must match Figma");
         assert_eq!(ICON_SELECTED, "#FCFCFC", "ICON_SELECTED must match Figma");
         assert_eq!(ICON_ACTION, "#FFFFFF", "ICON_ACTION must match Figma");
         assert_eq!(
@@ -353,10 +396,7 @@ mod tests {
             FONT_FAMILY_MONO, "JetBrains Mono",
             "FONT_FAMILY_MONO must be JetBrains Mono"
         );
-        assert_eq!(
-            FONT_FAMILY_ALT, "Inter",
-            "FONT_FAMILY_ALT must be Inter"
-        );
+        assert_eq!(FONT_FAMILY_ALT, "Inter", "FONT_FAMILY_ALT must be Inter");
 
         assert_eq!(FONT_SIZE_CAPTION, 12.0, "FONT_SIZE_CAPTION must be 12px");
         assert_eq!(
