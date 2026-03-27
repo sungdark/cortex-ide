@@ -45,3 +45,9 @@ image = { version = "0.25", features = ["png"] }
 anyhow = "1"
 thiserror = "1"
 tracing = "0.1"
+
+# Platform directories
+directories = "5"
+
+# URL opening
+webbrowser = "1"

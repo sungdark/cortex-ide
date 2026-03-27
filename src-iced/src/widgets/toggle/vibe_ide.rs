@@ -438,21 +438,30 @@ mod tests {
     #[test]
     fn active_color_matches_token() {
         let color = VibeIdeToggle::parse_active_color();
-        let expected = crate::theme::tokens::parse_color_or(ACCENT_BLUE, Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0));
+        let expected = crate::theme::tokens::parse_color_or(
+            ACCENT_BLUE,
+            Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0),
+        );
         assert_eq!(color, expected, "Active color must be #266FCF");
     }
 
     #[test]
     fn segment_bg_matches_token() {
         let color = VibeIdeToggle::parse_segment_bg();
-        let expected = crate::theme::tokens::parse_color_or(BG_SEGMENT, Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0));
+        let expected = crate::theme::tokens::parse_color_or(
+            BG_SEGMENT,
+            Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0),
+        );
         assert_eq!(color, expected, "Segment bg must be #1A1B1F");
     }
 
     #[test]
     fn border_color_matches_token() {
         let color = VibeIdeToggle::parse_border_color();
-        let expected = crate::theme::tokens::parse_color_or(BORDER_HOVER, Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0));
+        let expected = crate::theme::tokens::parse_color_or(
+            BORDER_HOVER,
+            Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0),
+        );
         assert_eq!(color, expected, "Border must be #3C3C40");
     }
 

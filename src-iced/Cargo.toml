@@ -23,6 +23,15 @@ serde_json = { workspace = true }
 tiny_http = { workspace = true }
 image = { workspace = true }
 
+# Platform directories
+directories = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# URL opening
+webbrowser = { workspace = true }
+
 # Workspace crates
 cortex-editor = { path = "../cortex-editor" }
 cortex-lsp-ui = { path = "../cortex-lsp-ui" }
@@ -33,6 +42,7 @@ cortex-extensions = { path = "../cortex-extensions" }
 cortex-app = { path = "../cortex-app" }
 
 [dev-dependencies]
+tempfile = "3"
 
 [[bin]]
 name = "cortex-iced"

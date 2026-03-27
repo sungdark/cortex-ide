@@ -10,10 +10,11 @@ use std::sync::LazyLock;
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_FOCUS, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN, BORDER_HOVER,
-    RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_12, SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER,
-    TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color, ACCENT_FOCUS, ACCENT_YELLOW, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT,
+    BORDER_DROPDOWN, BORDER_HOVER, PRO_TEXT_DARK, RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_12,
+    SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY,
 };
+use iced::border;
 
 use crate::icons::ai::SEND_CIRCLE;
 use crate::icons::brand::GITHUB;
@@ -44,6 +45,7 @@ pub struct StartWorkspace {
     pub(crate) hovered_card: Option<usize>,
     pub(crate) ai_input_value: String,
     pub(crate) ai_input_focused: bool,
+    pub(crate) ai_banner_dismissed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +56,9 @@ pub enum StartWorkspaceMessage {
     InputBlurred,
     AiInputChanged(String),
     AiInputSubmitted,
+    BannerDismissed,
+    /// Open the Cortex pricing page in browser
+    OpenPricingPage,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -92,7 +97,11 @@ impl ActionCard {
 
 impl StartWorkspace {
     pub fn new() -> Self {
-        Self::default()
+        let settings = crate::settings::load_settings();
+        Self {
+            ai_banner_dismissed: settings.ai_banner_dismissed,
+            ..Default::default()
+        }
     }
 
     pub fn with_hovered_card(mut self, index: Option<usize>) -> Self {
@@ -103,6 +112,7 @@ impl StartWorkspace {
     pub fn view(&self) -> Element<'_, StartWorkspaceMessage> {
         let title = self.view_title();
         let cards = self.view_cards();
+        let ai_banner = self.view_ai_banner();
         let ai_input = self.view_ai_input();
 
         let top_content = column![title, cards]
@@ -113,7 +123,7 @@ impl StartWorkspace {
             .height(Length::Fill)
             .align_y(iced::alignment::Vertical::Center);
 
-        let main_column = column![centered_content, ai_input]
+        let main_column = column![centered_content, ai_banner, ai_input]
             .spacing(WORKSPACE_GAP)
             .align_x(Alignment::Center);
 
@@ -402,6 +412,88 @@ impl StartWorkspace {
                     radius: (AI_BUTTON_ICON_SIZE / 2.0).into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            })
+            .into()
+    }
+
+    fn view_ai_banner(&self) -> Element<'_, StartWorkspaceMessage> {
+        if self.ai_banner_dismissed {
+            return Space::new()
+                .width(Length::Fixed(AI_INPUT_WIDTH))
+                .height(Length::Fixed(0.0))
+                .into();
+        }
+
+        let pro_badge = container(text("PRO").font(FONT_FIGTREE).size(10.0).style(
+            |_theme: &Theme| text::Style {
+                color: Some(parse_color(PRO_TEXT_DARK)),
+            },
+        ))
+        .padding(iced::Padding::new(0.0).left(6.0).right(6.0))
+        .style(|_theme: &Theme| container::Style {
+            background: Some(Background::Color(parse_color(ACCENT_YELLOW))),
+            border: Border {
+                radius: 999.0.into(),
+                width: 0.0,
+                color: Color::TRANSPARENT,
+            },
+            ..Default::default()
+        });
+
+        let message_text = text("Get access to all powerful AI models with")
+            .font(FONT_FIGTREE)
+            .size(14.0)
+            .style(|_theme: &Theme| text::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let chevron_button = button(chevron_svg)
+            .on_press(StartWorkspaceMessage::OpenPricingPage)
+            .padding(0)
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
+                background: Some(Background::Color(Color::TRANSPARENT)),
+                border: Border {
+                    radius: 0.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            });
+
+        let content = row![
+            message_text,
+            pro_badge,
+            Space::new().width(Length::Fill),
+            chevron_button,
+        ]
+        .spacing(6)
+        .align_y(Alignment::Center);
+
+        container(content)
+            .width(Length::Fixed(AI_INPUT_WIDTH))
+            .height(Length::Fixed(AI_BANNER_HEIGHT))
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(16.0)
+                    .right(16.0)
+                    .top(16.0)
+                    .bottom(16.0),
+            )
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_ELEVATED))),
+                border: Border {
+                    radius: border::top(12.0).into(),
+                    width: 1.0,
+                    color: parse_color(BORDER_DEFAULT),
                 },
                 ..Default::default()
             })

@@ -228,7 +228,11 @@ mod tests {
 
     #[test]
     fn header_gap_is_44px() {
-        assert_eq!(Header::gap(), 44.0, "Header gap must be 44px from Figma spec");
+        assert_eq!(
+            Header::gap(),
+            44.0,
+            "Header gap must be 44px from Figma spec"
+        );
     }
 
     #[test]

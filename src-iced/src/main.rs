@@ -5,6 +5,7 @@ mod icons;
 mod layout;
 mod message;
 mod screenshot;
+mod settings;
 mod theme;
 mod widgets;
 

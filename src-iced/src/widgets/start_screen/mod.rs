@@ -14,6 +14,7 @@ pub use dimensions::*;
 pub use footer::{StartFooter, StartFooterMessage};
 pub use header::{StartHeader, StartHeaderMessage};
 pub use sidebar::{SidebarButton, StartSidebar, StartSidebarMessage};
+use tracing::warn;
 pub use workspace::{ActionCard, StartWorkspace, StartWorkspaceMessage};
 
 use iced::widget::{column, container, mouse_area, row};
@@ -79,6 +80,19 @@ impl StartScreen {
                     }
                     StartWorkspaceMessage::AiInputSubmitted => {
                         self.workspace.ai_input_value.clear();
+                    }
+                    StartWorkspaceMessage::BannerDismissed => {
+                        self.workspace.ai_banner_dismissed = true;
+                        let mut settings = crate::settings::load_settings();
+                        settings.ai_banner_dismissed = true;
+                        if let Err(e) = crate::settings::save_settings(&settings) {
+                            warn!("Failed to save settings: {}", e);
+                        }
+                    }
+                    StartWorkspaceMessage::OpenPricingPage => {
+                        if let Err(e) = webbrowser::open("https://cortex.foundation/pricing") {
+                            warn!("Failed to open pricing URL: {}", e);
+                        }
                     }
                 }
                 Task::none()

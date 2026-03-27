@@ -287,7 +287,11 @@ mod tests {
     /// Test breadcrumb gap matches Figma spec (2px)
     #[test]
     fn breadcrumb_gap_matches_figma() {
-        assert_eq!(dimensions::BREADCRUMB_GAP, 2.0, "Breadcrumb gap must be 2px");
+        assert_eq!(
+            dimensions::BREADCRUMB_GAP,
+            2.0,
+            "Breadcrumb gap must be 2px"
+        );
     }
 
     /// Test footer creation in default variant

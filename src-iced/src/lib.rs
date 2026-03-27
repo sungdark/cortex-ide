@@ -5,6 +5,7 @@ pub mod icons;
 pub mod layout;
 pub mod message;
 pub mod screenshot;
+pub mod settings;
 pub mod theme;
 pub mod widgets;
 

@@ -181,6 +181,8 @@ pub const AI_BUTTON_ICON_SIZE: f32 = 28.0;
 pub const AI_ICON_SIZE: f32 = 16.0;
 /// Label height (24px from Figma spec)
 pub const AI_LABEL_HEIGHT: f32 = 24.0;
+/// AI PRO Banner height (64px from Figma spec)
+pub const AI_BANNER_HEIGHT: f32 = 64.0;
 
 // PRO Badge
 /// PRO badge width (32px from Figma spec line 1576)
@@ -324,5 +326,10 @@ mod tests {
     fn pro_badge_dimensions_match_figma() {
         assert_eq!(PRO_BADGE_WIDTH, 32.0, "PRO badge width must be 32px");
         assert_eq!(PRO_BADGE_HEIGHT, 16.0, "PRO badge height must be 16px");
+    }
+
+    #[test]
+    fn ai_banner_height_matches_figma() {
+        assert_eq!(AI_BANNER_HEIGHT, 64.0, "AI banner height must be 64px");
     }
 }
