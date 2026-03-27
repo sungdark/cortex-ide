@@ -4,8 +4,10 @@ use super::dimensions::*;
 use crate::icons::sidebar::{
     ACCOUNT, BOOK, BRUSH, FOLDER, GIT, GRID, MAP, PLAY, PLUGINS, SEARCH, USERS,
 };
-use crate::theme::tokens::{BG_SURFACE, BORDER_DEFAULT, TEXT_PRIMARY};
-use iced::widget::{column, container, svg};
+use crate::theme::tokens::{
+    BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, ICON_DEFAULT, ICON_SELECTED, RADIUS_8,
+};
+use iced::widget::{button, column, container, svg};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 #[derive(Debug, Clone, Default)]
@@ -122,33 +124,44 @@ impl StartSidebar {
 
     fn view_button<Message: Clone + 'static>(
         &self,
-        button: &SidebarButton,
+        btn: &SidebarButton,
         _index: usize,
-        _is_selected: bool,
+        is_selected: bool,
     ) -> Element<'_, Message> {
+        let icon_color = if is_selected {
+            parse_color(ICON_SELECTED)
+        } else {
+            parse_color(ICON_DEFAULT)
+        };
+
         let icon_svg = svg::Svg::new(svg::Handle::from_memory(
-            button.icon_data().as_bytes().to_vec(),
+            btn.icon_data().as_bytes().to_vec(),
         ))
         .width(Length::Fixed(16.0))
         .height(Length::Fixed(16.0))
-        .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-            color: Some(parse_color(TEXT_PRIMARY)),
+        .style(move |_theme: &Theme, _status: svg::Status| svg::Style {
+            color: Some(icon_color),
         });
 
-        container(icon_svg)
+        button(icon_svg)
+            .style(move |_theme: &Theme, status: button::Status| {
+                let bg = match status {
+                    button::Status::Hovered => parse_color(BG_ELEVATED),
+                    _ => Color::TRANSPARENT,
+                };
+                button::Style {
+                    background: Some(Background::Color(bg)),
+                    border: Border {
+                        radius: RADIUS_8.into(),
+                        width: 0.0,
+                        color: Color::TRANSPARENT,
+                    },
+                    ..Default::default()
+                }
+            })
+            .padding(0)
             .width(Length::Fixed(SIDEBAR_BUTTON_SIZE as f32))
             .height(Length::Fixed(SIDEBAR_BUTTON_SIZE as f32))
-            .style(|_theme: &Theme| container::Style {
-                background: None,
-                border: Border {
-                    radius: 0.0.into(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            })
-            .align_x(iced::alignment::Horizontal::Center)
-            .align_y(iced::alignment::Vertical::Center)
             .into()
     }
 }

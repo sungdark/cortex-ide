@@ -37,10 +37,11 @@ pub use sidebar::{
 };
 
 /// Total count of all icons across modules
-pub const TOTAL_ICONS: usize = 31; // 14 sidebar + 7 header + 7 footer + 1 brand + 2 ai
+pub const TOTAL_ICONS: usize = 37; // 14 sidebar + 13 header + 7 footer + 1 brand + 2 ai
 
 /// Icons that use fill-based design from Figma (16x16 viewBox, no stroke)
 /// All sidebar icons and footer chevrons/info/terminal/git-branch are fill-based.
+/// Window control 16x16 icons use stroke-based design but without standard stroke-linejoin.
 const FILL_BASED_ICONS: &[&str] = &[
     // Sidebar icons - all fill-based 16x16
     "home",
@@ -57,6 +58,12 @@ const FILL_BASED_ICONS: &[&str] = &[
     "account",
     "file",
     "download",
+    "layout-panel",
+    "layout-split",
+    "layout-fullscreen",
+    "minimize-16",
+    "copy-16",
+    "close-16",
     // Header icons - chevron-down is fill-based
     "chevron-down",
     // Footer icons - fill-based from Figma

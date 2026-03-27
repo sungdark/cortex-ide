@@ -2,8 +2,8 @@
 
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
-use crate::icons::footer::{CHEVRON_LEFT, GIT_BRANCH, INFO, TERMINAL};
-use crate::theme::tokens::{RADIUS_8, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY};
+use crate::icons::footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, TERMINAL};
+use crate::theme::tokens::{RADIUS_8, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY};
 
 use iced::widget::{container, row, svg, text, Space};
 use iced::{Alignment, Border, Color, Element, Length, Theme};
@@ -31,16 +31,60 @@ impl StartFooter {
 
     pub fn view<Message: Clone + 'static>(&self) -> Element<'_, Message> {
         let left_buttons = self.view_left_buttons();
+        let breadcrumb = self.view_breadcrumb();
         let spacer = Space::with_width(Length::Fill);
         let help_button = self.view_help_button();
 
-        row![left_buttons, spacer, help_button]
+        row![left_buttons, breadcrumb, spacer, help_button]
             .spacing(SPACE_8)
             .align_y(Alignment::Center)
             .width(Length::Fill)
             .height(Length::Fixed(FOOTER_HEIGHT as f32))
             .padding(SPACE_8)
             .into()
+    }
+
+    fn view_breadcrumb<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+        let items = ["Open Project", "src", "components"];
+        let mut breadcrumb_row = row![].spacing(SPACE_4).align_y(Alignment::Center);
+
+        for (i, item) in items.iter().enumerate() {
+            let item_text = text(*item)
+                .font(FONT_FIGTREE)
+                .size(13)
+                .style(|_theme: &Theme| text::Style {
+                    color: Some(parse_color(TEXT_SECONDARY)),
+                });
+
+            let item_container = container(item_text)
+                .padding([4, 8])
+                .style(|_theme: &Theme| container::Style {
+                    background: None,
+                    border: Border {
+                        radius: RADIUS_8.into(),
+                        width: 0.0,
+                        color: Color::TRANSPARENT,
+                    },
+                    ..Default::default()
+                })
+                .align_x(iced::alignment::Horizontal::Center)
+                .align_y(iced::alignment::Vertical::Center);
+
+            breadcrumb_row = breadcrumb_row.push(item_container);
+
+            if i < items.len() - 1 {
+                let chevron_svg =
+                    svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes().to_vec()))
+                        .width(Length::Fixed(16.0))
+                        .height(Length::Fixed(16.0))
+                        .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                            color: Some(parse_color(TEXT_SECONDARY)),
+                        });
+                breadcrumb_row = breadcrumb_row.push(chevron_svg);
+            }
+        }
+
+        breadcrumb_row.into()
     }
 
     fn view_left_buttons<Message: Clone + 'static>(&self) -> Element<'_, Message> {

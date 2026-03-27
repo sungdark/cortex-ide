@@ -7,7 +7,7 @@
 
 use crate::message::AppMessage;
 use crate::theme::tokens::{CONTENT_HEIGHT, SPACE_12};
-use iced::widget::{Container, container, row};
+use iced::widget::{container, row, Container};
 use iced::{Element, Length};
 
 /// Content area layout matching Figma spec (445:12719).

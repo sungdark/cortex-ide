@@ -2,7 +2,7 @@ use crate::message::AppMessage;
 use crate::theme::tokens::{
     BG_PRIMARY, BORDER_DEFAULT, CONTENT_HEIGHT, MAIN_PANEL_WIDTH, RADIUS_24,
 };
-use iced::widget::{Container, column, container};
+use iced::widget::{column, container, Container};
 use iced::{Background, Border, Color, Element, Length, Theme};
 
 /// Main panel container matching Figma spec (5:10352).

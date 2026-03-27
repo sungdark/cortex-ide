@@ -1,12 +1,12 @@
 use std::thread;
 
-use crate::api::{ServerState, start_server};
+use crate::api::{start_server, ServerState};
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
     FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SidebarSection,
     SystemMessage, TerminalMessage,
 };
-use crate::screenshot::{Screenshot, SharedScreenshot, new_shared_screenshot};
+use crate::screenshot::{new_shared_screenshot, Screenshot, SharedScreenshot};
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
 use crate::widgets::debug::{
@@ -15,11 +15,11 @@ use crate::widgets::debug::{
 use crate::widgets::git::GitStatusState;
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use crate::widgets::sidebar::SidebarItemKind;
-use crate::widgets::start_screen::StartScreen;
+use crate::widgets::start_screen::{StartHeaderMessage, StartScreen, StartScreenMessage};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
-use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
+use iced::{window, Alignment, Color, Element, Length, Subscription, Task, Theme};
 
 pub struct CortexApp {
     theme: CortexTheme,
@@ -150,7 +150,40 @@ impl CortexApp {
             AppMessage::Accessibility(msg) => self.handle_accessibility_message(msg),
 
             // Start screen
-            AppMessage::StartScreen(_msg) => Task::none(),
+            AppMessage::StartScreen(msg) => match msg {
+                StartScreenMessage::Header(h) => match h {
+                    StartHeaderMessage::MinimizeClicked => {
+                        if let Some(id) = self.main_window_id {
+                            window::minimize(id, true)
+                        } else {
+                            Task::none()
+                        }
+                    }
+                    StartHeaderMessage::MaximizeClicked => {
+                        if let Some(id) = self.main_window_id {
+                            window::toggle_maximize(id)
+                        } else {
+                            Task::none()
+                        }
+                    }
+                    StartHeaderMessage::CloseClicked => {
+                        if let Some(id) = self.main_window_id {
+                            window::close(id)
+                        } else {
+                            Task::none()
+                        }
+                    }
+                    StartHeaderMessage::DragWindow => {
+                        if let Some(id) = self.main_window_id {
+                            window::drag(id)
+                        } else {
+                            Task::none()
+                        }
+                    }
+                    _ => Task::none(),
+                },
+                _ => Task::none(),
+            },
 
             // Screenshot handling
             AppMessage::CaptureScreenshot(window_id) => {
@@ -366,18 +399,42 @@ impl CortexApp {
 
     fn handle_header_message(&mut self, msg: HeaderAction) -> Task<AppMessage> {
         match msg {
-            HeaderAction::NavigateBack => {}
-            HeaderAction::NavigateForward => {}
-            HeaderAction::Minimize => {}
-            HeaderAction::Maximize => {}
-            HeaderAction::Close => {}
-            HeaderAction::QuickOpen => {}
-            HeaderAction::CommandPalette => {}
-            HeaderAction::ToggleFullscreen => {}
-            HeaderAction::ToggleMenuBar => {}
-            HeaderAction::RecentFiles => {}
+            HeaderAction::NavigateBack => Task::none(),
+            HeaderAction::NavigateForward => Task::none(),
+            HeaderAction::Minimize => {
+                if let Some(id) = self.main_window_id {
+                    window::minimize(id, true)
+                } else {
+                    Task::none()
+                }
+            }
+            HeaderAction::Maximize => {
+                if let Some(id) = self.main_window_id {
+                    window::toggle_maximize(id)
+                } else {
+                    Task::none()
+                }
+            }
+            HeaderAction::Close => {
+                if let Some(id) = self.main_window_id {
+                    window::close(id)
+                } else {
+                    Task::none()
+                }
+            }
+            HeaderAction::DragWindow => {
+                if let Some(id) = self.main_window_id {
+                    window::drag(id)
+                } else {
+                    Task::none()
+                }
+            }
+            HeaderAction::QuickOpen => Task::none(),
+            HeaderAction::CommandPalette => Task::none(),
+            HeaderAction::ToggleFullscreen => Task::none(),
+            HeaderAction::ToggleMenuBar => Task::none(),
+            HeaderAction::RecentFiles => Task::none(),
         }
-        Task::none()
     }
 
     fn handle_footer_message(&mut self, msg: FooterAction) -> Task<AppMessage> {

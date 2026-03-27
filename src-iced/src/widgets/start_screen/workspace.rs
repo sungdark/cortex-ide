@@ -3,7 +3,7 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, RADIUS_12, SPACE_8, SPACE_16, TEXT_PLACEHOLDER,
+    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, RADIUS_12, SPACE_16, SPACE_8, TEXT_PLACEHOLDER,
     TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
@@ -13,18 +13,20 @@ use crate::icons::footer::CHEVRON_RIGHT;
 use crate::icons::header::PAPERCLIP;
 use crate::icons::sidebar::{FILE, FOLDER};
 
-use iced::widget::{Space, column, container, row, svg, text};
+use iced::widget::{column, container, row, svg, text, text_input, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 #[derive(Debug, Clone, Default)]
 pub struct StartWorkspace {
     hovered_card: Option<usize>,
+    ai_input_value: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StartWorkspaceMessage {
     CardClicked(usize),
     InputFocused,
+    AiInputChanged(String),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -357,14 +359,25 @@ impl StartWorkspace {
     }
 
     fn view_ai_text_input_content<Message: Clone + 'static>(&self) -> Element<'_, Message> {
-        let placeholder = text("Send a prompt or run a command...")
+        let input = text_input("Send a prompt or run a command...", &self.ai_input_value)
             .font(FONT_FIGTREE)
             .size(14)
-            .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(TEXT_PLACEHOLDER)),
-            });
+            .style(
+                |_theme: &Theme, _status: text_input::Status| text_input::Style {
+                    background: Background::Color(parse_color(BG_SURFACE)),
+                    border: Border {
+                        radius: 0.0.into(),
+                        width: 0.0,
+                        color: Color::TRANSPARENT,
+                    },
+                    icon: parse_color(TEXT_SECONDARY),
+                    placeholder: parse_color(TEXT_PLACEHOLDER),
+                    value: parse_color(TEXT_PRIMARY),
+                    selection: Color::parse("#264F78").unwrap_or(Color::BLACK),
+                },
+            );
 
-        container(placeholder)
+        container(input)
             .width(Length::Fill)
             .height(Length::Fixed(36.0))
             .padding([8, SPACE_16])

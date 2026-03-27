@@ -40,8 +40,8 @@ impl StartScreen {
         Self::default()
     }
 
-    pub fn view<Message: Clone + 'static>(&self) -> Element<'_, Message> {
-        let header = self.header.view();
+    pub fn view(&self) -> Element<'_, StartScreenMessage> {
+        let header = self.header.view().map(StartScreenMessage::Header);
         let main_content = self.view_main();
         let footer = self.footer.view();
 
@@ -64,7 +64,7 @@ impl StartScreen {
             .into()
     }
 
-    fn view_main<Message: Clone + 'static>(&self) -> Element<'_, Message> {
+    fn view_main(&self) -> Element<'_, StartScreenMessage> {
         let sidebar = self.sidebar.view();
         let workspace = self.workspace.view();
 
@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn start_screen_default() {
         let screen = StartScreen::new();
-        let _view: Element<'_, ()> = screen.view();
+        let _view: Element<'_, StartScreenMessage> = screen.view();
     }
 
     #[test]

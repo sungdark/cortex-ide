@@ -303,6 +303,8 @@ pub enum HeaderAction {
     Maximize,
     /// Close window
     Close,
+    /// Drag window by titlebar
+    DragWindow,
     /// Open quick file picker (Cmd+P style)
     QuickOpen,
     /// Open command palette
