@@ -267,11 +267,11 @@ mod tests {
         // This test verifies that hovering a footer button sets the hovered state.
         // Currently fails as hover message handling is not yet implemented.
         let _footer = StartFooter::new();
-        
+
         // When hover message is processed (not yet implemented),
         // the hovered_button state should be set
         // For now, this is a placeholder that documents expected behavior
-        
+
         // Once implemented, hovering button index 1 should set:
         // footer.hovered_button == Some(1)
         // Placeholder test to be updated when implementation lands

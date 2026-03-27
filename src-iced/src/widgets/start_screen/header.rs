@@ -11,7 +11,7 @@ use crate::theme::tokens::{
     RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
-use iced::widget::{button, container, mouse_area, row, svg, text};
+use iced::widget::{button, column, container, mouse_area, row, svg, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Menu items for the header navigation
@@ -31,12 +31,58 @@ const MENU_ITEMS: [&str; 10] = [
 /// Layout toggle icons in order
 const LAYOUT_ICONS: [&str; 3] = [LAYOUT_PANEL, LAYOUT_SPLIT, LAYOUT_FULLSCREEN];
 
+/// Dropdown menu content for each menu item (parallel to MENU_ITEMS)
+const MENU_DROPDOWNS: [&[&str]; 10] = [
+    &[
+        "New File",
+        "New Window",
+        "Open...",
+        "Open Recent",
+        "Save",
+        "Save As...",
+        "Exit",
+    ],
+    &["Undo", "Redo", "Cut", "Copy", "Paste", "Select All"],
+    &[
+        "Expand Selection",
+        "Shrink Selection",
+        "Add Cursor Above",
+        "Add Cursor Below",
+    ],
+    &[
+        "Command Palette",
+        "Toggle Sidebar",
+        "Toggle Terminal",
+        "Toggle Status Bar",
+    ],
+    &[
+        "Go to File...",
+        "Go to Line...",
+        "Go to Symbol...",
+        "Go to Definition",
+    ],
+    &[
+        "New Terminal",
+        "Split Terminal",
+        "Run Task...",
+        "Run Build Task",
+    ],
+    &["Run", "Stop", "Restart", "Configure"],
+    &["Commit", "Push", "Pull", "Clone", "Branch", "View History"],
+    &["Developer Tools", "Reload Window", "Toggle DevTools"],
+    &[
+        "Documentation",
+        "Keyboard Shortcuts",
+        "About",
+        "Report Issue",
+    ],
+];
+
 #[derive(Debug, Clone, Default)]
 pub struct StartHeader {
-    /// Currently hovered menu item index
     hovered_menu: Option<usize>,
-    /// Currently hovered layout button index
     hovered_layout: Option<usize>,
+    active_dropdown: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,6 +91,11 @@ pub enum StartHeaderMessage {
     IdeClicked,
     OpenFileClicked,
     MenuClicked(usize),
+    MenuItemClicked {
+        menu_index: usize,
+        item_index: usize,
+    },
+    DropdownClosed,
     MinimizeClicked,
     MaximizeClicked,
     CloseClicked,
@@ -75,8 +126,79 @@ impl StartHeader {
             StartHeaderMessage::LayoutUnhovered => {
                 self.hovered_layout = None;
             }
+            StartHeaderMessage::MenuClicked(index) => {
+                self.active_dropdown = if self.active_dropdown == Some(index) {
+                    None
+                } else {
+                    Some(index)
+                };
+            }
+            StartHeaderMessage::DropdownClosed => {
+                self.active_dropdown = None;
+            }
+            StartHeaderMessage::MenuItemClicked { .. } => {
+                self.active_dropdown = None;
+            }
             _ => {}
         }
+    }
+
+    pub fn active_dropdown(&self) -> Option<usize> {
+        self.active_dropdown
+    }
+
+    pub fn view_dropdown(menu_index: usize) -> Element<'static, StartHeaderMessage> {
+        let items = MENU_DROPDOWNS.get(menu_index).unwrap_or(&(&[] as &[&str]));
+
+        let mut menu_column = column![].spacing(2);
+
+        for (item_index, item) in items.iter().enumerate() {
+            let item_text = text(*item)
+                .font(FONT_FIGTREE)
+                .size(13)
+                .style(|_theme: &Theme| text::Style {
+                    color: Some(parse_color(TEXT_PRIMARY)),
+                });
+
+            let item_btn = button(item_text)
+                .on_press(StartHeaderMessage::MenuItemClicked {
+                    menu_index,
+                    item_index,
+                })
+                .style(|_theme: &Theme, status: button::Status| {
+                    let bg = match status {
+                        button::Status::Hovered => parse_color(BG_ELEVATED),
+                        _ => Color::TRANSPARENT,
+                    };
+                    button::Style {
+                        background: Some(Background::Color(bg)),
+                        border: Border {
+                            radius: 4.0.into(),
+                            width: 0.0,
+                            color: Color::TRANSPARENT,
+                        },
+                        ..Default::default()
+                    }
+                })
+                .padding([6, 12])
+                .width(Length::Fill);
+
+            menu_column = menu_column.push(item_btn);
+        }
+
+        container(menu_column)
+            .width(Length::Fixed(180.0))
+            .padding(4)
+            .style(|_theme: &Theme| container::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: 8.0.into(),
+                    width: 1.0,
+                    color: parse_color(BORDER_DEFAULT),
+                },
+                ..Default::default()
+            })
+            .into()
     }
 
     pub fn view(&self) -> Element<'_, StartHeaderMessage> {
@@ -111,6 +233,7 @@ impl StartHeader {
 
         for (index, menu_item) in MENU_ITEMS.iter().enumerate() {
             let is_hovered = self.hovered_menu == Some(index);
+            let is_active = self.active_dropdown == Some(index);
 
             let item_text = text(*menu_item)
                 .font(FONT_FIGTREE)
@@ -122,7 +245,7 @@ impl StartHeader {
             let item_container = container(item_text)
                 .padding([MENU_ITEM_PADDING_V as f32, MENU_ITEM_PADDING_H as f32])
                 .style(move |_theme: &Theme| container::Style {
-                    background: if is_hovered {
+                    background: if is_hovered || is_active {
                         Some(Background::Color(parse_color(BG_ELEVATED)))
                     } else {
                         None
@@ -139,7 +262,8 @@ impl StartHeader {
 
             let menu_element = mouse_area(item_container)
                 .on_enter(StartHeaderMessage::MenuHovered(index))
-                .on_exit(StartHeaderMessage::MenuUnhovered);
+                .on_exit(StartHeaderMessage::MenuUnhovered)
+                .on_press(StartHeaderMessage::MenuClicked(index));
 
             menu_row = menu_row.push(menu_element);
         }
@@ -224,10 +348,10 @@ impl StartHeader {
         let content = row![btn_text, chevron_svg]
             .spacing(4)
             .align_y(Alignment::Center);
-        container(content)
-            .width(Length::Fixed(OPEN_FILE_BUTTON_WIDTH as f32))
-            .height(Length::Fixed(32.0))
-            .style(|_theme: &Theme| container::Style {
+
+        button(content)
+            .on_press(StartHeaderMessage::OpenFileClicked)
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
                 border: Border {
                     radius: RADIUS_8.into(),
@@ -236,8 +360,9 @@ impl StartHeader {
                 },
                 ..Default::default()
             })
-            .align_x(iced::alignment::Horizontal::Center)
-            .align_y(iced::alignment::Vertical::Center)
+            .padding([8, 12])
+            .width(Length::Fixed(OPEN_FILE_BUTTON_WIDTH as f32))
+            .height(Length::Fixed(32.0))
             .into()
     }
 

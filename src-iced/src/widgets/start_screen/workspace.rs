@@ -3,8 +3,8 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, RADIUS_12, SPACE_16, SPACE_8, TEXT_PLACEHOLDER,
-    TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, RADIUS_12, SPACE_16, SPACE_8,
+    TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 use crate::icons::ai::{SEND_CIRCLE, SPARKLES};
@@ -484,11 +484,11 @@ mod tests {
         // This test verifies that hovering an action card sets the hovered state.
         // Currently fails as hover message handling is not yet implemented.
         let _workspace = StartWorkspace::new();
-        
+
         // When hover message is processed (not yet implemented),
         // the hovered_card state should be set
         // For now, this is a placeholder that documents expected behavior
-        
+
         // Once implemented, hovering card index 1 should set:
         // workspace.hovered_card == Some(1)
         // Placeholder test to be updated when implementation lands
@@ -500,9 +500,9 @@ mod tests {
         // This test verifies that unhovering an action card clears the hovered state.
         // Currently fails as hover message handling is not yet implemented.
         let _workspace = StartWorkspace::new();
-        
+
         // Default state should have no hover
-        
+
         // Once implemented:
         // 1. Hover a card -> workspace.hovered_card == Some(index)
         // 2. Unhover -> workspace.hovered_card == None
@@ -513,7 +513,10 @@ mod tests {
     fn test_ai_input_change() {
         // Verify input change emits AiInputChanged
         let message = StartWorkspaceMessage::AiInputChanged("hello".to_string());
-        assert_eq!(message, StartWorkspaceMessage::AiInputChanged("hello".to_string()));
+        assert_eq!(
+            message,
+            StartWorkspaceMessage::AiInputChanged("hello".to_string())
+        );
     }
 
     #[test]
@@ -522,5 +525,4 @@ mod tests {
         let message = StartWorkspaceMessage::AiInputSubmitted;
         assert_eq!(message, StartWorkspaceMessage::AiInputSubmitted);
     }
-
 }

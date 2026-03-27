@@ -16,7 +16,7 @@ pub use header::{StartHeader, StartHeaderMessage};
 pub use sidebar::{SidebarButton, StartSidebar, StartSidebarMessage};
 pub use workspace::{ActionCard, StartWorkspace, StartWorkspaceMessage};
 
-use iced::widget::{column, container, row};
+use iced::widget::{column, container, mouse_area, row};
 use iced::{Alignment, Background, Border, Color, Element, Length, Task, Theme};
 
 #[derive(Debug, Clone, Default)]
@@ -108,11 +108,16 @@ impl StartScreen {
         let main_content = self.view_main();
         let footer = self.footer.view().map(StartScreenMessage::Footer);
 
-        let content = column![header, main_content, footer]
+        let mut content_col = column![header, main_content, footer]
             .spacing(0)
             .align_x(Alignment::Center);
 
-        container(content)
+        if let Some(dropdown_idx) = self.header.active_dropdown() {
+            let dropdown = StartHeader::view_dropdown(dropdown_idx).map(StartScreenMessage::Header);
+            content_col = content_col.push(dropdown);
+        }
+
+        let container_widget = container(content_col)
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_theme: &Theme| container::Style {
@@ -123,7 +128,12 @@ impl StartScreen {
                     color: Color::TRANSPARENT,
                 },
                 ..Default::default()
-            })
+            });
+
+        mouse_area(container_widget)
+            .on_press(StartScreenMessage::Header(
+                StartHeaderMessage::DropdownClosed,
+            ))
             .into()
     }
 
@@ -210,16 +220,18 @@ mod tests {
     #[test]
     fn update_sidebar_button_clicked() {
         let mut screen = StartScreen::new();
-        let _ = screen.update(StartScreenMessage::Sidebar(StartSidebarMessage::ButtonClicked(2)));
+        let _ = screen.update(StartScreenMessage::Sidebar(
+            StartSidebarMessage::ButtonClicked(2),
+        ));
         assert_eq!(screen.sidebar.selected_index, Some(2));
     }
 
     #[test]
     fn update_workspace_ai_input_changed() {
         let mut screen = StartScreen::new();
-        let _ = screen.update(StartScreenMessage::Workspace(StartWorkspaceMessage::AiInputChanged(
-            "Hello, AI!".to_string(),
-        )));
+        let _ = screen.update(StartScreenMessage::Workspace(
+            StartWorkspaceMessage::AiInputChanged("Hello, AI!".to_string()),
+        ));
         assert_eq!(screen.workspace.ai_input_value, "Hello, AI!");
     }
 
@@ -227,14 +239,18 @@ mod tests {
     fn update_workspace_ai_input_submitted() {
         let mut screen = StartScreen::new();
         screen.workspace.ai_input_value = "test input".to_string();
-        let _ = screen.update(StartScreenMessage::Workspace(StartWorkspaceMessage::AiInputSubmitted));
+        let _ = screen.update(StartScreenMessage::Workspace(
+            StartWorkspaceMessage::AiInputSubmitted,
+        ));
         assert!(screen.workspace.ai_input_value.is_empty());
     }
 
     #[test]
     fn update_footer_button_hovered() {
         let mut screen = StartScreen::new();
-        let _ = screen.update(StartScreenMessage::Footer(StartFooterMessage::ButtonHovered(1)));
+        let _ = screen.update(StartScreenMessage::Footer(
+            StartFooterMessage::ButtonHovered(1),
+        ));
         assert_eq!(screen.footer.hovered_button, Some(1));
     }
 
