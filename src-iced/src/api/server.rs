@@ -4,8 +4,8 @@ use std::io::Read;
 use std::thread;
 use tiny_http::{Method, Request, Response, Server, StatusCode};
 
-use super::ServerState;
 use super::handlers::{self, parse_compare_request};
+use super::ServerState;
 
 pub struct ApiServer {
     server: Server,
@@ -61,6 +61,7 @@ impl ApiServer {
     pub fn port(&self) -> u16 {
         match self.server.server_addr() {
             tiny_http::ListenAddr::IP(addr) => addr.port(),
+            #[cfg(unix)]
             tiny_http::ListenAddr::Unix(_) => 0,
         }
     }
