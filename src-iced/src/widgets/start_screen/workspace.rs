@@ -10,9 +10,9 @@ use std::sync::LazyLock;
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_FOCUS, ACCENT_YELLOW, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT,
-    BORDER_DROPDOWN, BORDER_HOVER, PRO_TEXT_DARK, RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_12,
-    SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_FOCUS, ACCENT_YELLOW, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN,
+    BORDER_HOVER, PRO_TEXT_DARK, RADIUS_8, RADIUS_12, SELECTION_BG, SPACE_4, SPACE_8, SPACE_12,
+    SPACE_16, TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY, parse_color,
 };
 use iced::border;
 
@@ -22,7 +22,7 @@ use crate::icons::footer::CHEVRON_RIGHT;
 use crate::icons::header::{CHEVRON_DOWN, CLOSE_16, PAPERCLIP};
 use crate::icons::sidebar::{FILE, FOLDER};
 
-use iced::widget::{button, column, container, mouse_area, row, svg, text, text_input, Space};
+use iced::widget::{Space, button, column, container, mouse_area, row, svg, text, text_input};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 static FOLDER_HANDLE: LazyLock<svg::Handle> =
@@ -468,7 +468,7 @@ impl StartWorkspace {
             .font(FONT_FIGTREE)
             .size(14.0)
             .style(|_theme: &Theme| text::Style {
-                color: Some(parse_color(TEXT_SECONDARY)),
+                color: Some(parse_color(TEXT_TERTIARY)),
             });
 
         let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
