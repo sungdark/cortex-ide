@@ -945,7 +945,7 @@ fn tab_button(
         let bg_hex = toks.colors.background;
 
         container(column![activity_bar, file_tree_view].spacing(0))
-            .width(Length::Fixed(240.0))
+            .width(Length::Fixed(tokens::TOTAL_SIDEBAR_WIDTH))
             .height(Length::Fill)
             .style(move |_theme: &Theme| iced::widget::container::Style {
                 background: Some(iced::Background::Color(parse_color_static(bg_hex))),

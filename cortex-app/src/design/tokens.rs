@@ -1,5 +1,14 @@
 //! Design system tokens matching TypeScript cortex-tokens.ts
 
+/// Total sidebar width: 40px activity bar + 320px file tree + 8px splitter = 368px (from Figma)
+pub const TOTAL_SIDEBAR_WIDTH: f32 = 368.0;
+
+/// Activity bar width: 40px (from Figma)
+pub const ACTIVITYBAR_WIDTH: f32 = 40.0;
+
+/// File tree panel width: 320px (from Figma)
+pub const FILE_TREE_WIDTH: f32 = 320.0;
+
 pub struct NeutralScale {
     pub black: &'static str,
     pub v950: &'static str,
