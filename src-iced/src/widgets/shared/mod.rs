@@ -17,11 +17,12 @@ pub use button::{
     ButtonStyle, ButtonStyleFn, IconRadius, IconSize,
 };
 pub use container::{
-    card_container_style, elevated_container_style, panel_container_style, surface_container_style,
+    auto_sized_container, card_container_style, elevated_container_style, panel_container_style,
+    panel_with_header, scrollable_panel, surface_container_style,
 };
 pub use empty_state::{EmptyState, EmptyStateAction, EmptyStateBuilder};
 pub use input::{styled_input_style, styled_text_input};
-pub use interactable::{InteractionState, Interactable};
+pub use interactable::{Interactable, InteractionState};
 pub use text::{
     hoverable_text_style, placeholder_text_style, primary_text_style, secondary_text_style,
     tertiary_text_style,

@@ -132,6 +132,7 @@ mod tests {
 
     #[test]
     fn test_status_badge_creates_element() {
-        let _element: Element<'static, ()> = status_badge(Color::GREEN);
+        let green = Color::from_rgb(0.0, 1.0, 0.0);
+        let _element: Element<'static, ()> = status_badge(green);
     }
 }
