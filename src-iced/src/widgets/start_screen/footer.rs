@@ -6,10 +6,10 @@ use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, TERMINAL};
 use crate::theme::tokens::{
-    parse_color, BG_ELEVATED, RADIUS_8, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
+    BG_ELEVATED, RADIUS_8, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY, parse_color,
 };
 
-use iced::widget::{container, mouse_area, row, svg, text, Space};
+use iced::widget::{Space, container, mouse_area, row, svg, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Index used for the help button hover state (icon buttons are 0-2)

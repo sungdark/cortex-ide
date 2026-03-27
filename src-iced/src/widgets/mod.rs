@@ -39,13 +39,13 @@ pub use extensions::{
     ExtensionCard, ExtensionCardStyle, ExtensionInfo, ExtensionStatus, Marketplace,
     MarketplaceMessage, MarketplaceState,
 };
-pub use footer::{dimensions, Footer, FooterMessage, FooterVariant};
+pub use footer::{Footer, FooterMessage, FooterVariant, dimensions};
 pub use git::{
     CommitMessage, CommitPanel, CommitState, DiffFile, DiffHunk, DiffLine, DiffLineType,
     DiffMessage, DiffState, DiffViewer, GitFile, GitFileStatus, GitStatusMessage, GitStatusPanel,
     GitStatusState,
 };
-pub use header::{Header, HEADER_GAP, LOGO_CONTAINER_SIZE, LOGO_RADIUS};
+pub use header::{HEADER_GAP, Header, LOGO_CONTAINER_SIZE, LOGO_RADIUS};
 pub use lsp::{
     Completion, CompletionItem, CompletionKind, CompletionMessage, CompletionState, Diagnostic,
     DiagnosticSeverity, Diagnostics, DiagnosticsMessage, DiagnosticsState, Hover, HoverContent,
@@ -62,9 +62,9 @@ pub use shared::{EmptyState, EmptyStateAction, EmptyStateBuilder};
 pub use sidebar::Sidebar;
 pub use sidebar::SidebarContainer;
 pub use start_screen::{
-    ActionCard, StartFooter, StartFooterMessage, StartHeader, StartHeaderMessage, StartScreen,
-    StartScreenMessage, StartSidebar, StartSidebarMessage, StartWorkspace, StartWorkspaceMessage,
-    SCREEN_HEIGHT, SCREEN_RADIUS, SCREEN_WIDTH,
+    ActionCard, SCREEN_HEIGHT, SCREEN_RADIUS, SCREEN_WIDTH, StartFooter, StartFooterMessage,
+    StartHeader, StartHeaderMessage, StartScreen, StartScreenMessage, StartSidebar,
+    StartSidebarMessage, StartWorkspace, StartWorkspaceMessage,
 };
 pub use terminal::{
     Key, KeyModifiers, ScrollMessage, ScrollState, ScrollbackBuffer, TerminalCell, TerminalColor,
@@ -73,12 +73,12 @@ pub use terminal::{
 };
 pub use toggle::{ToggleHoverState, ToggleState, VibeIdeToggle};
 pub use welcome::{
-    QuickAction, RecentProject, WelcomeScreen, BODY_SIZE, HEADING_SIZE, MAX_RECENT_PROJECTS,
-    MOCK_RECENT_PROJECTS, PROJECT_SIZE,
+    BODY_SIZE, HEADING_SIZE, MAX_RECENT_PROJECTS, MOCK_RECENT_PROJECTS, PROJECT_SIZE, QuickAction,
+    RecentProject, WelcomeScreen,
 };
 pub use workspace::{
-    fuzzy_filter_items, ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState,
-    FileIcon, FileNode, FileTree, FileTreeMessage, FileTreeState, QuickOpen, QuickOpenItem,
-    QuickOpenMessage, QuickOpenState, SplitConstraints, SplitDirection, SplitPaneState, Tab,
-    TabBar, TabBarMessage, TabBarState,
+    ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState, FileIcon, FileNode,
+    FileTree, FileTreeMessage, FileTreeState, QuickOpen, QuickOpenItem, QuickOpenMessage,
+    QuickOpenState, SplitConstraints, SplitDirection, SplitPaneState, Tab, TabBar, TabBarMessage,
+    TabBarState, fuzzy_filter_items,
 };

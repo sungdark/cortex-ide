@@ -187,15 +187,11 @@ impl Dropdown {
         let header = text(selected_text)
             .size(FONT_SIZE_CAPTION)
             .style(|_theme| text::Style {
-                color: Some(
-                    crate::theme::tokens::parse_color(label_color),
-                ),
+                color: Some(crate::theme::tokens::parse_color(label_color)),
             });
 
         let chevron = text("▼").size(10).style(|_theme| text::Style {
-            color: Some(
-                crate::theme::tokens::parse_color(chevron_color),
-            ),
+            color: Some(crate::theme::tokens::parse_color(chevron_color)),
         });
 
         let header_content = iced::widget::row![header, chevron]
@@ -207,9 +203,9 @@ impl Dropdown {
             .padding(SPACE_12)
             .width(Length::Fill)
             .style(|_theme, _status| button::Style {
-                background: Some(iced::Background::Color(
-                    crate::theme::tokens::parse_color(BG_SURFACE),
-                )),
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_SURFACE,
+                ))),
                 border: iced::Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
@@ -257,9 +253,7 @@ impl Dropdown {
                 let item_text = text(display_label)
                     .size(FONT_SIZE_CAPTION)
                     .style(move |_theme| text::Style {
-                        color: Some(
-                            crate::theme::tokens::parse_color(label_color),
-                        ),
+                        color: Some(crate::theme::tokens::parse_color(label_color)),
                     });
 
                 let original_idx = *original_index;
@@ -306,9 +300,9 @@ impl Dropdown {
             container(column![header_btn, list].spacing(2))
                 .padding(SPACE_8)
                 .style(|_theme| container::Style {
-                    background: Some(iced::Background::Color(
-                        crate::theme::tokens::parse_color(BG_SURFACE),
-                    )),
+                    background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                        BG_SURFACE,
+                    ))),
                     border: iced::Border {
                         radius: RADIUS_8.into(),
                         width: 1.0,
@@ -321,9 +315,9 @@ impl Dropdown {
             container(header_btn)
                 .padding(SPACE_8)
                 .style(|_theme| container::Style {
-                    background: Some(iced::Background::Color(
-                        crate::theme::tokens::parse_color(BG_SURFACE),
-                    )),
+                    background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                        BG_SURFACE,
+                    ))),
                     border: iced::Border {
                         radius: RADIUS_8.into(),
                         width: 1.0,

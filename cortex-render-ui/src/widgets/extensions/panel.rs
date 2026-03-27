@@ -7,8 +7,8 @@
 //! - Search bar with filter controls
 
 use crate::theme::tokens::{
-    parse_color_or, ACCENT_BLUE, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, RADIUS_12,
-    RADIUS_8, SPACE_12, SPACE_16, SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_BLUE, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, RADIUS_8, RADIUS_12,
+    SPACE_4, SPACE_8, SPACE_12, SPACE_16, TEXT_PRIMARY, TEXT_SECONDARY, parse_color_or,
 };
 use iced::widget::{button, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};

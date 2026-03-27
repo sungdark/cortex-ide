@@ -26,7 +26,7 @@
 
 use crate::theme::tokens::{BG_ELEVATED, BG_SURFACE, SPACE_2, TEXT_SECONDARY};
 use cortex_editor::EditorBuffer;
-use iced::widget::{button, container, row, scrollable, text, Column};
+use iced::widget::{Column, button, container, row, scrollable, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 fn parse_color(hex: &str) -> Color {
@@ -365,10 +365,12 @@ impl EditorPanel {
                     .into()
             }
             None => {
-                let placeholder = Column::with_children(vec![text("No file selected")
-                    .size(16)
-                    .color(parse_color(TEXT_SECONDARY))
-                    .into()])
+                let placeholder = Column::with_children(vec![
+                    text("No file selected")
+                        .size(16)
+                        .color(parse_color(TEXT_SECONDARY))
+                        .into(),
+                ])
                 .spacing(8.0)
                 .align_x(Alignment::Center);
 

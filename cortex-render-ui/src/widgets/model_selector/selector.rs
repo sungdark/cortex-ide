@@ -337,9 +337,9 @@ impl ModelSelector {
             .height(Length::Shrink)
             .padding(8)
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    crate::theme::tokens::parse_color(BG_SURFACE),
-                )),
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_SURFACE,
+                ))),
                 border: iced::Border {
                     radius: RADIUS_8.into(),
                     width: 1.0,
@@ -400,9 +400,7 @@ impl ModelSelector {
         if models.is_empty() {
             return text("No models available")
                 .size(FONT_SIZE_BODY)
-                .color(
-                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
-                )
+                .color(crate::theme::tokens::parse_color(TEXT_SECONDARY))
                 .into();
         }
 
@@ -415,13 +413,13 @@ impl ModelSelector {
                     .map(|id| id == &model.id)
                     .unwrap_or(false);
 
-                let model_name = text(&model.name).size(FONT_SIZE_BODY).color(
-                    crate::theme::tokens::parse_color(TEXT_PRIMARY),
-                );
+                let model_name = text(&model.name)
+                    .size(FONT_SIZE_BODY)
+                    .color(crate::theme::tokens::parse_color(TEXT_PRIMARY));
 
-                let provider_text = text(&model.provider).size(12.0).color(
-                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
-                );
+                let provider_text = text(&model.provider)
+                    .size(12.0)
+                    .color(crate::theme::tokens::parse_color(TEXT_SECONDARY));
 
                 let content = row![model_name, provider_text]
                     .spacing(8)
@@ -456,9 +454,9 @@ impl ModelSelector {
     }
 
     fn view_reasoning_section(&self) -> Element<'_, ModelSelectorMessage> {
-        let title = text("Reasoning Level").size(FONT_SIZE_BODY).color(
-            crate::theme::tokens::parse_color(TEXT_PRIMARY),
-        );
+        let title = text("Reasoning Level")
+            .size(FONT_SIZE_BODY)
+            .color(crate::theme::tokens::parse_color(TEXT_PRIMARY));
 
         let levels: Vec<Element<'_, ModelSelectorMessage>> = ReasoningLevel::all()
             .iter()
@@ -472,9 +470,9 @@ impl ModelSelector {
                         crate::theme::tokens::parse_color(TEXT_SECONDARY)
                     });
 
-                let desc = text(level.description()).size(12.0).color(
-                    crate::theme::tokens::parse_color(TEXT_SECONDARY),
-                );
+                let desc = text(level.description())
+                    .size(12.0)
+                    .color(crate::theme::tokens::parse_color(TEXT_SECONDARY));
 
                 let content = column![level_label, desc].spacing(2);
 

@@ -5,7 +5,7 @@
 //! Width: 1543px (fill within main panel)
 
 use crate::theme::tokens::{
-    ICON_ACTION, LOGO_SIZE, RADIUS_12, SPACE_12, SPACE_16, SPACE_20, SPACE_4, SPACE_44, SPACE_8,
+    ICON_ACTION, LOGO_SIZE, RADIUS_12, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_20, SPACE_44,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};

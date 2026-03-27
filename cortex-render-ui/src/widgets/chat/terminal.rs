@@ -2,8 +2,8 @@ use iced::widget::{column, container, row, text};
 use iced::{Element, Length};
 
 use crate::theme::tokens::{
-    parse_color, BG_PRIMARY, BG_SURFACE, BORDER_ALT, FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16,
-    SPACE_12, SPACE_16, TERMINAL_PANEL_HEIGHT, TERMINAL_PANEL_WIDTH, TEXT_SECONDARY,
+    BG_PRIMARY, BG_SURFACE, BORDER_ALT, FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_16, SPACE_12,
+    SPACE_16, TERMINAL_PANEL_HEIGHT, TERMINAL_PANEL_WIDTH, TEXT_SECONDARY, parse_color,
 };
 
 #[derive(Debug, Clone)]

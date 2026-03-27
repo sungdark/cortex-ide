@@ -36,9 +36,9 @@ impl VibeSidebar {
 
     pub fn view(&self) -> Element<'_, SidebarMessage> {
         let header = container(
-            text("Conversations").size(FONT_SIZE_CAPTION).color(
-                crate::theme::tokens::parse_color(TEXT_SECONDARY),
-            ),
+            text("Conversations")
+                .size(FONT_SIZE_CAPTION)
+                .color(crate::theme::tokens::parse_color(TEXT_SECONDARY)),
         )
         .padding(SPACE_12);
 
@@ -62,9 +62,9 @@ impl VibeSidebar {
             .width(Length::Fixed(VIBE_SIDEBAR_WIDTH as f32))
             .height(Length::Fixed(VIBE_SIDEBAR_HEIGHT as f32))
             .style(|_theme| container::Style {
-                background: Some(iced::Background::Color(
-                    crate::theme::tokens::parse_color(BG_SURFACE),
-                )),
+                background: Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                    BG_SURFACE,
+                ))),
                 border: iced::Border {
                     radius: RADIUS_16.into(),
                     width: 1.0,

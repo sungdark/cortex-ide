@@ -16,7 +16,7 @@
 
 use crate::theme::tokens;
 use iced::widget::{button, container, row, text};
-use iced::{theme, Alignment, Background, Border, Color, Element, Length, Theme};
+use iced::{Alignment, Background, Border, Color, Element, Length, Theme, theme};
 
 /// Footer variant state
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

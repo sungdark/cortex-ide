@@ -33,9 +33,15 @@ impl SidebarItem {
                 .style(move |_theme, status| {
                     let bg = match status {
                         button::Status::Hovered | button::Status::Pressed => {
-                            crate::theme::tokens::parse_color_or(BG_ELEVATED, Color::from_rgba8(0x25, 0x26, 0x28, 1.0))
+                            crate::theme::tokens::parse_color_or(
+                                BG_ELEVATED,
+                                Color::from_rgba8(0x25, 0x26, 0x28, 1.0),
+                            )
                         }
-                        _ if is_selected => crate::theme::tokens::parse_color_or(BG_ELEVATED, Color::from_rgba8(0x25, 0x26, 0x28, 1.0)),
+                        _ if is_selected => crate::theme::tokens::parse_color_or(
+                            BG_ELEVATED,
+                            Color::from_rgba8(0x25, 0x26, 0x28, 1.0),
+                        ),
                         _ => Color::TRANSPARENT,
                     };
 

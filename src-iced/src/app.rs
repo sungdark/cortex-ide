@@ -1,12 +1,12 @@
 use std::thread;
 
-use crate::api::{start_server, ServerState};
+use crate::api::{ServerState, start_server};
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
     FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SidebarSection,
     SystemMessage, TerminalMessage,
 };
-use crate::screenshot::{new_shared_screenshot, Screenshot, SharedScreenshot};
+use crate::screenshot::{Screenshot, SharedScreenshot, new_shared_screenshot};
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
 use crate::widgets::debug::{
@@ -19,7 +19,7 @@ use crate::widgets::start_screen::{StartHeaderMessage, StartScreen, StartScreenM
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
-use iced::{window, Alignment, Color, Element, Length, Subscription, Task, Theme};
+use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
 
 pub struct CortexApp {
     theme: CortexTheme,

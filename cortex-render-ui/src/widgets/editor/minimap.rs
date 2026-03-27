@@ -151,8 +151,7 @@ impl<Message> canvas::Program<Message> for MinimapRenderer {
             let lines: Vec<&str> = self.state.text.lines().collect();
 
             let muted_color = crate::theme::tokens::parse_color(LINE_NUMBER_COLOR);
-            let bright_color =
-                crate::theme::tokens::parse_color(TEXT_PRIMARY);
+            let bright_color = crate::theme::tokens::parse_color(TEXT_PRIMARY);
 
             for (idx, line) in lines.iter().enumerate() {
                 let y = idx as f32 * line_height;
@@ -188,8 +187,7 @@ impl<Message> canvas::Program<Message> for MinimapRenderer {
                 * total_height.min(bounds.height);
             let viewport_height = 20.0f32.max(bounds.height * 0.1);
 
-            let accent_lime =
-                crate::theme::tokens::parse_color(ACCENT_LIME);
+            let accent_lime = crate::theme::tokens::parse_color(ACCENT_LIME);
             frame.fill_rectangle(
                 Point::new(0.0, viewport_start_y),
                 Size::new(MINIMAP_WIDTH, viewport_height),

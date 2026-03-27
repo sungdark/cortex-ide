@@ -8,9 +8,9 @@
 //! - Views: Git status, Diff viewer, History timeline, Branch dropdown
 
 use crate::theme::tokens::{
-    parse_color_or, ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY,
-    FONT_SIZE_CAPTION, FONT_SIZE_CODE, RADIUS_12, RADIUS_24, RADIUS_8, SPACE_12, SPACE_16, SPACE_4,
-    SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_LIME, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, FONT_SIZE_BODY, FONT_SIZE_CAPTION,
+    FONT_SIZE_CODE, RADIUS_8, RADIUS_12, RADIUS_24, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
+    TEXT_PRIMARY, TEXT_SECONDARY, parse_color_or,
 };
 use crate::widgets::git::{CommitState, GitFile, GitFileStatus};
 use iced::widget::{button, column, container, row, scrollable, text, text_input};

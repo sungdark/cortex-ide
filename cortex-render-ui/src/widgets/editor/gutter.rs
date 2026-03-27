@@ -151,9 +151,7 @@ impl Gutter {
                     text(format!("{:>4}", line_num + 1))
                         .size(FONT_SIZE_CODE)
                         .style(move |_theme| text::Style {
-                            color: Some(
-                                crate::theme::tokens::parse_color(color),
-                            ),
+                            color: Some(crate::theme::tokens::parse_color(color)),
                         }),
                 )
                 .width(Length::Fixed(GUTTER_WIDTH))
@@ -161,9 +159,9 @@ impl Gutter {
                 .padding(SPACE_4)
                 .style(move |_theme| container::Style {
                     background: if has_breakpoint {
-                        Some(iced::Background::Color(
-                            crate::theme::tokens::parse_color(BREAKPOINT_COLOR),
-                        ))
+                        Some(iced::Background::Color(crate::theme::tokens::parse_color(
+                            BREAKPOINT_COLOR,
+                        )))
                     } else {
                         None
                     },
