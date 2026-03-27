@@ -231,8 +231,10 @@ impl StartWorkspace {
     }
 
     fn view_ai_input(&self) -> Element<'_, StartWorkspaceMessage> {
-        let type_area = self.view_type_area();
-        let action_area = self.view_action_area();
+        let text_input_widget = self.view_text_input();
+        let attach_button = self.view_attach_button();
+        let action_buttons = self.view_action_buttons();
+        let send_button = self.view_send_button();
 
         let border_color = if self.ai_input_focused {
             parse_color(ACCENT_FOCUS)
@@ -240,7 +242,34 @@ impl StartWorkspace {
             parse_color(BORDER_DEFAULT)
         };
 
-        let content = column![type_area, action_area].spacing(0);
+        let input_row = container(text_input_widget)
+            .width(Length::Fill)
+            .height(Length::Fixed(AI_TYPE_AREA_HEIGHT))
+            .padding(iced::Padding::new(SPACE_16))
+            .align_y(iced::alignment::Vertical::Center);
+
+        let action_row = row![
+            attach_button,
+            Space::new().width(Length::Fill),
+            action_buttons,
+            Space::new().width(Length::Fixed(SPACE_12)),
+            send_button,
+        ]
+        .spacing(SPACE_4)
+        .align_y(Alignment::Center);
+
+        let action_container = container(action_row)
+            .width(Length::Fill)
+            .height(Length::Fixed(AI_ATTACHMENTS_HEIGHT))
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(SPACE_16)
+                    .right(SPACE_16)
+                    .bottom(SPACE_16),
+            )
+            .align_y(iced::alignment::Vertical::Center);
+
+        let content = column![input_row, action_container].spacing(0);
 
         container(content)
             .width(Length::Fixed(AI_INPUT_WIDTH))
@@ -254,45 +283,6 @@ impl StartWorkspace {
                 },
                 ..Default::default()
             })
-            .into()
-    }
-
-    fn view_type_area(&self) -> Element<'_, StartWorkspaceMessage> {
-        let input_field = self.view_text_input();
-
-        container(input_field)
-            .width(Length::Fill)
-            .height(Length::Fixed(AI_TYPE_AREA_HEIGHT))
-            .padding(iced::Padding::new(SPACE_16))
-            .align_y(iced::alignment::Vertical::Center)
-            .into()
-    }
-
-    fn view_action_area(&self) -> Element<'_, StartWorkspaceMessage> {
-        let attach_button = self.view_attach_button();
-        let action_buttons = self.view_action_buttons();
-        let send_button = self.view_send_button();
-
-        let content = row![
-            attach_button,
-            Space::new().width(Length::Fill),
-            action_buttons,
-            Space::new().width(Length::Fixed(SPACE_12)),
-            send_button,
-        ]
-        .spacing(SPACE_4)
-        .align_y(Alignment::Center);
-
-        container(content)
-            .width(Length::Fill)
-            .height(Length::Fixed(AI_ATTACHMENTS_HEIGHT))
-            .padding(
-                iced::Padding::new(0.0)
-                    .left(SPACE_16)
-                    .right(SPACE_16)
-                    .bottom(SPACE_16),
-            )
-            .align_y(iced::alignment::Vertical::Center)
             .into()
     }
 
@@ -398,7 +388,7 @@ impl StartWorkspace {
             .width(Length::Fixed(AI_ICON_SIZE))
             .height(Length::Fixed(AI_ICON_SIZE))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(parse_color(TEXT_PRIMARY)),
+                color: Some(Color::BLACK),
             });
 
         button(send_svg)
