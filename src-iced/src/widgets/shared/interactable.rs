@@ -150,3 +150,39 @@ mod tests {
         assert!(!InteractionState::Disabled.is_interactive());
     }
 }
+
+#[cfg(test)]
+mod integration_tests {
+    use super::*;
+
+    #[test]
+    fn test_interaction_state_matches_button_pattern() {
+        // Idle -> Hovered -> Pressed -> back to Idle
+        let mut state = InteractionState::Idle;
+        assert!(state.is_idle());
+
+        state = InteractionState::Hovered;
+        assert!(state.is_hovered());
+        assert!(!state.is_idle());
+
+        state = InteractionState::Pressed;
+        assert!(state.is_pressed());
+
+        state = InteractionState::Idle;
+        assert!(state.is_idle());
+    }
+
+    #[test]
+    fn test_disabled_blocks_interactions() {
+        // Disabled state should not be interactive
+        let state = InteractionState::Disabled;
+        assert!(state.is_disabled());
+        assert!(!state.is_interactive());
+    }
+
+    #[test]
+    fn test_focused_is_interactive() {
+        // Focused should still be interactive
+        assert!(InteractionState::Focused.is_interactive());
+    }
+}
