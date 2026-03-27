@@ -1,4 +1,9 @@
 //! Workspace content area for Start Screen (1384x804px, Figma Node 1958:31521).
+//!
+//! AI Input component (Figma Node 862:18117 - State=default):
+//! - Container: 680×92px (12px border radius)
+//! - Type area: 48px - text input placeholder only
+//! - Action area: 44px - attach + action buttons + send
 
 use std::sync::LazyLock;
 
@@ -6,14 +11,14 @@ use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
     parse_color, ACCENT_FOCUS, BG_SURFACE, BORDER_DEFAULT, BORDER_DROPDOWN, BORDER_HOVER,
-    RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER, TEXT_PRIMARY,
-    TEXT_SECONDARY,
+    RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_12, SPACE_16, SPACE_4, SPACE_8, TEXT_PLACEHOLDER,
+    TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 use crate::icons::ai::SEND_CIRCLE;
 use crate::icons::brand::GITHUB;
 use crate::icons::footer::CHEVRON_RIGHT;
-use crate::icons::header::PAPERCLIP;
+use crate::icons::header::{CHEVRON_DOWN, PAPERCLIP};
 use crate::icons::sidebar::{FILE, FOLDER};
 
 use iced::widget::{button, column, container, mouse_area, row, svg, text, text_input, Space};
@@ -31,6 +36,8 @@ static PAPERCLIP_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(PAPERCLIP.as_bytes().to_vec()));
 static SEND_CIRCLE_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(SEND_CIRCLE.as_bytes().to_vec()));
+static CHEVRON_DOWN_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CHEVRON_DOWN.as_bytes().to_vec()));
 
 #[derive(Debug, Clone, Default)]
 pub struct StartWorkspace {
@@ -225,6 +232,7 @@ impl StartWorkspace {
 
     fn view_ai_input(&self) -> Element<'_, StartWorkspaceMessage> {
         let type_area = self.view_type_area();
+        let action_area = self.view_action_area();
 
         let border_color = if self.ai_input_focused {
             parse_color(ACCENT_FOCUS)
@@ -232,9 +240,11 @@ impl StartWorkspace {
             parse_color(BORDER_DEFAULT)
         };
 
-        container(type_area)
+        let content = column![type_area, action_area].spacing(0);
+
+        container(content)
             .width(Length::Fixed(AI_INPUT_WIDTH))
-            .height(Length::Fixed(AI_TYPE_AREA_HEIGHT))
+            .height(Length::Fixed(AI_INPUT_HEIGHT_WITH_ATTACHMENTS))
             .style(move |_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
                 border: Border {
@@ -248,14 +258,26 @@ impl StartWorkspace {
     }
 
     fn view_type_area(&self) -> Element<'_, StartWorkspaceMessage> {
-        let attach_button = self.view_attach_button();
         let input_field = self.view_text_input();
+
+        container(input_field)
+            .width(Length::Fill)
+            .height(Length::Fixed(AI_TYPE_AREA_HEIGHT))
+            .padding(iced::Padding::new(SPACE_16))
+            .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_action_area(&self) -> Element<'_, StartWorkspaceMessage> {
+        let attach_button = self.view_attach_button();
+        let action_buttons = self.view_action_buttons();
         let send_button = self.view_send_button();
 
         let content = row![
             attach_button,
-            input_field,
-            Space::new().width(Length::Fixed(SPACE_8)),
+            Space::new().width(Length::Fill),
+            action_buttons,
+            Space::new().width(Length::Fixed(SPACE_12)),
             send_button,
         ]
         .spacing(SPACE_4)
@@ -263,9 +285,87 @@ impl StartWorkspace {
 
         container(content)
             .width(Length::Fill)
-            .height(Length::Fill)
-            .padding(iced::Padding::new(SPACE_16 as f32))
+            .height(Length::Fixed(AI_ATTACHMENTS_HEIGHT))
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(SPACE_16)
+                    .right(SPACE_16)
+                    .bottom(SPACE_16),
+            )
             .align_y(iced::alignment::Vertical::Center)
+            .into()
+    }
+
+    fn view_action_buttons(&self) -> Element<'_, StartWorkspaceMessage> {
+        let build_label = text("Build").font(FONT_FIGTREE).size(14);
+
+        let chevron_build = svg::Svg::new(CHEVRON_DOWN_HANDLE.clone())
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let build_content = row![build_label, chevron_build]
+            .spacing(SPACE_4)
+            .align_y(Alignment::Center);
+
+        let build_button = button(build_content)
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(SPACE_8)
+                    .right(SPACE_8)
+                    .top(6.0)
+                    .bottom(6.0),
+            )
+            .height(Length::Fixed(AI_LABEL_HEIGHT))
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
+                background: Some(Background::Color(Color::TRANSPARENT)),
+                border: Border {
+                    radius: RADIUS_8.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            });
+
+        let model_label = text("Gemini 2.0 Flash Thinking")
+            .font(FONT_FIGTREE)
+            .size(14);
+
+        let chevron_model = svg::Svg::new(CHEVRON_DOWN_HANDLE.clone())
+            .width(Length::Fixed(14.0))
+            .height(Length::Fixed(14.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let model_content = row![model_label, chevron_model]
+            .spacing(SPACE_4)
+            .align_y(Alignment::Center);
+
+        let model_button = button(model_content)
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(SPACE_8)
+                    .right(SPACE_8)
+                    .top(6.0)
+                    .bottom(6.0),
+            )
+            .height(Length::Fixed(AI_LABEL_HEIGHT))
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
+                background: Some(Background::Color(Color::TRANSPARENT)),
+                border: Border {
+                    radius: RADIUS_8.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            });
+
+        row![build_button, model_button]
+            .spacing(SPACE_4)
+            .align_y(Alignment::Center)
             .into()
     }
 
@@ -295,8 +395,8 @@ impl StartWorkspace {
 
     fn view_send_button(&self) -> Element<'_, StartWorkspaceMessage> {
         let send_svg = svg::Svg::new(SEND_CIRCLE_HANDLE.clone())
-            .width(Length::Fixed(14.0))
-            .height(Length::Fixed(14.0))
+            .width(Length::Fixed(AI_ICON_SIZE))
+            .height(Length::Fixed(AI_ICON_SIZE))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
                 color: Some(parse_color(TEXT_PRIMARY)),
             });
