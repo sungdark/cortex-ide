@@ -108,12 +108,13 @@ impl StartScreen {
         let main_content = self.view_main();
         let footer = self.footer.view().map(StartScreenMessage::Footer);
 
-        let mut content_col = column![header, main_content, footer]
-            .spacing(0)
-            .align_x(Alignment::Center);
+        let mut content_col = column![].spacing(0).align_x(Alignment::Center);
+
+        content_col = content_col.push(header);
 
         if let Some(dropdown_idx) = self.header.active_dropdown() {
             let dropdown = StartHeader::view_dropdown(dropdown_idx).map(StartScreenMessage::Header);
+            let x_offset = StartHeader::menu_item_offset(dropdown_idx);
 
             let dropdown_area = mouse_area(dropdown)
                 .on_enter(StartScreenMessage::Header(
@@ -123,8 +124,16 @@ impl StartScreen {
                     StartHeaderMessage::DropdownExited,
                 ));
 
-            content_col = content_col.push(dropdown_area);
+            let positioned_dropdown = container(dropdown_area)
+                .padding(iced::Padding::new(0.0).left(x_offset).top(0.0))
+                .width(Length::Fill)
+                .height(Length::Fixed(0.0));
+
+            content_col = content_col.push(positioned_dropdown);
         }
+
+        content_col = content_col.push(main_content);
+        content_col = content_col.push(footer);
 
         let container_widget = container(content_col)
             .width(Length::Fill)

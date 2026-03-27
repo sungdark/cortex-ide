@@ -3,8 +3,7 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::header::{
-    CHEVRON_DOWN, CLOSE_PNG, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MAXIMIZE_PNG,
-    MINIMIZE_PNG,
+    CHEVRON_DOWN, CLOSE_16, COPY_16, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MINIMIZE_16,
 };
 use crate::icons::CORTEX_LOGO;
 use crate::theme::tokens::{
@@ -16,7 +15,7 @@ use iced::widget::{button, column, container, image, mouse_area, row, svg, text}
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Menu items for the header navigation
-const MENU_ITEMS: [&str; 10] = [
+pub const MENU_ITEMS: [&str; 10] = [
     "File",
     "Edit",
     "Selection",
@@ -166,6 +165,31 @@ impl StartHeader {
 
     pub fn hovering_dropdown(&self) -> bool {
         self.hovering_dropdown
+    }
+
+    /// Calculate the x-offset (from left edge) for a menu item at the given index.
+    /// This accounts for: logo + breadcrumb + open file button + menu items before index.
+    pub fn menu_item_offset(menu_index: usize) -> f32 {
+        use crate::theme::tokens::SPACE_12;
+
+        let base_offset: f32 = (LOGO_SIZE
+            + SPACE_12
+            + TAB_CONTAINER_WIDTH
+            + SPACE_12
+            + OPEN_FILE_BUTTON_WIDTH
+            + SPACE_12) as f32;
+
+        let mut menu_offset = 0.0;
+        for (i, item) in MENU_ITEMS.iter().enumerate() {
+            if i >= menu_index {
+                break;
+            }
+            let text_width = item.len() as f32 * 7.5;
+            let item_width = text_width + (MENU_ITEM_PADDING_H * 2) as f32;
+            menu_offset += item_width + MENU_ITEM_GAP as f32;
+        }
+
+        base_offset + menu_offset
     }
 
     pub fn view_dropdown(menu_index: usize) -> Element<'static, StartHeaderMessage> {
@@ -443,64 +467,93 @@ impl StartHeader {
     }
 
     fn view_window_controls(&self) -> Element<'_, StartHeaderMessage> {
-        let minimize_icon = image(image::Handle::from_bytes(MINIMIZE_PNG.to_vec()))
-            .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0));
+        // Window control icons (16x16 SVGs with currentColor for theming)
+        let minimize_icon =
+            svg::Svg::new(svg::Handle::from_memory(MINIMIZE_16.as_bytes().to_vec()))
+                .width(Length::Fixed(16.0))
+                .height(Length::Fixed(16.0))
+                .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                    color: Some(parse_color(ICON_DEFAULT)),
+                });
 
-        let maximize_icon = image(image::Handle::from_bytes(MAXIMIZE_PNG.to_vec()))
+        let maximize_icon = svg::Svg::new(svg::Handle::from_memory(COPY_16.as_bytes().to_vec()))
             .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0));
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(ICON_DEFAULT)),
+            });
 
-        let close_icon = image(image::Handle::from_bytes(CLOSE_PNG.to_vec()))
+        let close_icon = svg::Svg::new(svg::Handle::from_memory(CLOSE_16.as_bytes().to_vec()))
             .width(Length::Fixed(16.0))
-            .height(Length::Fixed(16.0));
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(ICON_DEFAULT)),
+            });
 
         row![
-            button(minimize_icon)
-                .on_press(StartHeaderMessage::MinimizeClicked)
-                .style(|_theme: &Theme, status: button::Status| {
-                    let bg = match status {
-                        button::Status::Hovered => parse_color(HOVER_BG),
-                        _ => Color::TRANSPARENT,
-                    };
-                    button::Style {
-                        background: Some(Background::Color(bg)),
-                        ..Default::default()
-                    }
-                })
-                .padding(0)
-                .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
-                .height(Length::Fixed(HEADER_HEIGHT as f32)),
-            button(maximize_icon)
-                .on_press(StartHeaderMessage::MaximizeClicked)
-                .style(|_theme: &Theme, status: button::Status| {
-                    let bg = match status {
-                        button::Status::Hovered => parse_color(HOVER_BG),
-                        _ => Color::TRANSPARENT,
-                    };
-                    button::Style {
-                        background: Some(Background::Color(bg)),
-                        ..Default::default()
-                    }
-                })
-                .padding(0)
-                .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
-                .height(Length::Fixed(HEADER_HEIGHT as f32)),
-            button(close_icon)
-                .on_press(StartHeaderMessage::CloseClicked)
-                .style(|_theme: &Theme, status: button::Status| {
-                    let bg = match status {
-                        button::Status::Hovered => parse_color(HOVER_BG),
-                        _ => Color::TRANSPARENT,
-                    };
-                    button::Style {
-                        background: Some(Background::Color(bg)),
-                        ..Default::default()
-                    }
-                })
-                .padding(0)
-                .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
-                .height(Length::Fixed(HEADER_HEIGHT as f32)),
+            button(
+                container(minimize_icon)
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .align_x(iced::alignment::Horizontal::Center)
+                    .align_y(iced::alignment::Vertical::Center)
+            )
+            .on_press(StartHeaderMessage::MinimizeClicked)
+            .style(|_theme: &Theme, status: button::Status| {
+                let bg = match status {
+                    button::Status::Hovered => parse_color(HOVER_BG),
+                    _ => Color::TRANSPARENT,
+                };
+                button::Style {
+                    background: Some(Background::Color(bg)),
+                    ..Default::default()
+                }
+            })
+            .padding(0)
+            .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
+            .height(Length::Fixed(HEADER_HEIGHT as f32)),
+            button(
+                container(maximize_icon)
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .align_x(iced::alignment::Horizontal::Center)
+                    .align_y(iced::alignment::Vertical::Center)
+            )
+            .on_press(StartHeaderMessage::MaximizeClicked)
+            .style(|_theme: &Theme, status: button::Status| {
+                let bg = match status {
+                    button::Status::Hovered => parse_color(HOVER_BG),
+                    _ => Color::TRANSPARENT,
+                };
+                button::Style {
+                    background: Some(Background::Color(bg)),
+                    ..Default::default()
+                }
+            })
+            .padding(0)
+            .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
+            .height(Length::Fixed(HEADER_HEIGHT as f32)),
+            button(
+                container(close_icon)
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .align_x(iced::alignment::Horizontal::Center)
+                    .align_y(iced::alignment::Vertical::Center)
+            )
+            .on_press(StartHeaderMessage::CloseClicked)
+            .style(|_theme: &Theme, status: button::Status| {
+                let bg = match status {
+                    button::Status::Hovered => parse_color(HOVER_BG),
+                    _ => Color::TRANSPARENT,
+                };
+                button::Style {
+                    background: Some(Background::Color(bg)),
+                    ..Default::default()
+                }
+            })
+            .padding(0)
+            .width(Length::Fixed(WINDOW_CONTROL_WIDTH as f32))
+            .height(Length::Fixed(HEADER_HEIGHT as f32)),
         ]
         .spacing(0)
         .into()
