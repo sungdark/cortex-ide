@@ -1,5 +1,7 @@
 //! Workspace content area for Start Screen (1384x804px, Figma Node 1958:31521).
 
+use std::sync::LazyLock;
+
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
@@ -17,9 +19,24 @@ use crate::icons::sidebar::{FILE, FOLDER};
 use iced::widget::{button, column, container, mouse_area, row, svg, text, text_input, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
+static FOLDER_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(FOLDER.as_bytes().to_vec()));
+static FILE_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(FILE.as_bytes().to_vec()));
+static GITHUB_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(GITHUB.as_bytes().to_vec()));
+static CHEVRON_RIGHT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes().to_vec()));
+static PAPERCLIP_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(PAPERCLIP.as_bytes().to_vec()));
+static SPARKLES_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(SPARKLES.as_bytes().to_vec()));
+static SEND_CIRCLE_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(SEND_CIRCLE.as_bytes().to_vec()));
+
 #[derive(Debug, Clone, Default)]
 pub struct StartWorkspace {
-    hovered_card: Option<usize>,
+    pub(crate) hovered_card: Option<usize>,
     pub(crate) ai_input_value: String,
 }
 
@@ -56,12 +73,12 @@ impl ActionCard {
         ]
     }
 
-    pub fn icon_svg(&self) -> &'static str {
+    pub fn icon_handle(&self) -> svg::Handle {
         match self.icon {
-            "folder" => FOLDER,
-            "file" => FILE,
-            "github" => GITHUB,
-            _ => FOLDER,
+            "folder" => FOLDER_HANDLE.clone(),
+            "file" => FILE_HANDLE.clone(),
+            "github" => GITHUB_HANDLE.clone(),
+            _ => FOLDER_HANDLE.clone(),
         }
     }
 }
@@ -147,7 +164,7 @@ impl StartWorkspace {
         card: &ActionCard,
         is_hovered: bool,
     ) -> Element<'_, StartWorkspaceMessage> {
-        let icon_svg = svg::Svg::new(svg::Handle::from_memory(card.icon_svg().as_bytes()))
+        let icon_svg = svg::Svg::new(card.icon_handle())
             .width(Length::Fixed(14.0))
             .height(Length::Fixed(14.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -161,7 +178,7 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_PRIMARY)),
             });
 
-        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes()))
+        let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
             .width(Length::Fixed(14.0))
             .height(Length::Fixed(14.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -234,7 +251,7 @@ impl StartWorkspace {
     }
 
     fn view_ai_toolbar(&self) -> Element<'_, StartWorkspaceMessage> {
-        let attach_svg = svg::Svg::new(svg::Handle::from_memory(PAPERCLIP.as_bytes()))
+        let attach_svg = svg::Svg::new(PAPERCLIP_HANDLE.clone())
             .width(Length::Fixed(14.0))
             .height(Length::Fixed(14.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -262,7 +279,7 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
-        let sparkles_svg = svg::Svg::new(svg::Handle::from_memory(SPARKLES.as_bytes()))
+        let sparkles_svg = svg::Svg::new(SPARKLES_HANDLE.clone())
             .width(Length::Fixed(12.0))
             .height(Length::Fixed(12.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -276,7 +293,7 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
-        let send_svg = svg::Svg::new(svg::Handle::from_memory(SEND_CIRCLE.as_bytes()))
+        let send_svg = svg::Svg::new(SEND_CIRCLE_HANDLE.clone())
             .width(Length::Fixed(18.0))
             .height(Length::Fixed(18.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -360,7 +377,7 @@ impl StartWorkspace {
             .align_x(iced::alignment::Horizontal::Center)
             .align_y(iced::alignment::Vertical::Center);
 
-        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes()))
+        let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
             .width(Length::Fixed(14.0))
             .height(Length::Fixed(14.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {

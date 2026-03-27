@@ -7,12 +7,39 @@
 //! - Icon: 20×20px centered (ICON_SIZE)
 //! - Icon color: #8C8D8F (default/hover), #FCFCFC (selected)
 
+use std::sync::LazyLock;
+
 use crate::icons::sidebar;
 use crate::theme::tokens::{
     BG_ELEVATED, ICON_SIZE, RADIUS_8, SIDEBAR_ITEM_SIZE, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{button, svg, Button};
 use iced::{Element, Length, Theme};
+
+static HOME_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::HOME.as_bytes().to_vec()));
+static FOLDER_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::FOLDER.as_bytes().to_vec()));
+static SEARCH_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::SEARCH_SVG.as_bytes().to_vec()));
+static GIT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::GIT_SVG.as_bytes().to_vec()));
+static PLAY_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::PLAY.as_bytes().to_vec()));
+static PLUGINS_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::PLUGINS.as_bytes().to_vec()));
+static USERS_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::USERS.as_bytes().to_vec()));
+static GRID_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::GRID.as_bytes().to_vec()));
+static BOOK_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::BOOK.as_bytes().to_vec()));
+static MAP_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::MAP.as_bytes().to_vec()));
+static BRUSH_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::BRUSH.as_bytes().to_vec()));
+static ACCOUNT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(sidebar::ACCOUNT_SVG.as_bytes().to_vec()));
 
 // ============================================================================
 // ITEM STATE
@@ -94,6 +121,24 @@ impl SidebarItemKind {
         }
     }
 
+    /// Get a cached SVG handle for this icon kind.
+    pub fn svg_handle(&self) -> svg::Handle {
+        match self {
+            SidebarItemKind::Home => HOME_HANDLE.clone(),
+            SidebarItemKind::Folder => FOLDER_HANDLE.clone(),
+            SidebarItemKind::Search => SEARCH_HANDLE.clone(),
+            SidebarItemKind::Git => GIT_HANDLE.clone(),
+            SidebarItemKind::Play => PLAY_HANDLE.clone(),
+            SidebarItemKind::Plugins => PLUGINS_HANDLE.clone(),
+            SidebarItemKind::Users => USERS_HANDLE.clone(),
+            SidebarItemKind::Grid => GRID_HANDLE.clone(),
+            SidebarItemKind::Book => BOOK_HANDLE.clone(),
+            SidebarItemKind::Map => MAP_HANDLE.clone(),
+            SidebarItemKind::Brush => BRUSH_HANDLE.clone(),
+            SidebarItemKind::Account => ACCOUNT_HANDLE.clone(),
+        }
+    }
+
     /// Get all icon kinds as a slice.
     pub const fn all() -> [SidebarItemKind; 12] {
         [
@@ -167,12 +212,9 @@ impl<'a, Message: Clone + 'a> SidebarItem<'a, Message> {
     /// - 20×20px centered icon
     /// - State-dependent background and icon color
     pub fn view(self) -> Element<'a, Message> {
-        // Create the icon SVG handle
-        let icon_svg = svg(svg::Handle::from_memory(
-            self.kind.svg_data().as_bytes().to_vec(),
-        ))
-        .width(Length::Fixed(ICON_SIZE as f32))
-        .height(Length::Fixed(ICON_SIZE as f32));
+        let icon_svg = svg(self.kind.svg_handle())
+            .width(Length::Fixed(ICON_SIZE as f32))
+            .height(Length::Fixed(ICON_SIZE as f32));
 
         // Icon color based on state
         let icon_color = match self.state {

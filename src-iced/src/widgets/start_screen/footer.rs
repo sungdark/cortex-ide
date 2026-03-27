@@ -1,5 +1,7 @@
 //! Footer bar for Start Screen (48px height, Figma Node 1958:31525).
 
+use std::sync::LazyLock;
+
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::footer::{CHEVRON_LEFT, CHEVRON_RIGHT, GIT_BRANCH, INFO, TERMINAL};
@@ -12,6 +14,17 @@ use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Index used for the help button hover state (icon buttons are 0-2)
 const HELP_BUTTON_INDEX: usize = 3;
+
+static CHEVRON_RIGHT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes().to_vec()));
+static CHEVRON_LEFT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CHEVRON_LEFT.as_bytes().to_vec()));
+static INFO_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(INFO.as_bytes().to_vec()));
+static GIT_BRANCH_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(GIT_BRANCH.as_bytes().to_vec()));
+static TERMINAL_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(TERMINAL.as_bytes().to_vec()));
 
 #[derive(Debug, Clone, Default)]
 pub struct StartFooter {
@@ -79,13 +92,12 @@ impl StartFooter {
             breadcrumb_row = breadcrumb_row.push(item_container);
 
             if i < items.len() - 1 {
-                let chevron_svg =
-                    svg::Svg::new(svg::Handle::from_memory(CHEVRON_RIGHT.as_bytes().to_vec()))
-                        .width(Length::Fixed(16.0))
-                        .height(Length::Fixed(16.0))
-                        .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                            color: Some(parse_color(TEXT_SECONDARY)),
-                        });
+                let chevron_svg = svg::Svg::new(CHEVRON_RIGHT_HANDLE.clone())
+                    .width(Length::Fixed(16.0))
+                    .height(Length::Fixed(16.0))
+                    .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                        color: Some(parse_color(TEXT_SECONDARY)),
+                    });
                 breadcrumb_row = breadcrumb_row.push(chevron_svg);
             }
         }
@@ -94,9 +106,9 @@ impl StartFooter {
     }
 
     fn view_left_buttons(&self) -> Element<'_, StartFooterMessage> {
-        let btn1 = self.view_icon_button_svg(INFO, 0);
-        let btn2 = self.view_icon_button_svg(GIT_BRANCH, 1);
-        let btn3 = self.view_icon_button_svg(TERMINAL, 2);
+        let btn1 = self.view_icon_button(INFO_HANDLE.clone(), 0);
+        let btn2 = self.view_icon_button(GIT_BRANCH_HANDLE.clone(), 1);
+        let btn3 = self.view_icon_button(TERMINAL_HANDLE.clone(), 2);
 
         row![btn1, btn2, btn3]
             .spacing(SPACE_8)
@@ -104,14 +116,14 @@ impl StartFooter {
             .into()
     }
 
-    fn view_icon_button_svg(
+    fn view_icon_button(
         &self,
-        icon_svg: &'static str,
+        handle: svg::Handle,
         index: usize,
     ) -> Element<'_, StartFooterMessage> {
         let is_hovered = self.hovered_button == Some(index);
 
-        let icon = svg::Svg::new(svg::Handle::from_memory(icon_svg.as_bytes().to_vec()))
+        let icon = svg::Svg::new(handle)
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -149,7 +161,7 @@ impl StartFooter {
     fn view_help_button(&self) -> Element<'_, StartFooterMessage> {
         let is_hovered = self.hovered_button == Some(HELP_BUTTON_INDEX);
 
-        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_LEFT.as_bytes().to_vec()))
+        let chevron_svg = svg::Svg::new(CHEVRON_LEFT_HANDLE.clone())
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -163,7 +175,7 @@ impl StartFooter {
                 color: Some(parse_color(TEXT_PRIMARY)),
             });
 
-        let terminal_svg = svg::Svg::new(svg::Handle::from_memory(TERMINAL.as_bytes().to_vec()))
+        let terminal_svg = svg::Svg::new(TERMINAL_HANDLE.clone())
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {

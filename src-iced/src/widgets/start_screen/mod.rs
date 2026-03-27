@@ -53,50 +53,40 @@ impl StartScreen {
                 Task::none()
             }
             StartScreenMessage::Sidebar(msg) => {
-                // Handle sidebar messages (update selected_index)
                 match msg {
                     StartSidebarMessage::ButtonClicked(index) => {
-                        self.sidebar = self.sidebar.clone().with_selected(Some(index));
+                        self.sidebar.selected_index = Some(index);
                     }
                 }
                 Task::none()
             }
             StartScreenMessage::Workspace(msg) => {
-                // Handle workspace messages (ai input, card hover)
                 match msg {
                     StartWorkspaceMessage::CardClicked(index) => {
-                        // Card clicked - state change handled here
-                        // Future: trigger file open dialog
                         let _ = index;
                     }
                     StartWorkspaceMessage::CardHovered(index) => {
-                        self.workspace = self.workspace.clone().with_hovered_card(index);
+                        self.workspace.hovered_card = index;
                     }
-                    StartWorkspaceMessage::InputFocused => {
-                        // Input focused - no state change needed yet
-                    }
+                    StartWorkspaceMessage::InputFocused => {}
                     StartWorkspaceMessage::AiInputChanged(value) => {
                         self.workspace.ai_input_value = value;
                     }
                     StartWorkspaceMessage::AiInputSubmitted => {
-                        // Submit AI prompt - clear input after submission
                         self.workspace.ai_input_value.clear();
                     }
                 }
                 Task::none()
             }
             StartScreenMessage::Footer(msg) => {
-                // Handle footer messages (button hovers)
                 match msg {
                     StartFooterMessage::ButtonHovered(index) => {
-                        self.footer = self.footer.clone().with_hovered_button(Some(index));
+                        self.footer.hovered_button = Some(index);
                     }
                     StartFooterMessage::ButtonExited => {
-                        self.footer = self.footer.clone().with_hovered_button(None);
+                        self.footer.hovered_button = None;
                     }
-                    StartFooterMessage::HelpClicked => {
-                        // Help button has hover background, no click action needed
-                    }
+                    StartFooterMessage::HelpClicked => {}
                 }
                 Task::none()
             }
@@ -152,7 +142,7 @@ impl StartScreen {
                 ));
 
             let positioned_dropdown = container(dropdown_area)
-                .padding(iced::Padding::new(0.0).left(x_offset))
+                .padding(iced::Padding::new(0.0).left(x_offset).top(HEADER_HEIGHT))
                 .width(Length::Shrink);
 
             stack![main_container, positioned_dropdown].into()

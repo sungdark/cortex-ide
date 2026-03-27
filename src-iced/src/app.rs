@@ -149,41 +149,48 @@ impl CortexApp {
             // Accessibility
             AppMessage::Accessibility(msg) => self.handle_accessibility_message(msg),
 
-            // Start screen
-            AppMessage::StartScreen(msg) => match msg {
-                StartScreenMessage::Header(h) => match h {
-                    StartHeaderMessage::MinimizeClicked => {
-                        if let Some(id) = self.main_window_id {
-                            window::minimize(id, true)
-                        } else {
-                            Task::none()
+            // Start screen - always update state first, then handle app-level side effects
+            AppMessage::StartScreen(msg) => {
+                let task = self
+                    .start_screen
+                    .update(msg.clone())
+                    .map(AppMessage::StartScreen);
+
+                match msg {
+                    StartScreenMessage::Header(h) => match h {
+                        StartHeaderMessage::MinimizeClicked => {
+                            if let Some(id) = self.main_window_id {
+                                window::minimize(id, true)
+                            } else {
+                                task
+                            }
                         }
-                    }
-                    StartHeaderMessage::MaximizeClicked => {
-                        if let Some(id) = self.main_window_id {
-                            window::toggle_maximize(id)
-                        } else {
-                            Task::none()
+                        StartHeaderMessage::MaximizeClicked => {
+                            if let Some(id) = self.main_window_id {
+                                window::toggle_maximize(id)
+                            } else {
+                                task
+                            }
                         }
-                    }
-                    StartHeaderMessage::CloseClicked => {
-                        if let Some(id) = self.main_window_id {
-                            window::close(id)
-                        } else {
-                            Task::none()
+                        StartHeaderMessage::CloseClicked => {
+                            if let Some(id) = self.main_window_id {
+                                window::close(id)
+                            } else {
+                                task
+                            }
                         }
-                    }
-                    StartHeaderMessage::DragWindow => {
-                        if let Some(id) = self.main_window_id {
-                            window::drag(id)
-                        } else {
-                            Task::none()
+                        StartHeaderMessage::DragWindow => {
+                            if let Some(id) = self.main_window_id {
+                                window::drag(id)
+                            } else {
+                                task
+                            }
                         }
-                    }
-                    _ => Task::none(),
-                },
-                _ => Task::none(),
-            },
+                        _ => task,
+                    },
+                    _ => task,
+                }
+            }
 
             // Screenshot handling
             AppMessage::CaptureScreenshot(window_id) => {
