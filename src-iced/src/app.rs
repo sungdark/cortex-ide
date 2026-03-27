@@ -18,6 +18,7 @@ use crate::widgets::git::GitStatusState;
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use crate::widgets::sidebar::SidebarItemKind;
 use crate::widgets::start_screen::{StartHeaderMessage, StartScreen, StartScreenMessage, StartWorkspaceMessage};
+use crate::widgets::workspace::{FileNode, FileTreeState};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
@@ -26,6 +27,7 @@ use iced::{window, Alignment, Color, Element, Length, Subscription, Task, Theme}
 pub struct CortexApp {
     theme: CortexTheme,
     workspace: Option<String>,
+    file_tree: FileTreeState,
     active_tab: Tab,
     editor_states: Vec<EditorState>,
     debug_state: DebugState,
@@ -98,6 +100,7 @@ impl Default for CortexApp {
         Self {
             theme: CortexTheme::default(),
             workspace: None,
+            file_tree: FileTreeState::new(),
             active_tab: Tab::default(),
             editor_states: Vec::new(),
             debug_state: DebugState::default(),
@@ -425,11 +428,13 @@ impl CortexApp {
                 self.theme.toggle();
             }
             SystemMessage::OpenWorkspace(path) => {
-                self.workspace = Some(path);
+                self.workspace = Some(path.clone());
+                return self.scan_workspace(&path);
             }
             SystemMessage::CloseWorkspace => {
                 self.workspace = None;
                 self.editor_states.clear();
+                self.file_tree = FileTreeState::new();
             }
             SystemMessage::ShowOpenFolderDialog => {
                 return Task::future(async {
@@ -454,13 +459,19 @@ impl CortexApp {
                 });
             }
             SystemMessage::FolderSelected(Some(path)) => {
-                self.workspace = Some(path);
+                self.workspace = Some(path.clone());
+                return self.scan_workspace(&path);
             }
             SystemMessage::FolderSelected(None) => {}
             SystemMessage::FileSelected(Some(path)) => {
                 let _ = self.handle_file_message(FileMessage::Open(path));
             }
             SystemMessage::FileSelected(None) => {}
+            SystemMessage::FileTreeLoaded(root) => {
+                if let Some(node) = root {
+                    self.file_tree = FileTreeState::new().with_root(node);
+                }
+            }
             SystemMessage::Shutdown
             | SystemMessage::Resize { .. }
             | SystemMessage::FocusChanged { .. }
@@ -792,6 +803,14 @@ impl CortexApp {
         }
     }
 
+    fn scan_workspace(&self, path: &str) -> Task<AppMessage> {
+        let path = path.to_string();
+        Task::future(async move {
+            let result = scan_directory_async(&path).await;
+            AppMessage::System(SystemMessage::FileTreeLoaded(result))
+        })
+    }
+
     pub fn view(&self) -> Element<'_, AppMessage> {
         if self.workspace.is_none() {
             let start_screen = self.start_screen.view().map(AppMessage::StartScreen);
@@ -831,234 +850,350 @@ impl CortexApp {
     }
 
     fn view_titlebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        let title = text("Cortex IDE").size(14);
+    let title = text("Cortex IDE").size(14);
 
-        let tabs = row![
-            self.tab_button("Editor", Tab::Editor, toks),
-            self.tab_button("Terminal", Tab::Terminal, toks),
-            self.tab_button("Git", Tab::Git, toks),
-            self.tab_button("Debug", Tab::Debug, toks),
-            self.tab_button("Extensions", Tab::Extensions, toks),
-        ]
-        .spacing(4);
+    let tabs = row![
+        self.tab_button("Editor", Tab::Editor, toks),
+        self.tab_button("Terminal", Tab::Terminal, toks),
+        self.tab_button("Git", Tab::Git, toks),
+        self.tab_button("Debug", Tab::Debug, toks),
+        self.tab_button("Extensions", Tab::Extensions, toks),
+    ]
+    .spacing(4);
 
-        container(row![title, tabs].spacing(16).align_y(Alignment::Center))
-            .padding([0, 16])
-            .height(Length::Fixed(toks.dimensions.titlebar))
-            .width(Length::Fill)
-            .into()
-    }
+    container(row![title, tabs].spacing(16).align_y(Alignment::Center))
+        .padding([0, 16])
+        .height(Length::Fixed(toks.dimensions.titlebar))
+        .width(Length::Fill)
+        .into()
+}
 
-    fn tab_button(
-        &self,
-        label: &'static str,
-        tab: Tab,
-        toks: &tokens::Tokens,
-    ) -> Element<'static, AppMessage> {
-        let is_active = self.active_tab == tab;
-        let btn = button(text(label).size(12))
-            .on_press_maybe(if is_active {
-                None
-            } else {
-                Some(AppMessage::System(SystemMessage::SwitchTab(tab)))
-            })
-            .style(|_theme: &Theme, status: button::Status| {
-                ButtonStyleFn::appearance(ButtonStyle::Ghost, status)
-            });
+fn tab_button(
+    &self,
+    label: &'static str,
+    tab: Tab,
+    toks: &tokens::Tokens,
+) -> Element<'static, AppMessage> {
+    let is_active = self.active_tab == tab;
+    let btn = button(text(label).size(12))
+        .on_press_maybe(if is_active {
+            None
+        } else {
+            Some(AppMessage::System(SystemMessage::SwitchTab(tab)))
+        })
+        .style(|_theme: &Theme, status: button::Status| {
+            ButtonStyleFn::appearance(ButtonStyle::Ghost, status)
+        });
 
-        let radius = toks.radius.xs;
-        let accent_hex = toks.colors.accent;
+    let radius = toks.radius.xs;
+    let accent_hex = toks.colors.accent;
 
-        container(btn)
-            .padding([4, 12])
-            .style(move |_theme: &Theme| {
-                let accent = parse_color_static(accent_hex);
-                iced::widget::container::Style {
-                    background: if is_active {
-                        Some(iced::Background::Color(accent.scale_alpha(0.15)))
-                    } else {
-                        None
-                    },
-                    border: iced::Border {
-                        radius: radius.into(),
-                        width: 0.0,
-                        color: Color::TRANSPARENT,
-                    },
-                    ..Default::default()
-                }
-            })
-            .into()
-    }
+    container(btn)
+        .padding([4, 12])
+        .style(move |_theme: &Theme| {
+            let accent = parse_color_static(accent_hex);
+            iced::widget::container::Style {
+                background: if is_active {
+                    Some(iced::Background::Color(accent.scale_alpha(0.15)))
+                } else {
+                    None
+                },
+                border: iced::Border {
+                    radius: radius.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            }
+        })
+        .into()
+}
 
-    fn view_sidebar(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    fn view_sidebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
         use crate::widgets::sidebar::SidebarContainer;
 
-        SidebarContainer::new()
+        let activity_bar = SidebarContainer::new()
             .push(self.sidebar_item(SidebarItemKind::Home, SidebarSection::Explorer))
             .push(self.sidebar_item(SidebarItemKind::Folder, SidebarSection::Explorer))
             .push(self.sidebar_item(SidebarItemKind::Search, SidebarSection::Search))
             .push(self.sidebar_item(SidebarItemKind::Git, SidebarSection::SourceControl))
             .push(self.sidebar_item(SidebarItemKind::Play, SidebarSection::Tests))
             .push(self.sidebar_item(SidebarItemKind::Plugins, SidebarSection::AI))
-            .view()
-    }
+            .view();
 
-    fn sidebar_item(
-        &self,
-        kind: SidebarItemKind,
-        section: SidebarSection,
-    ) -> Element<'static, AppMessage> {
-        use crate::widgets::sidebar::{SidebarItem, SidebarItemState};
+        let file_tree_view = self.view_file_tree(toks);
+        let bg_hex = toks.colors.background;
 
-        let is_selected = self.active_sidebar_section == section;
-        SidebarItem::new(kind)
-            .state(if is_selected {
-                SidebarItemState::Selected
-            } else {
-                SidebarItemState::Default
+        container(column![activity_bar, file_tree_view].spacing(0))
+            .width(Length::Fixed(240.0))
+            .height(Length::Fill)
+            .style(move |_theme: &Theme| iced::widget::container::Style {
+                background: Some(iced::Background::Color(parse_color_static(bg_hex))),
+                ..Default::default()
             })
-            .on_press(AppMessage::Sidebar(SidebarAction::SetSection { section }))
-            .view()
+            .into()
     }
 
-    fn view_main_content(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        let content = match self.active_tab {
-            Tab::Editor => self.view_editor_panel(toks),
-            Tab::Terminal => self.view_terminal_panel(toks),
-            Tab::Git => self.view_git_panel(toks),
-            Tab::Debug => self.view_debug_panel(toks),
-            Tab::Extensions => self.view_extensions_panel(toks),
+    fn view_file_tree(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+        use crate::theme::ThemeColors;
+        use crate::theme::tokens::SPACE_4;
+        use iced::widget::scrollable;
+
+        let colors = ThemeColors::from_theme(self.theme.clone());
+        
+        let content = if let Some(root) = &self.file_tree.root {
+            let mut tree = column![].spacing(0);
+            for child in &root.children {
+                let is_selected = self.file_tree.selected_path.as_deref() == Some(&child.path);
+                tree = tree.push(
+                    container(
+                        row![
+                            text(child.icon.glyph()).size(14),
+                            text(&child.name).size(13).color(if is_selected {
+                                colors.accent
+                            } else {
+                                colors.text
+                            }),
+                        ]
+                        .spacing(SPACE_4),
+                    )
+                    .padding([4, SPACE_4 as u16]),
+                );
+            }
+            tree
+        } else {
+            column![text("Loading...").color(colors.text_muted)]
         };
 
-        container(content)
-            .padding(0)
+        container(scrollable(content))
+            .padding(SPACE_4 as u16)
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
     }
 
-    fn view_editor_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        if self.editor_states.is_empty() {
-            return container(
-                column![
-                    text("No files open").size(16),
-                    text("Open a file to start editing").size(12),
-                ]
-                .spacing(8)
-                .align_x(Alignment::Center),
+fn sidebar_item(
+    &self,
+    kind: SidebarItemKind,
+    section: SidebarSection,
+) -> Element<'static, AppMessage> {
+    use crate::widgets::sidebar::{SidebarItem, SidebarItemState};
+
+    let is_selected = self.active_sidebar_section == section;
+    SidebarItem::new(kind)
+        .state(if is_selected {
+            SidebarItemState::Selected
+        } else {
+            SidebarItemState::Default
+        })
+        .on_press(AppMessage::Sidebar(SidebarAction::SetSection { section }))
+        .view()
+}
+
+fn view_main_content(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    let content = match self.active_tab {
+        Tab::Editor => self.view_editor_panel(toks),
+        Tab::Terminal => self.view_terminal_panel(toks),
+        Tab::Git => self.view_git_panel(toks),
+        Tab::Debug => self.view_debug_panel(toks),
+        Tab::Extensions => self.view_extensions_panel(toks),
+    };
+
+    container(content)
+        .padding(0)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
+}
+
+fn view_editor_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    if self.editor_states.is_empty() {
+        return container(
+            column![
+                text("No files open").size(16),
+                text("Open a file to start editing").size(12),
+            ]
+            .spacing(8)
+            .align_x(Alignment::Center),
+        )
+        .center(Length::Fill)
+        .into();
+    }
+
+    let mut tabs_col = column![].spacing(2);
+    for editor in &self.editor_states {
+        let label = if editor.modified {
+            format!("* {}", editor.path)
+        } else {
+            editor.path.clone()
+        };
+        tabs_col = tabs_col.push(text(label).size(12));
+    }
+
+    let active_editor = self.editor_states.last();
+    let content_info = active_editor
+        .map(|e| {
+            let cursor = e.buffer.cursor();
+            let line_count = e.buffer.line_count();
+            let preview: String = e.buffer.text().chars().take(100).collect();
+            format!(
+                "Lines: {} | Cursor: {}:{}\nPreview: {}",
+                line_count,
+                cursor.line,
+                cursor.column,
+                if preview.is_empty() {
+                    "(empty)"
+                } else {
+                    &preview
+                }
             )
-            .center(Length::Fill)
-            .into();
-        }
+        })
+        .unwrap_or_else(|| "No active buffer".to_string());
 
-        let mut tabs_col = column![].spacing(2);
-        for editor in &self.editor_states {
-            let label = if editor.modified {
-                format!("* {}", editor.path)
+    container(
+        column![
+            tabs_col,
+            text("Editor content:").size(14),
+            text(content_info).size(12),
+        ]
+        .spacing(8),
+    )
+    .padding(toks.spacing.three)
+    .into()
+}
+
+fn view_terminal_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    container(
+        column![
+            text("Terminal").size(14),
+            text("PTY output would render here").size(12),
+        ]
+        .spacing(8),
+    )
+    .padding(toks.spacing.three)
+    .into()
+}
+
+fn view_git_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    container(column![text("Git").size(14), text("Source control panel").size(12),].spacing(8))
+        .padding(toks.spacing.three)
+        .into()
+}
+
+fn view_debug_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    container(column![text("Debug").size(14), text("Debugger panel").size(12),].spacing(8))
+        .padding(toks.spacing.three)
+        .into()
+}
+
+fn view_extensions_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    container(
+        column![
+            text("Extensions").size(14),
+            text("Extension marketplace").size(12),
+        ]
+        .spacing(8),
+    )
+    .padding(toks.spacing.three)
+    .into()
+}
+
+fn view_statusbar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    let workspace_text = self
+        .workspace
+        .as_ref()
+        .map(|p| p.as_str())
+        .unwrap_or("No workspace");
+
+    let bg_hex = toks.colors.background_secondary;
+    let status_text = format!(
+        "{} | Tabs: {} | Theme: {}",
+        workspace_text,
+        self.editor_states.len(),
+        self.theme.name()
+    );
+
+    container(text(status_text).size(11))
+        .padding([0, 8])
+        .height(Length::Fixed(toks.dimensions.statusbar))
+        .width(Length::Fill)
+        .style(move |_theme: &Theme| iced::widget::container::Style {
+            background: Some(iced::Background::Color(parse_color_static(bg_hex))),
+            border: iced::Border {
+                radius: iced::border::Radius::default(),
+                width: 0.0,
+                color: Color::TRANSPARENT,
+            },
+            ..Default::default()
+        })
+        .into()
+    }
+}
+
+async fn scan_directory_async(path: &str) -> Option<FileNode> {
+    use std::path::Path;
+    use tokio::fs;
+    
+    let root_path = Path::new(path);
+    let root_name = root_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("root")
+        .to_string();
+    
+    let mut root = FileNode::dir(root_name, path);
+    
+    match scan_directory_recursive(root_path, &mut root).await {
+        Ok(()) => Some(root),
+        Err(e) => {
+            tracing::warn!("Failed to scan directory {}: {}", path, e);
+            Some(root)
+        }
+    }
+}
+
+fn scan_directory_recursive<'a>(
+    base_path: &'a std::path::Path,
+    node: &'a mut FileNode,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = std::io::Result<()>> + Send + 'a>> {
+    use tokio::fs;
+    
+    Box::pin(async move {
+        let mut entries = fs::read_dir(base_path).await?;
+        let mut children = Vec::new();
+        
+        while let Some(entry) = entries.next_entry().await? {
+            let path = entry.path();
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("?")
+                .to_string();
+            
+            let path_str = path.to_string_lossy().to_string();
+            
+            let metadata = entry.metadata().await?;
+            
+            if metadata.is_dir() {
+                let mut child = FileNode::dir(name.clone(), path_str.clone());
+                scan_directory_recursive(&path, &mut child).await?;
+                children.push(child);
             } else {
-                editor.path.clone()
-            };
-            tabs_col = tabs_col.push(text(label).size(12));
+                children.push(FileNode::file(name, path_str));
+            }
         }
-
-        let active_editor = self.editor_states.last();
-        let content_info = active_editor
-            .map(|e| {
-                let cursor = e.buffer.cursor();
-                let line_count = e.buffer.line_count();
-                let preview: String = e.buffer.text().chars().take(100).collect();
-                format!(
-                    "Lines: {} | Cursor: {}:{}\nPreview: {}",
-                    line_count,
-                    cursor.line,
-                    cursor.column,
-                    if preview.is_empty() {
-                        "(empty)"
-                    } else {
-                        &preview
-                    }
-                )
-            })
-            .unwrap_or_else(|| "No active buffer".to_string());
-
-        container(
-            column![
-                tabs_col,
-                text("Editor content:").size(14),
-                text(content_info).size(12),
-            ]
-            .spacing(8),
-        )
-        .padding(toks.spacing.three)
-        .into()
-    }
-
-    fn view_terminal_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        container(
-            column![
-                text("Terminal").size(14),
-                text("PTY output would render here").size(12),
-            ]
-            .spacing(8),
-        )
-        .padding(toks.spacing.three)
-        .into()
-    }
-
-    fn view_git_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        container(column![text("Git").size(14), text("Source control panel").size(12),].spacing(8))
-            .padding(toks.spacing.three)
-            .into()
-    }
-
-    fn view_debug_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        container(column![text("Debug").size(14), text("Debugger panel").size(12),].spacing(8))
-            .padding(toks.spacing.three)
-            .into()
-    }
-
-    fn view_extensions_panel(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        container(
-            column![
-                text("Extensions").size(14),
-                text("Extension marketplace").size(12),
-            ]
-            .spacing(8),
-        )
-        .padding(toks.spacing.three)
-        .into()
-    }
-
-    fn view_statusbar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
-        let workspace_text = self
-            .workspace
-            .as_ref()
-            .map(|p| p.as_str())
-            .unwrap_or("No workspace");
-
-        let bg_hex = toks.colors.background_secondary;
-        let status_text = format!(
-            "{} | Tabs: {} | Theme: {}",
-            workspace_text,
-            self.editor_states.len(),
-            self.theme.name()
-        );
-
-        container(text(status_text).size(11))
-            .padding([0, 8])
-            .height(Length::Fixed(toks.dimensions.statusbar))
-            .width(Length::Fill)
-            .style(move |_theme: &Theme| iced::widget::container::Style {
-                background: Some(iced::Background::Color(parse_color_static(bg_hex))),
-                border: iced::Border {
-                    radius: iced::border::Radius::default(),
-                    width: 0.0,
-                    color: Color::TRANSPARENT,
-                },
-                ..Default::default()
-            })
-            .into()
-    }
+        
+        children.sort_by(|a, b| {
+            match (a.is_dir, b.is_dir) {
+                (true, false) => std::cmp::Ordering::Less,
+                (false, true) => std::cmp::Ordering::Greater,
+                _ => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
+            }
+        });
+        
+        node.children = children;
+        Ok(())
+    })
 }
 
 fn detect_language(path: &str) -> String {

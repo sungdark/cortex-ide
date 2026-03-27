@@ -246,6 +246,8 @@ pub enum SystemMessage {
     FolderSelected(Option<String>),
     /// File was selected from dialog
     FileSelected(Option<String>),
+    /// File tree was loaded from disk
+    FileTreeLoaded(Option<crate::widgets::workspace::FileNode>),
 }
 
 // =============================================================================
