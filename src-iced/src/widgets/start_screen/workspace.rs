@@ -3,8 +3,8 @@
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, RADIUS_12, SPACE_16, SPACE_8,
-    TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_YELLOW, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, SPACE_16, SPACE_8, TEXT_PLACEHOLDER,
+    TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 use crate::icons::ai::{SEND_CIRCLE, SPARKLES};
@@ -239,6 +239,20 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
+        let attach_button = button(attach_svg)
+            .padding(0)
+            .width(Length::Fixed(28.0))
+            .height(Length::Fixed(28.0))
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
+                background: Some(Background::Color(parse_color(BG_SURFACE))),
+                border: Border {
+                    radius: 8.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            });
+
         let build_btn = text("Build ▾")
             .font(FONT_FIGTREE)
             .size(12)
@@ -246,12 +260,11 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
-        // Sparkles icon for Gemini/AI model indicator
         let sparkles_svg = svg::Svg::new(svg::Handle::from_memory(SPARKLES.as_bytes()))
             .width(Length::Fixed(12.0))
             .height(Length::Fixed(12.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                color: Some(Color::parse("#A78BFA").unwrap_or(Color::WHITE)), // Purple for AI
+                color: Some(Color::parse("#A78BFA").unwrap_or(Color::WHITE)),
             });
 
         let model = text("Gemini 2.0 Flash Thinking")
@@ -261,7 +274,6 @@ impl StartWorkspace {
                 color: Some(parse_color(TEXT_SECONDARY)),
             });
 
-        // Circular send button with on_press handler
         let send_svg = svg::Svg::new(svg::Handle::from_memory(SEND_CIRCLE.as_bytes()))
             .width(Length::Fixed(18.0))
             .height(Length::Fixed(18.0))
@@ -272,10 +284,12 @@ impl StartWorkspace {
         let send_button = button(send_svg)
             .on_press(StartWorkspaceMessage::AiInputSubmitted)
             .padding(0)
+            .width(Length::Fixed(28.0))
+            .height(Length::Fixed(28.0))
             .style(|_theme: &Theme, _status: button::Status| button::Style {
-                background: None,
+                background: Some(Background::Color(parse_color("#4C4C4D"))),
                 border: Border {
-                    radius: 9.0.into(),
+                    radius: 14.0.into(),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
@@ -283,7 +297,7 @@ impl StartWorkspace {
             });
 
         let toolbar_content = row![
-            attach_svg,
+            attach_button,
             Space::with_width(Length::Fill),
             build_btn,
             Space::with_width(4),
@@ -298,7 +312,7 @@ impl StartWorkspace {
 
         container(toolbar_content)
             .width(Length::Fixed(AI_TEXT_INPUT_WIDTH as f32))
-            .height(Length::Fixed(40.0))
+            .height(Length::Fixed(44.0))
             .padding([10, 16])
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
@@ -368,7 +382,7 @@ impl StartWorkspace {
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BORDER_DEFAULT))),
                 border: Border {
-                    radius: 12.0.into(),
+                    radius: iced::border::Radius::default().top(12.0),
                     width: 0.0,
                     color: Color::TRANSPARENT,
                 },
@@ -402,7 +416,7 @@ impl StartWorkspace {
 
         container(input)
             .width(Length::Fill)
-            .height(Length::Fixed(36.0))
+            .height(Length::Fixed(48.0))
             .padding([8, SPACE_16])
             .style(|_theme: &Theme| container::Style {
                 background: Some(Background::Color(parse_color(BG_SURFACE))),
