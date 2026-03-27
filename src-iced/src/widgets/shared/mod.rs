@@ -8,6 +8,7 @@ pub mod button;
 pub mod container;
 pub mod empty_state;
 pub mod input;
+pub mod interactable;
 pub mod text;
 
 pub use badge::{pill_badge, status_badge, tag_badge};
@@ -20,6 +21,7 @@ pub use container::{
 };
 pub use empty_state::{EmptyState, EmptyStateAction, EmptyStateBuilder};
 pub use input::{styled_input_style, styled_text_input};
+pub use interactable::{InteractionState, Interactable};
 pub use text::{
     hoverable_text_style, placeholder_text_style, primary_text_style, secondary_text_style,
     tertiary_text_style,
