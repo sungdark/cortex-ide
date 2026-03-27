@@ -84,6 +84,7 @@ pub struct StartHeader {
     hovered_menu: Option<usize>,
     hovered_layout: Option<usize>,
     active_dropdown: Option<usize>,
+    hovering_dropdown: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,6 +107,8 @@ pub enum StartHeaderMessage {
     LayoutToggled(usize),
     LayoutHovered(usize),
     LayoutUnhovered,
+    DropdownEntered,
+    DropdownExited,
 }
 
 impl StartHeader {
@@ -117,15 +120,28 @@ impl StartHeader {
         match message {
             StartHeaderMessage::MenuHovered(index) => {
                 self.hovered_menu = Some(index);
+                self.active_dropdown = Some(index); // Open dropdown on hover
             }
             StartHeaderMessage::MenuUnhovered => {
                 self.hovered_menu = None;
+                if !self.hovering_dropdown {
+                    self.active_dropdown = None;
+                }
             }
             StartHeaderMessage::LayoutHovered(index) => {
                 self.hovered_layout = Some(index);
             }
             StartHeaderMessage::LayoutUnhovered => {
                 self.hovered_layout = None;
+            }
+            StartHeaderMessage::DropdownEntered => {
+                self.hovering_dropdown = true;
+            }
+            StartHeaderMessage::DropdownExited => {
+                self.hovering_dropdown = false;
+                if self.hovered_menu.is_none() {
+                    self.active_dropdown = None;
+                }
             }
             StartHeaderMessage::MenuClicked(index) => {
                 self.active_dropdown = if self.active_dropdown == Some(index) {
@@ -146,6 +162,10 @@ impl StartHeader {
 
     pub fn active_dropdown(&self) -> Option<usize> {
         self.active_dropdown
+    }
+
+    pub fn hovering_dropdown(&self) -> bool {
+        self.hovering_dropdown
     }
 
     pub fn view_dropdown(menu_index: usize) -> Element<'static, StartHeaderMessage> {
@@ -263,8 +283,7 @@ impl StartHeader {
 
             let menu_element = mouse_area(item_container)
                 .on_enter(StartHeaderMessage::MenuHovered(index))
-                .on_exit(StartHeaderMessage::MenuUnhovered)
-                .on_press(StartHeaderMessage::MenuClicked(index));
+                .on_exit(StartHeaderMessage::MenuUnhovered);
 
             menu_row = menu_row.push(menu_element);
         }

@@ -49,7 +49,7 @@ impl StartScreen {
             StartScreenMessage::Header(msg) => {
                 // Handle header messages (hover states, clicks)
                 // Header actions (minimize, maximize, close, drag) are handled by the parent app
-                let _ = msg; // Suppress unused variable warning
+                self.header.update(msg);
                 Task::none()
             }
             StartScreenMessage::Sidebar(msg) => {
@@ -114,7 +114,16 @@ impl StartScreen {
 
         if let Some(dropdown_idx) = self.header.active_dropdown() {
             let dropdown = StartHeader::view_dropdown(dropdown_idx).map(StartScreenMessage::Header);
-            content_col = content_col.push(dropdown);
+
+            let dropdown_area = mouse_area(dropdown)
+                .on_enter(StartScreenMessage::Header(
+                    StartHeaderMessage::DropdownEntered,
+                ))
+                .on_exit(StartScreenMessage::Header(
+                    StartHeaderMessage::DropdownExited,
+                ));
+
+            content_col = content_col.push(dropdown_area);
         }
 
         let container_widget = container(content_col)
