@@ -1,12 +1,13 @@
 use std::thread;
 
-use crate::api::{ServerState, start_server};
+use crate::api::{start_server, ServerState};
+use crate::dialog::{pick_file, pick_folder};
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
     FileMessage, FooterAction, GitMessage, HeaderAction, SidebarAction, SidebarSection,
     SystemMessage, TerminalMessage,
 };
-use crate::screenshot::{Screenshot, SharedScreenshot, new_shared_screenshot};
+use crate::screenshot::{new_shared_screenshot, Screenshot, SharedScreenshot};
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
 use crate::widgets::debug::{
@@ -15,11 +16,11 @@ use crate::widgets::debug::{
 use crate::widgets::git::GitStatusState;
 use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use crate::widgets::sidebar::SidebarItemKind;
-use crate::widgets::start_screen::{StartHeaderMessage, StartScreen, StartScreenMessage};
+use crate::widgets::start_screen::{StartHeaderMessage, StartScreen, StartScreenMessage, StartWorkspaceMessage};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
-use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
+use iced::{window, Alignment, Color, Element, Length, Subscription, Task, Theme};
 
 pub struct CortexApp {
     theme: CortexTheme,
@@ -186,6 +187,14 @@ impl CortexApp {
                                 task
                             }
                         }
+                        _ => task,
+                    },
+                    StartScreenMessage::Workspace(w) => match w {
+                        StartWorkspaceMessage::CardClicked(index) => match index {
+                            0 => Task::done(AppMessage::System(SystemMessage::ShowOpenFolderDialog)),
+                            1 => Task::done(AppMessage::System(SystemMessage::ShowOpenFileDialog)),
+                            _ => task,
+                        },
                         _ => task,
                     },
                     _ => task,
@@ -383,6 +392,9 @@ impl CortexApp {
                 self.git_state.untracked.clear();
             }
             GitMessage::StashPop => {}
+            GitMessage::Clone { .. } => {}
+            GitMessage::CloneCompleted { .. } => {}
+            GitMessage::CloneFailed { .. } => {}
         }
         Task::none()
     }
@@ -402,6 +414,36 @@ impl CortexApp {
                 self.workspace = None;
                 self.editor_states.clear();
             }
+            SystemMessage::ShowOpenFolderDialog => {
+                return Task::future(async {
+                    let result = tokio::task::spawn_blocking(|| pick_folder()).await;
+                    match result {
+                        Ok(Some(path)) => AppMessage::System(SystemMessage::FolderSelected(
+                            Some(path.to_string_lossy().to_string()),
+                        )),
+                        _ => AppMessage::System(SystemMessage::FolderSelected(None)),
+                    }
+                });
+            }
+            SystemMessage::ShowOpenFileDialog => {
+                return Task::future(async {
+                    let result = tokio::task::spawn_blocking(|| pick_file()).await;
+                    match result {
+                        Ok(Some(path)) => AppMessage::System(SystemMessage::FileSelected(
+                            Some(path.to_string_lossy().to_string()),
+                        )),
+                        _ => AppMessage::System(SystemMessage::FileSelected(None)),
+                    }
+                });
+            }
+            SystemMessage::FolderSelected(Some(path)) => {
+                self.workspace = Some(path);
+            }
+            SystemMessage::FolderSelected(None) => {}
+            SystemMessage::FileSelected(Some(path)) => {
+                let _ = self.handle_file_message(FileMessage::Open(path));
+            }
+            SystemMessage::FileSelected(None) => {}
             SystemMessage::Shutdown
             | SystemMessage::Resize { .. }
             | SystemMessage::FocusChanged { .. }

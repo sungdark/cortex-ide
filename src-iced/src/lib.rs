@@ -1,5 +1,6 @@
 pub mod api;
 pub mod app;
+pub mod dialog;
 pub mod fonts;
 pub mod icons;
 pub mod layout;

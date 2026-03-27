@@ -4,7 +4,7 @@ mod handlers;
 mod server;
 
 pub use handlers::{compare_handler, screenshot_handler};
-pub use server::{ApiServer, start_server};
+pub use server::{start_server, ApiServer};
 
 use crate::screenshot::SharedScreenshot;
 

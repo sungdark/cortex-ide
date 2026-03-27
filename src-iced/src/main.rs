@@ -1,5 +1,6 @@
 mod api;
 mod app;
+mod dialog;
 mod fonts;
 mod icons;
 mod layout;

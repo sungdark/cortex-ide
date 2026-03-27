@@ -6,7 +6,7 @@ use super::dimensions::*;
 use crate::icons::sidebar::{
     ACCOUNT, AI, DEBUG, EXPLORER, EXTENSIONS, FEEDBACK, GIT, HELP, SEARCH, SETTINGS, TERMINAL,
 };
-use crate::theme::tokens::{BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8, parse_color};
+use crate::theme::tokens::{parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, RADIUS_8};
 use iced::widget::{button, column, container, image};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 

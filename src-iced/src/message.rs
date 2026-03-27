@@ -204,6 +204,12 @@ pub enum GitMessage {
     Stash { message: Option<String> },
     /// Pop the latest stash
     StashPop,
+    /// Clone a repository from URL to target path
+    Clone { url: String, target: String },
+    /// Clone operation completed
+    CloneCompleted { path: String },
+    /// Clone operation failed
+    CloneFailed { error: String },
 }
 
 // =============================================================================
@@ -229,6 +235,14 @@ pub enum SystemMessage {
     FocusChanged { panel: String },
     /// Keyboard shortcut triggered
     Shortcut { action: String },
+    /// Show native folder picker dialog
+    ShowOpenFolderDialog,
+    /// Show native file picker dialog
+    ShowOpenFileDialog,
+    /// Folder was selected from dialog
+    FolderSelected(Option<String>),
+    /// File was selected from dialog
+    FileSelected(Option<String>),
 }
 
 // =============================================================================

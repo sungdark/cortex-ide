@@ -4,16 +4,16 @@ use std::sync::LazyLock;
 
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
-use crate::icons::CORTEX_LOGO;
 use crate::icons::header::{
     CHEVRON_DOWN, CLOSE_16, COPY_16, LAYOUT_FULLSCREEN, LAYOUT_PANEL, LAYOUT_SPLIT, MINIMIZE_16,
 };
+use crate::icons::CORTEX_LOGO;
 use crate::theme::tokens::{
-    BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, HOVER_BG, ICON_DEFAULT, RADIUS_4, RADIUS_8, RADIUS_12,
-    SPACE_4, SPACE_12, TEXT_PRIMARY, TEXT_SECONDARY, parse_color,
+    parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, HOVER_BG, ICON_DEFAULT, RADIUS_12,
+    RADIUS_4, RADIUS_8, SPACE_12, SPACE_4, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
-use iced::widget::{Space, button, column, container, image, mouse_area, row, svg, text};
+use iced::widget::{button, column, container, image, mouse_area, row, svg, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 static CHEVRON_DOWN_HANDLE: LazyLock<svg::Handle> =

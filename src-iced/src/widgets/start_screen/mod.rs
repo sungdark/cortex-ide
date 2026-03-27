@@ -9,7 +9,7 @@ pub mod header;
 pub mod sidebar;
 pub mod workspace;
 
-use crate::theme::tokens::{BG_PRIMARY, SPACE_8, parse_color};
+use crate::theme::tokens::{parse_color, BG_PRIMARY, SPACE_8};
 pub use dimensions::*;
 pub use footer::{StartFooter, StartFooterMessage};
 pub use header::{StartHeader, StartHeaderMessage};

@@ -26,6 +26,9 @@ image = { workspace = true }
 # Platform directories
 directories = { workspace = true }
 
+# Native file dialogs
+rfd = "0.15"
+
 # Logging
 tracing = { workspace = true }
 
