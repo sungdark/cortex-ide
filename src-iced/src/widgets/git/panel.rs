@@ -1,7 +1,7 @@
 //! Git Panel - Unified Git status and commit interface
 
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_PRIMARY, RADIUS_8, SPACE_12, SPACE_16, SPACE_4, SPACE_8,
+    parse_color, ACCENT_LIME, BG_PRIMARY, RADIUS_8, SPACE_12, SPACE_16, SPACE_4, SPACE_8,
 };
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::git::{
@@ -425,9 +425,9 @@ mod tests {
             "Commit button accent must be #B1FF22"
         );
         assert_eq!(RADIUS_8, 8.0, "Border radius must be 8px");
-        assert_eq!(SPACE_8, 8, "Spacing 8 must be 8px");
-        assert_eq!(SPACE_12, 12, "Spacing 12 must be 12px");
-        assert_eq!(SPACE_16, 16, "Spacing 16 must be 16px");
+        assert_eq!(SPACE_8, 8.0, "Spacing 8 must be 8px");
+        assert_eq!(SPACE_12, 12.0, "Spacing 12 must be 12px");
+        assert_eq!(SPACE_16, 16.0, "Spacing 16 must be 16px");
     }
 
     #[test]
@@ -479,16 +479,12 @@ mod tests {
         let lime = ACCENT_LIME;
         assert_eq!(lime, "#B1FF22", "Commit button color MUST be #B1FF22");
 
-        let parsed = Color::parse(ACCENT_LIME);
-        assert!(parsed.is_some(), "ACCENT_LIME must be parseable");
-
-        if let Some(color) = parsed {
-            let r = (color.r * 255.0) as u8;
-            let g = (color.g * 255.0) as u8;
-            let b = (color.b * 255.0) as u8;
-            assert_eq!(r, 0xB1, "Red channel must be 0xB2");
-            assert_eq!(g, 0xFF, "Green channel must be 0xFF");
-            assert_eq!(b, 0x22, "Blue channel must be 0x22");
-        }
+        let parsed = parse_color(ACCENT_LIME);
+        let r = (parsed.r * 255.0) as u8;
+        let g = (parsed.g * 255.0) as u8;
+        let b = (parsed.b * 255.0) as u8;
+        assert_eq!(r, 0xB1, "Red channel must be 0xB1");
+        assert_eq!(g, 0xFF, "Green channel must be 0xFF");
+        assert_eq!(b, 0x22, "Blue channel must be 0x22");
     }
 }

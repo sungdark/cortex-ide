@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn tokens_spacing_positive() {
-        assert!(SPACE_2 > 0);
+        assert!(SPACE_2 > 0.0);
         assert!(SPACE_44 > SPACE_20);
     }
 
@@ -386,21 +386,21 @@ mod tests {
 
     #[test]
     fn sidebar_container_dimensions_match_figma() {
-        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 40, "Sidebar width must be 40px");
+        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 40.0, "Sidebar width must be 40px");
         assert_eq!(
-            SIDEBAR_CONTAINER_HEIGHT, 480,
+            SIDEBAR_CONTAINER_HEIGHT, 480.0,
             "Sidebar height must be 480px"
         );
     }
 
     #[test]
     fn sidebar_item_spacing_matches_figma() {
-        assert_eq!(SIDEBAR_ITEM_SPACING, 8, "Item spacing must be 8px");
+        assert_eq!(SIDEBAR_ITEM_SPACING, 8.0, "Item spacing must be 8px");
     }
 
     #[test]
     fn sidebar_icon_size_matches_figma() {
-        assert_eq!(SIDEBAR_ICON_SIZE, 20, "Icon size must be 20px");
+        assert_eq!(SIDEBAR_ICON_SIZE, 20.0, "Icon size must be 20px");
     }
 
     #[test]

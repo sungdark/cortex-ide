@@ -78,9 +78,9 @@ mod tests {
 
     #[test]
     fn test_sidebar_container_dimensions() {
-        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 40, "Sidebar width must be 40px");
+        assert_eq!(SIDEBAR_CONTAINER_WIDTH, 40.0, "Sidebar width must be 40px");
         assert_eq!(
-            SIDEBAR_CONTAINER_HEIGHT, 480,
+            SIDEBAR_CONTAINER_HEIGHT, 480.0,
             "Sidebar height must be 480px"
         );
     }

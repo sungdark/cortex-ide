@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn heading_size_is_24px() {
-        assert_eq!(HEADING_SIZE, 24, "Heading must be 24px");
+        assert_eq!(HEADING_SIZE, 24.0, "Heading must be 24px");
     }
 
     #[test]

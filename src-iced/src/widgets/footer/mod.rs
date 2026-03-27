@@ -255,7 +255,7 @@ mod tests {
     fn footer_gap_matches_figma() {
         assert_eq!(
             dimensions::SECTION_GAP,
-            40,
+            40.0,
             "Footer section gap must be 40px"
         );
     }
@@ -263,7 +263,7 @@ mod tests {
     /// Test that button size matches Figma spec (32×32px)
     #[test]
     fn button_size_matches_figma() {
-        assert_eq!(dimensions::BUTTON_SIZE, 32, "Button size must be 32x32px");
+        assert_eq!(dimensions::BUTTON_SIZE, 32.0, "Button size must be 32x32px");
     }
 
     /// Test that button radius matches Figma spec (8px)
@@ -275,19 +275,19 @@ mod tests {
     /// Test that padding matches Figma spec (8px)
     #[test]
     fn footer_padding_matches_figma() {
-        assert_eq!(dimensions::PADDING, 8, "Footer padding must be 8px");
+        assert_eq!(dimensions::PADDING, 8.0, "Footer padding must be 8px");
     }
 
     /// Test button gap matches Figma spec (4px)
     #[test]
     fn button_gap_matches_figma() {
-        assert_eq!(dimensions::BUTTON_GAP, 4, "Button gap must be 4px");
+        assert_eq!(dimensions::BUTTON_GAP, 4.0, "Button gap must be 4px");
     }
 
     /// Test breadcrumb gap matches Figma spec (2px)
     #[test]
     fn breadcrumb_gap_matches_figma() {
-        assert_eq!(dimensions::BREADCRUMB_GAP, 2, "Breadcrumb gap must be 2px");
+        assert_eq!(dimensions::BREADCRUMB_GAP, 2.0, "Breadcrumb gap must be 2px");
     }
 
     /// Test footer creation in default variant

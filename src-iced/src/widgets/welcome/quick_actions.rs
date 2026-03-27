@@ -378,8 +378,8 @@ mod tests {
         // Padding: 12px 16px means [top/bottom, left/right]
         // This is verified by the view implementation
         // Width is 220px as specified in the view
-        assert_eq!(SPACE_12, 12);
-        assert_eq!(SPACE_16, 16);
+        assert_eq!(SPACE_12, 12.0);
+        assert_eq!(SPACE_16, 16.0);
         assert_eq!(RADIUS_8, 8.0);
     }
 }

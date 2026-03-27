@@ -191,8 +191,8 @@ mod tests {
 
     #[test]
     fn screen_dimensions_correct() {
-        assert_eq!(SCREEN_WIDTH, 1440);
-        assert_eq!(SCREEN_HEIGHT, 900);
+        assert_eq!(SCREEN_WIDTH, 1440.0);
+        assert_eq!(SCREEN_HEIGHT, 900.0);
         assert_eq!(SCREEN_RADIUS, 16.0);
     }
 
@@ -204,19 +204,19 @@ mod tests {
 
     #[test]
     fn header_height_matches() {
-        assert_eq!(HEADER_HEIGHT, 48);
+        assert_eq!(HEADER_HEIGHT, 48.0);
     }
 
     #[test]
     fn footer_height_matches() {
-        assert_eq!(FOOTER_HEIGHT, 48);
+        assert_eq!(FOOTER_HEIGHT, 48.0);
     }
 
     #[test]
     fn layout_calculation() {
         // Screen height = header + workspace + footer
         // 900 = 48 + 804 + 48 ✓
-        let total = HEADER_HEIGHT + WORKSPACE_HEIGHT as u16 + FOOTER_HEIGHT;
+        let total = HEADER_HEIGHT + WORKSPACE_HEIGHT + FOOTER_HEIGHT;
         assert_eq!(total, SCREEN_HEIGHT, "Layout should fill screen height");
     }
 

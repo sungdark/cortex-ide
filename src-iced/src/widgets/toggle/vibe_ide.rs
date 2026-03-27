@@ -410,7 +410,7 @@ mod tests {
 
     #[test]
     fn container_height_is_32px() {
-        assert_eq!(VibeIdeToggle::container_height(), 32);
+        assert_eq!(VibeIdeToggle::container_height(), 32.0);
     }
 
     #[test]
@@ -421,8 +421,8 @@ mod tests {
     #[test]
     fn indicator_dimensions_are_42x28() {
         let (w, h) = VibeIdeToggle::indicator_dimensions();
-        assert_eq!(w, 42);
-        assert_eq!(h, 28);
+        assert_eq!(w, 42.0);
+        assert_eq!(h, 28.0);
     }
 
     #[test]
@@ -438,21 +438,21 @@ mod tests {
     #[test]
     fn active_color_matches_token() {
         let color = VibeIdeToggle::parse_active_color();
-        let expected = Color::parse(ACCENT_BLUE).unwrap();
+        let expected = crate::theme::tokens::parse_color_or(ACCENT_BLUE, Color::from_rgba8(0x26, 0x6F, 0xCF, 1.0));
         assert_eq!(color, expected, "Active color must be #266FCF");
     }
 
     #[test]
     fn segment_bg_matches_token() {
         let color = VibeIdeToggle::parse_segment_bg();
-        let expected = Color::parse(BG_SEGMENT).unwrap();
+        let expected = crate::theme::tokens::parse_color_or(BG_SEGMENT, Color::from_rgba8(0x1A, 0x1B, 0x1F, 1.0));
         assert_eq!(color, expected, "Segment bg must be #1A1B1F");
     }
 
     #[test]
     fn border_color_matches_token() {
         let color = VibeIdeToggle::parse_border_color();
-        let expected = Color::parse(BORDER_HOVER).unwrap();
+        let expected = crate::theme::tokens::parse_color_or(BORDER_HOVER, Color::from_rgba8(0x3C, 0x3D, 0x40, 1.0));
         assert_eq!(color, expected, "Border must be #3C3C40");
     }
 
@@ -523,17 +523,17 @@ mod tests {
     #[test]
     fn constants_match_figma_specs() {
         assert_eq!(TOGGLE_WIDTH, 113, "Container width must be 113px");
-        assert_eq!(TOGGLE_HEIGHT, 32, "Container height must be 32px");
+        assert_eq!(TOGGLE_HEIGHT, 32.0, "Container height must be 32px");
         assert_eq!(
-            TOGGLE_SEGMENT_WIDTH, 46,
+            TOGGLE_SEGMENT_WIDTH, 46.0,
             "Segment width must be 46px per Figma"
         );
         assert_eq!(
-            INDICATOR_WIDTH, 42,
+            INDICATOR_WIDTH, 42.0,
             "Indicator width must be 42px per Figma"
         );
         assert_eq!(
-            INDICATOR_HEIGHT, 28,
+            INDICATOR_HEIGHT, 28.0,
             "Indicator height must be 28px per Figma"
         );
     }

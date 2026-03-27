@@ -441,17 +441,17 @@ mod tests {
 
     #[test]
     fn workspace_width_matches_figma() {
-        assert_eq!(WORKSPACE_WIDTH, 1384);
+        assert_eq!(WORKSPACE_WIDTH, 1384.0);
     }
 
     #[test]
     fn workspace_height_matches_figma() {
-        assert_eq!(WORKSPACE_HEIGHT, 804);
+        assert_eq!(WORKSPACE_HEIGHT, 804.0);
     }
 
     #[test]
     fn title_font_size_matches_figma() {
-        assert_eq!(TITLE_FONT_SIZE, 28);
+        assert_eq!(TITLE_FONT_SIZE, 28.0);
     }
 
     #[test]

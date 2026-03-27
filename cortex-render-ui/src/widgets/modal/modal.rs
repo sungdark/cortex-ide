@@ -210,8 +210,8 @@ mod tests {
 
     #[test]
     fn test_modal_width() {
-        let modal = Modal::new("Test").width(500);
-        assert_eq!(modal.width, 500);
+        let modal = Modal::new("Test").width(500.0);
+        assert_eq!(modal.width, 500.0);
     }
 
     #[test]
@@ -255,11 +255,11 @@ mod tests {
 
     #[test]
     fn test_modal_tokens_defined() {
-        assert_eq!(MODAL_DEFAULT_WIDTH, 400);
-        assert_eq!(MODAL_PADDING, 24);
-        assert_eq!(MODAL_TITLE_HEIGHT, 24);
-        assert_eq!(MODAL_ACTION_HEIGHT, 40);
-        assert_eq!(MODAL_ACTION_SPACING, 12);
+        assert_eq!(MODAL_DEFAULT_WIDTH, 400.0);
+        assert_eq!(MODAL_PADDING, 24.0);
+        assert_eq!(MODAL_TITLE_HEIGHT, 24.0);
+        assert_eq!(MODAL_ACTION_HEIGHT, 40.0);
+        assert_eq!(MODAL_ACTION_SPACING, 12.0);
         assert!(MODAL_BACKDROP_COLOR.starts_with("rgba"));
         assert!(MODAL_DESTRUCTIVE_COLOR.starts_with('#'));
     }
@@ -319,7 +319,7 @@ mod tests {
     #[test]
     fn test_modal_builder_pattern() {
         let modal = Modal::new("Custom")
-            .width(600)
+            .width(600.0)
             .dismissible(false)
             .actions(vec![
                 ModalAction::primary("Accept"),
@@ -327,7 +327,7 @@ mod tests {
             ]);
 
         assert_eq!(modal.title(), "Custom");
-        assert_eq!(modal.width, 600);
+        assert_eq!(modal.width, 600.0);
         assert!(!modal.is_dismissible());
         assert_eq!(modal.actions.len(), 2);
     }

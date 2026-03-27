@@ -232,67 +232,67 @@ mod tests {
 
     #[test]
     fn screen_dimensions_match_figma() {
-        assert_eq!(SCREEN_WIDTH, 1440, "Screen width must be 1440px");
-        assert_eq!(SCREEN_HEIGHT, 900, "Screen height must be 900px");
+        assert_eq!(SCREEN_WIDTH, 1440.0, "Screen width must be 1440px");
+        assert_eq!(SCREEN_HEIGHT, 900.0, "Screen height must be 900px");
         assert_eq!(SCREEN_RADIUS, 16.0, "Screen radius must be 16px");
     }
 
     #[test]
     fn header_dimensions_match_figma() {
-        assert_eq!(HEADER_HEIGHT, 48, "Header height must be 48px");
-        assert_eq!(HEADER_GAP, 609, "Header gap must be 609px");
-        assert_eq!(LOGO_SIZE, 32, "Logo size must be 32px");
+        assert_eq!(HEADER_HEIGHT, 48.0, "Header height must be 48px");
+        assert_eq!(HEADER_GAP, 609.0, "Header gap must be 609px");
+        assert_eq!(LOGO_SIZE, 32.0, "Logo size must be 32px");
     }
 
     #[test]
     fn sidebar_dimensions_match_figma() {
-        assert_eq!(SIDEBAR_WIDTH, 40, "Sidebar width must be 40px");
+        assert_eq!(SIDEBAR_WIDTH, 40.0, "Sidebar width must be 40px");
         assert_eq!(
-            SIDEBAR_CONTAINER_HEIGHT, 400,
+            SIDEBAR_CONTAINER_HEIGHT, 400.0,
             "Sidebar height must be 400px"
         );
-        assert_eq!(SIDEBAR_BUTTON_SIZE, 32, "Button size must be 32px");
+        assert_eq!(SIDEBAR_BUTTON_SIZE, 32.0, "Button size must be 32px");
         assert_eq!(SIDEBAR_BUTTON_COUNT, 11, "Button count must be 11");
-        assert_eq!(SIDEBAR_BUTTON_GAP, 4, "Button gap must be 4px");
+        assert_eq!(SIDEBAR_BUTTON_GAP, 4.0, "Button gap must be 4px");
     }
 
     #[test]
     fn workspace_dimensions_match_figma() {
-        assert_eq!(WORKSPACE_WIDTH, 1384, "Workspace width must be 1384px");
-        assert_eq!(WORKSPACE_HEIGHT, 804, "Workspace height must be 804px");
+        assert_eq!(WORKSPACE_WIDTH, 1384.0, "Workspace width must be 1384px");
+        assert_eq!(WORKSPACE_HEIGHT, 804.0, "Workspace height must be 804px");
     }
 
     #[test]
     fn card_dimensions_match_figma() {
-        assert_eq!(CARD_WIDTH, 220, "Card width must be 220px");
-        assert_eq!(CARD_HEIGHT, 32, "Card height must be 32px");
-        assert_eq!(CARD_GAP, 12, "Card gap must be 12px");
+        assert_eq!(CARD_WIDTH, 220.0, "Card width must be 220px");
+        assert_eq!(CARD_HEIGHT, 32.0, "Card height must be 32px");
+        assert_eq!(CARD_GAP, 12.0, "Card gap must be 12px");
         assert_eq!(CARD_COUNT, 3, "Card count must be 3");
     }
 
     #[test]
     fn ai_input_dimensions_match_figma() {
-        assert_eq!(AI_INPUT_WIDTH, 684, "AI input width must be 684px");
+        assert_eq!(AI_INPUT_WIDTH, 684.0, "AI input width must be 684px");
         assert_eq!(
-            AI_INPUT_HEIGHT, 140,
+            AI_INPUT_HEIGHT, 140.0,
             "AI input height must be 140px (Figma Node 2007-52033)"
         );
         assert_eq!(
-            AI_BANNER_HEIGHT, 64,
+            AI_BANNER_HEIGHT, 64.0,
             "AI banner height must be 64px (Figma Node 2007-52029)"
         );
         assert_eq!(
-            AI_TEXT_INPUT_WIDTH, 684,
+            AI_TEXT_INPUT_WIDTH, 684.0,
             "AI text input width must be 684px"
         );
     }
 
     #[test]
     fn footer_dimensions_match_figma() {
-        assert_eq!(FOOTER_HEIGHT, 48, "Footer height must be 48px");
-        assert_eq!(FOOTER_BUTTON_SIZE, 32, "Footer button size must be 32px");
+        assert_eq!(FOOTER_HEIGHT, 48.0, "Footer height must be 48px");
+        assert_eq!(FOOTER_BUTTON_SIZE, 32.0, "Footer button size must be 32px");
         assert_eq!(
-            FOOTER_HELP_BUTTON_WIDTH, 176,
+            FOOTER_HELP_BUTTON_WIDTH, 176.0,
             "Help button width must be 176px"
         );
     }
@@ -305,19 +305,19 @@ mod tests {
         let footer_top = SCREEN_HEIGHT - FOOTER_HEIGHT;
         let available_for_workspace = footer_top - header_bottom;
         assert_eq!(
-            available_for_workspace, 804,
+            available_for_workspace, 804.0,
             "Available workspace height should be 804px"
         );
     }
 
     #[test]
     fn title_font_size_matches_figma() {
-        assert_eq!(TITLE_FONT_SIZE, 28, "Title font size must be 28px");
+        assert_eq!(TITLE_FONT_SIZE, 28.0, "Title font size must be 28px");
     }
 
     #[test]
     fn pro_badge_dimensions_match_figma() {
-        assert_eq!(PRO_BADGE_WIDTH, 32, "PRO badge width must be 32px");
-        assert_eq!(PRO_BADGE_HEIGHT, 16, "PRO badge height must be 16px");
+        assert_eq!(PRO_BADGE_WIDTH, 32.0, "PRO badge width must be 32px");
+        assert_eq!(PRO_BADGE_HEIGHT, 16.0, "PRO badge height must be 16px");
     }
 }

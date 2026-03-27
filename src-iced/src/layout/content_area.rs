@@ -122,7 +122,7 @@ mod tests {
     fn content_area_height_matches_figma() {
         assert_eq!(
             ContentArea::height(),
-            831,
+            831.0,
             "ContentArea height must be 831px per Figma spec"
         );
     }
@@ -132,7 +132,7 @@ mod tests {
     fn content_area_gap_matches_figma() {
         assert_eq!(
             ContentArea::gap(),
-            12,
+            12.0,
             "ContentArea gap must be 12px per Figma spec"
         );
     }
@@ -142,7 +142,7 @@ mod tests {
     fn content_area_horizontal_padding_matches_figma() {
         assert_eq!(
             ContentArea::horizontal_padding(),
-            12,
+            12.0,
             "ContentArea horizontal padding must be 12px per Figma spec"
         );
     }
@@ -152,9 +152,9 @@ mod tests {
     fn content_area_default_dimensions() {
         let area = ContentArea::new();
         assert_eq!(area.height, 831.0, "Default height must be 831px");
-        assert_eq!(area.gap, 12, "Default gap must be 12px");
+        assert_eq!(area.gap, 12.0, "Default gap must be 12px");
         assert_eq!(
-            area.horizontal_padding, 12,
+            area.horizontal_padding, 12.0,
             "Default horizontal padding must be 12px"
         );
     }

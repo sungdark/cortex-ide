@@ -210,22 +210,22 @@ mod tests {
 
     #[test]
     fn footer_height_matches_figma() {
-        assert_eq!(FOOTER_HEIGHT, 48);
+        assert_eq!(FOOTER_HEIGHT, 48.0);
     }
 
     #[test]
     fn footer_gap_matches_figma() {
-        assert_eq!(FOOTER_GAP, 40);
+        assert_eq!(FOOTER_GAP, 40.0);
     }
 
     #[test]
     fn footer_button_size_matches_figma() {
-        assert_eq!(FOOTER_BUTTON_SIZE, 32);
+        assert_eq!(FOOTER_BUTTON_SIZE, 32.0);
     }
 
     #[test]
     fn footer_help_button_width_matches_figma() {
-        assert_eq!(FOOTER_HELP_BUTTON_WIDTH, 176);
+        assert_eq!(FOOTER_HELP_BUTTON_WIDTH, 176.0);
     }
 
     #[test]

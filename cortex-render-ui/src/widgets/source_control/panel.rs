@@ -172,8 +172,8 @@ mod tests {
 
     #[test]
     fn panel_dimensions_match_figma() {
-        assert_eq!(SOURCE_CONTROL_PANEL_WIDTH, 1543);
-        assert_eq!(SOURCE_CONTROL_PANEL_HEIGHT, 929);
+        assert_eq!(SOURCE_CONTROL_PANEL_WIDTH, 1543.0);
+        assert_eq!(SOURCE_CONTROL_PANEL_HEIGHT, 929.0);
     }
 
     #[test]
@@ -189,7 +189,7 @@ mod tests {
 
     #[test]
     fn panel_header_height_matches_figma() {
-        assert_eq!(SOURCE_CONTROL_HEADER_HEIGHT, 56);
+        assert_eq!(SOURCE_CONTROL_HEADER_HEIGHT, 56.0);
     }
 
     #[test]

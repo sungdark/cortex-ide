@@ -411,7 +411,7 @@ mod tests {
     /// Test tab gap is 2px matching SPACE_2 token.
     #[test]
     fn test_tab_gap_matches_figma() {
-        assert_eq!(SPACE_2, 2, "Tab gap must be 2px per Figma spec");
+        assert_eq!(SPACE_2, 2.0, "Tab gap must be 2px per Figma spec");
     }
 
     /// Test active tab background matches Figma.

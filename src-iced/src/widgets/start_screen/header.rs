@@ -1,5 +1,7 @@
 //! Header bar for Start Screen (48px height, Figma Node 1958:31518).
 
+use std::sync::LazyLock;
+
 use super::dimensions::*;
 use crate::fonts::FONT_FIGTREE;
 use crate::icons::header::{
@@ -13,6 +15,27 @@ use crate::theme::tokens::{
 
 use iced::widget::{button, column, container, image, mouse_area, row, svg, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
+
+static CHEVRON_DOWN_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CHEVRON_DOWN.as_bytes().to_vec()));
+
+static MINIMIZE_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(MINIMIZE_16.as_bytes().to_vec()));
+
+static COPY_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(COPY_16.as_bytes().to_vec()));
+
+static CLOSE_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CLOSE_16.as_bytes().to_vec()));
+
+static LAYOUT_PANEL_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(LAYOUT_PANEL.as_bytes().to_vec()));
+
+static LAYOUT_SPLIT_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(LAYOUT_SPLIT.as_bytes().to_vec()));
+
+static LAYOUT_FULLSCREEN_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(LAYOUT_FULLSCREEN.as_bytes().to_vec()));
 
 /// Menu items for the header navigation
 pub const MENU_ITEMS: [&str; 10] = [
@@ -251,7 +274,7 @@ impl StartHeader {
         let left_section = self.view_left_section();
         let right_section = self.view_right_section();
 
-        let content = row![
+        row![
             left_section,
             Space::new().width(Length::Fill),
             right_section,
@@ -264,11 +287,8 @@ impl StartHeader {
             iced::Padding::new(0.0)
                 .left(SPACE_12 as f32)
                 .right(SPACE_12 as f32),
-        );
-
-        mouse_area(content)
-            .on_press(StartHeaderMessage::DragWindow)
-            .into()
+        )
+        .into()
     }
 
     fn view_left_section(&self) -> Element<'_, StartHeaderMessage> {
@@ -317,7 +337,8 @@ impl StartHeader {
 
             let menu_element = mouse_area(item_container)
                 .on_enter(StartHeaderMessage::MenuHovered(index))
-                .on_exit(StartHeaderMessage::MenuUnhovered);
+                .on_exit(StartHeaderMessage::MenuUnhovered)
+                .on_press(StartHeaderMessage::MenuClicked(index));
 
             menu_row = menu_row.push(menu_element);
         }
@@ -390,7 +411,7 @@ impl StartHeader {
             .style(|_theme: &Theme| text::Style {
                 color: Some(parse_color(TEXT_PRIMARY)),
             });
-        let chevron_svg = svg::Svg::new(svg::Handle::from_memory(CHEVRON_DOWN.as_bytes().to_vec()))
+        let chevron_svg = svg::Svg::new(CHEVRON_DOWN_HANDLE.clone())
             .width(Length::Fixed(12.0))
             .height(Length::Fixed(12.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -441,14 +462,18 @@ impl StartHeader {
     fn view_layout_button(&self, index: usize) -> Element<'_, StartHeaderMessage> {
         let is_hovered = self.hovered_layout == Some(index);
 
-        let icon = svg::Svg::new(svg::Handle::from_memory(
-            LAYOUT_ICONS[index].as_bytes().to_vec(),
-        ))
-        .width(Length::Fixed(16.0))
-        .height(Length::Fixed(16.0))
-        .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-            color: Some(parse_color(ICON_DEFAULT)),
-        });
+        let handle = match index {
+            0 => LAYOUT_PANEL_HANDLE.clone(),
+            1 => LAYOUT_SPLIT_HANDLE.clone(),
+            _ => LAYOUT_FULLSCREEN_HANDLE.clone(),
+        };
+
+        let icon = svg::Svg::new(handle)
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(ICON_DEFAULT)),
+            });
 
         let icon_container = container(icon)
             .width(Length::Fixed(20.0))
@@ -477,23 +502,21 @@ impl StartHeader {
     }
 
     fn view_window_controls(&self) -> Element<'_, StartHeaderMessage> {
-        // Window control icons (16x16 SVGs with currentColor for theming)
-        let minimize_icon =
-            svg::Svg::new(svg::Handle::from_memory(MINIMIZE_16.as_bytes().to_vec()))
-                .width(Length::Fixed(16.0))
-                .height(Length::Fixed(16.0))
-                .style(|_theme: &Theme, _status: svg::Status| svg::Style {
-                    color: Some(parse_color(ICON_DEFAULT)),
-                });
-
-        let maximize_icon = svg::Svg::new(svg::Handle::from_memory(COPY_16.as_bytes().to_vec()))
+        let minimize_icon = svg::Svg::new(MINIMIZE_HANDLE.clone())
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
                 color: Some(parse_color(ICON_DEFAULT)),
             });
 
-        let close_icon = svg::Svg::new(svg::Handle::from_memory(CLOSE_16.as_bytes().to_vec()))
+        let maximize_icon = svg::Svg::new(COPY_HANDLE.clone())
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(ICON_DEFAULT)),
+            });
+
+        let close_icon = svg::Svg::new(CLOSE_HANDLE.clone())
             .width(Length::Fixed(16.0))
             .height(Length::Fixed(16.0))
             .style(|_theme: &Theme, _status: svg::Status| svg::Style {
@@ -576,12 +599,12 @@ mod tests {
 
     #[test]
     fn header_height_matches_figma() {
-        assert_eq!(HEADER_HEIGHT, 48);
+        assert_eq!(HEADER_HEIGHT, 48.0);
     }
 
     #[test]
     fn header_gap_matches_figma() {
-        assert_eq!(HEADER_GAP, 609);
+        assert_eq!(HEADER_GAP, 609.0);
     }
 
     #[test]
@@ -635,5 +658,161 @@ mod tests {
         header.update(StartHeaderMessage::LayoutHovered(1));
         header.update(StartHeaderMessage::LayoutUnhovered);
         assert_eq!(header.hovered_layout, None);
+    }
+
+    #[test]
+    fn menu_hovered_opens_dropdown() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(3));
+        assert_eq!(
+            header.active_dropdown,
+            Some(3),
+            "hovering menu should open dropdown"
+        );
+        assert_eq!(header.hovered_menu, Some(3));
+    }
+
+    #[test]
+    fn menu_hovered_switches_dropdown() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(2));
+        assert_eq!(header.active_dropdown, Some(2));
+
+        header.update(StartHeaderMessage::MenuHovered(5));
+        assert_eq!(
+            header.active_dropdown,
+            Some(5),
+            "hovering different menu should switch dropdown"
+        );
+    }
+
+    #[test]
+    fn menu_unhovered_closes_dropdown_when_not_hovering_dropdown() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(1));
+        assert_eq!(header.active_dropdown, Some(1));
+
+        header.update(StartHeaderMessage::MenuUnhovered);
+        assert_eq!(
+            header.active_dropdown, None,
+            "unhover should close dropdown when not hovering dropdown content"
+        );
+    }
+
+    #[test]
+    fn menu_unhovered_keeps_dropdown_when_hovering_dropdown() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(1));
+        header.update(StartHeaderMessage::DropdownEntered);
+
+        header.update(StartHeaderMessage::MenuUnhovered);
+        assert_eq!(
+            header.active_dropdown,
+            Some(1),
+            "dropdown should stay open when mouse is over dropdown content"
+        );
+    }
+
+    #[test]
+    fn dropdown_entered_sets_flag() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::DropdownEntered);
+        assert!(
+            header.hovering_dropdown,
+            "DropdownEntered should set hovering_dropdown to true"
+        );
+    }
+
+    #[test]
+    fn dropdown_exited_clears_flag() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::DropdownEntered);
+        header.update(StartHeaderMessage::DropdownExited);
+        assert!(
+            !header.hovering_dropdown,
+            "DropdownExited should set hovering_dropdown to false"
+        );
+    }
+
+    #[test]
+    fn dropdown_exited_closes_dropdown_when_no_menu_hover() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(2));
+        header.update(StartHeaderMessage::DropdownEntered);
+        header.update(StartHeaderMessage::MenuUnhovered);
+
+        assert_eq!(header.active_dropdown, Some(2));
+
+        header.update(StartHeaderMessage::DropdownExited);
+        assert_eq!(
+            header.active_dropdown, None,
+            "DropdownExited should close dropdown when not hovering menu"
+        );
+    }
+
+    #[test]
+    fn menu_clicked_toggles_dropdown() {
+        let mut header = StartHeader::new();
+
+        header.update(StartHeaderMessage::MenuClicked(3));
+        assert_eq!(
+            header.active_dropdown,
+            Some(3),
+            "click should open dropdown"
+        );
+
+        header.update(StartHeaderMessage::MenuClicked(3));
+        assert_eq!(
+            header.active_dropdown, None,
+            "click again should close dropdown"
+        );
+    }
+
+    #[test]
+    fn dropdown_closed_clears_state() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(4));
+        assert_eq!(header.active_dropdown, Some(4));
+
+        header.update(StartHeaderMessage::DropdownClosed);
+        assert_eq!(
+            header.active_dropdown, None,
+            "DropdownClosed should clear active_dropdown"
+        );
+    }
+
+    #[test]
+    fn menu_item_clicked_closes_dropdown() {
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::MenuHovered(0));
+        assert_eq!(header.active_dropdown, Some(0));
+
+        header.update(StartHeaderMessage::MenuItemClicked {
+            menu_index: 0,
+            item_index: 2,
+        });
+        assert_eq!(
+            header.active_dropdown, None,
+            "clicking menu item should close dropdown"
+        );
+    }
+
+    #[test]
+    fn active_dropdown_accessor() {
+        let mut header = StartHeader::new();
+        assert_eq!(header.active_dropdown(), None);
+
+        header.update(StartHeaderMessage::MenuHovered(5));
+        assert_eq!(header.active_dropdown(), Some(5));
+    }
+
+    #[test]
+    fn hovering_dropdown_accessor() {
+        let header = StartHeader::new();
+        assert!(!header.hovering_dropdown());
+
+        let mut header = StartHeader::new();
+        header.update(StartHeaderMessage::DropdownEntered);
+        assert!(header.hovering_dropdown());
     }
 }

@@ -719,8 +719,8 @@ mod tests {
 
     #[test]
     fn git_full_panel_dimensions_match_figma() {
-        assert_eq!(HEADER_HEIGHT, 56, "Header height must be 56px from Figma");
-        assert_eq!(FOOTER_HEIGHT, 42, "Footer height must be 42px from Figma");
+        assert_eq!(HEADER_HEIGHT, 56.0, "Header height must be 56px from Figma");
+        assert_eq!(FOOTER_HEIGHT, 42.0, "Footer height must be 42px from Figma");
         assert_eq!(RADIUS_24, 24.0, "Panel radius must be 24px from Figma");
     }
 }

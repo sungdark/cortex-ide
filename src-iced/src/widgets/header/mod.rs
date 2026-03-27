@@ -228,14 +228,14 @@ mod tests {
 
     #[test]
     fn header_gap_is_44px() {
-        assert_eq!(Header::gap(), 44, "Header gap must be 44px from Figma spec");
+        assert_eq!(Header::gap(), 44.0, "Header gap must be 44px from Figma spec");
     }
 
     #[test]
     fn logo_container_is_40x40() {
         assert_eq!(
             Header::logo_size(),
-            40,
+            40.0,
             "Logo container must be 40x40px from Figma spec"
         );
     }
@@ -291,7 +291,7 @@ mod tests {
     #[test]
     fn left_section_gap_matches_figma() {
         assert_eq!(
-            LEFT_SECTION_GAP, 12,
+            LEFT_SECTION_GAP, 12.0,
             "Left section gap must be 12px from Figma spec line 112"
         );
     }
@@ -299,7 +299,7 @@ mod tests {
     #[test]
     fn toggle_gap_matches_figma() {
         assert_eq!(
-            TOGGLE_GAP, 4,
+            TOGGLE_GAP, 4.0,
             "Toggle gap must be 4px from Figma spec line 139"
         );
     }

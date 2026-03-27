@@ -279,12 +279,12 @@ mod tests {
 
     #[test]
     fn header_height_is_56px() {
-        assert_eq!(Header::height(), 56);
+        assert_eq!(Header::height(), 56.0);
     }
 
     #[test]
     fn header_gap_is_44px() {
-        assert_eq!(Header::gap(), 44);
+        assert_eq!(Header::gap(), 44.0);
     }
 
     #[test]

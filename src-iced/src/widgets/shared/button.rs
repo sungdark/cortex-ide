@@ -394,22 +394,22 @@ mod tests {
 
     #[test]
     fn icon_button_large_size_matches_figma() {
-        assert_eq!(SIDEBAR_ITEM_SIZE, 32);
+        assert_eq!(SIDEBAR_ITEM_SIZE, 32.0);
     }
 
     #[test]
     fn icon_button_small_size_matches_figma() {
-        assert_eq!(ICON_BUTTON_SIZE, 24);
+        assert_eq!(ICON_BUTTON_SIZE, 24.0);
     }
 
     #[test]
     fn icon_size_large_pixels() {
-        assert_eq!(IconSize::Large.pixels(), 32);
+        assert_eq!(IconSize::Large.pixels(), 32.0);
     }
 
     #[test]
     fn icon_size_small_pixels() {
-        assert_eq!(IconSize::Small.pixels(), 24);
+        assert_eq!(IconSize::Small.pixels(), 24.0);
     }
 
     #[test]
@@ -491,11 +491,11 @@ mod tests {
 
     #[test]
     fn icon_size_inner_icon_large() {
-        assert_eq!(IconSize::Large.inner_icon_size(), 20);
+        assert_eq!(IconSize::Large.inner_icon_size(), 20.0);
     }
 
     #[test]
     fn icon_size_inner_icon_small() {
-        assert_eq!(IconSize::Small.inner_icon_size(), 16);
+        assert_eq!(IconSize::Small.inner_icon_size(), 16.0);
     }
 }

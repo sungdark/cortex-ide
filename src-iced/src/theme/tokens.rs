@@ -351,17 +351,17 @@ mod tests {
     /// Test spacing values match Figma scale
     #[test]
     fn tokens_spacing_match() {
-        assert_eq!(SPACE_2, 2, "SPACE_2 must be 2px");
-        assert_eq!(SPACE_4, 4, "SPACE_4 must be 4px");
-        assert_eq!(SPACE_8, 8, "SPACE_8 must be 8px");
-        assert_eq!(SPACE_10, 10, "SPACE_10 must be 10px");
-        assert_eq!(SPACE_12, 12, "SPACE_12 must be 12px");
-        assert_eq!(SPACE_16, 16, "SPACE_16 must be 16px");
-        assert_eq!(SPACE_20, 20, "SPACE_20 must be 20px");
-        assert_eq!(SPACE_24, 24, "SPACE_24 must be 24px");
-        assert_eq!(SPACE_32, 32, "SPACE_32 must be 32px");
-        assert_eq!(SPACE_40, 40, "SPACE_40 must be 40px");
-        assert_eq!(SPACE_44, 44, "SPACE_44 must be 44px");
+        assert_eq!(SPACE_2, 2.0, "SPACE_2 must be 2px");
+        assert_eq!(SPACE_4, 4.0, "SPACE_4 must be 4px");
+        assert_eq!(SPACE_8, 8.0, "SPACE_8 must be 8px");
+        assert_eq!(SPACE_10, 10.0, "SPACE_10 must be 10px");
+        assert_eq!(SPACE_12, 12.0, "SPACE_12 must be 12px");
+        assert_eq!(SPACE_16, 16.0, "SPACE_16 must be 16px");
+        assert_eq!(SPACE_20, 20.0, "SPACE_20 must be 20px");
+        assert_eq!(SPACE_24, 24.0, "SPACE_24 must be 24px");
+        assert_eq!(SPACE_32, 32.0, "SPACE_32 must be 32px");
+        assert_eq!(SPACE_40, 40.0, "SPACE_40 must be 40px");
+        assert_eq!(SPACE_44, 44.0, "SPACE_44 must be 44px");
     }
 
     /// Test border radius values match Figma
@@ -382,17 +382,20 @@ mod tests {
         assert_eq!(VIEWPORT_WIDTH, 1920, "VIEWPORT_WIDTH must match Figma");
         assert_eq!(VIEWPORT_HEIGHT, 1080, "VIEWPORT_HEIGHT must match Figma");
         assert_eq!(MAIN_PANEL_WIDTH, 1543, "MAIN_PANEL_WIDTH must match Figma");
-        assert_eq!(CONTENT_HEIGHT, 831, "CONTENT_HEIGHT must match Figma");
-        assert_eq!(SIDEBAR_ITEM_SIZE, 32, "SIDEBAR_ITEM_SIZE must match Figma");
-        assert_eq!(ICON_SIZE, 20, "ICON_SIZE must match Figma");
-        assert_eq!(LOGO_SIZE, 40, "LOGO_SIZE must match Figma");
-        assert_eq!(TOGGLE_HEIGHT, 32, "TOGGLE_HEIGHT must match Figma");
+        assert_eq!(CONTENT_HEIGHT, 831.0, "CONTENT_HEIGHT must match Figma");
         assert_eq!(
-            TOGGLE_SEGMENT_WIDTH, 46,
+            SIDEBAR_ITEM_SIZE, 32.0,
+            "SIDEBAR_ITEM_SIZE must match Figma"
+        );
+        assert_eq!(ICON_SIZE, 20.0, "ICON_SIZE must match Figma");
+        assert_eq!(LOGO_SIZE, 40.0, "LOGO_SIZE must match Figma");
+        assert_eq!(TOGGLE_HEIGHT, 32.0, "TOGGLE_HEIGHT must match Figma");
+        assert_eq!(
+            TOGGLE_SEGMENT_WIDTH, 46.0,
             "TOGGLE_SEGMENT_WIDTH must match Figma"
         );
-        assert_eq!(ICON_BUTTON_SIZE, 24, "ICON_BUTTON_SIZE must match Figma");
-        assert_eq!(INNER_ICON_SIZE, 16, "INNER_ICON_SIZE must match Figma");
+        assert_eq!(ICON_BUTTON_SIZE, 24.0, "ICON_BUTTON_SIZE must match Figma");
+        assert_eq!(INNER_ICON_SIZE, 16.0, "INNER_ICON_SIZE must match Figma");
         assert_eq!(SEND_BUTTON_SIZE, 24, "SEND_BUTTON_SIZE must match Figma");
     }
 

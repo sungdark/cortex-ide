@@ -157,12 +157,12 @@ mod tests {
 
     #[test]
     fn sidebar_width_matches_figma() {
-        assert_eq!(SIDEBAR_WIDTH, 40);
+        assert_eq!(SIDEBAR_WIDTH, 40.0);
     }
 
     #[test]
     fn sidebar_height_matches_figma() {
-        assert_eq!(SIDEBAR_CONTAINER_HEIGHT, 400);
+        assert_eq!(SIDEBAR_CONTAINER_HEIGHT, 400.0);
     }
 
     #[test]

@@ -138,7 +138,7 @@ mod tests {
     fn test_container_style() {
         use iced::Theme;
 
-        let style = SidebarContainer::<'_, ()>::container_style(&Theme::default());
+        let style = SidebarContainer::<'_, ()>::container_style(&Theme::Dark);
 
         // Verify background is set
         assert!(style.background.is_some(), "Background should be set");
@@ -175,6 +175,6 @@ mod tests {
     /// Test the inner SVG container width matches Figma (32px fixed).
     #[test]
     fn test_item_container_width() {
-        assert_eq!(SIDEBAR_ITEM_SIZE, 32, "Sidebar item size must be 32px");
+        assert_eq!(SIDEBAR_ITEM_SIZE, 32.0, "Sidebar item size must be 32px");
     }
 }

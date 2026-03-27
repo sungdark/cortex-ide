@@ -82,6 +82,6 @@ mod tests {
 
     #[test]
     fn empty_state_icon_size_matches_figma() {
-        assert_eq!(EMPTY_STATE_ICON_SIZE, 64);
+        assert_eq!(EMPTY_STATE_ICON_SIZE, 64.0);
     }
 }

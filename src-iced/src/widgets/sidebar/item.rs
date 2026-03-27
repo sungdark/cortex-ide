@@ -247,13 +247,13 @@ mod tests {
     /// Test item container size matches Figma: 32×32px.
     #[test]
     fn item_size_is_32px() {
-        assert_eq!(SIDEBAR_ITEM_SIZE, 32, "Sidebar item must be 32px");
+        assert_eq!(SIDEBAR_ITEM_SIZE, 32.0, "Sidebar item must be 32px");
     }
 
     /// Test icon size matches Figma: 20×20px.
     #[test]
     fn icon_size_is_20px() {
-        assert_eq!(ICON_SIZE, 20, "Icon size must be 20px");
+        assert_eq!(ICON_SIZE, 20.0, "Icon size must be 20px");
     }
 
     /// Test border radius matches Figma: 8px.
