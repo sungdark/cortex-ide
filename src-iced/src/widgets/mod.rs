@@ -1,5 +1,6 @@
 pub mod a11y;
 pub mod ai;
+pub mod clone_dialog;
 pub mod debug;
 pub mod editor;
 pub mod extensions;
@@ -25,6 +26,7 @@ pub use ai::{
     ChatMessage, ChatPanel, ChatPanelMessage, ChatPanelState, ChatRole, CodeBlock,
     CodeBlockRenderer, CodeLanguage, Conversation, MessageList, MessageSegment, MessageSegmentType,
 };
+pub use clone_dialog::{CloneDialog, CloneDialogMessage, CloneStatus};
 pub use debug::{
     Breakpoint, BreakpointType, Breakpoints, BreakpointsMessage, BreakpointsState, CallStack,
     CallStackMessage, CallStackState, Scope, SourceLocation, StackFrame, Variable, Variables,
