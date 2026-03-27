@@ -1,5 +1,6 @@
 //! Settings editor panel widget
 
+use crate::theme::tokens::{SPACE_12, SPACE_8};
 use crate::theme::{CortexTheme, ThemeColors};
 use iced::widget::{column, container, scrollable, text, text_input};
 use iced::{Element, Length};
@@ -85,7 +86,7 @@ impl SettingsPanel {
 
         let search = text_input("Search settings...", &self.state.search_query)
             .on_input(SettingsMessage::Search)
-            .padding(8)
+            .padding(SPACE_8)
             .width(Length::Fill);
 
         let mut content = column![search].spacing(8);
@@ -95,7 +96,7 @@ impl SettingsPanel {
         }
 
         container(scrollable(content))
-            .padding(12)
+            .padding(SPACE_12)
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
