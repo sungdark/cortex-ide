@@ -274,8 +274,23 @@ impl CortexApp {
         match msg {
             FileMessage::Open(path) => {
                 let language = detect_language(&path);
-                self.editor_states.push(EditorState::new(path, language));
+                self.editor_states.push(EditorState::new(path.clone(), language));
                 self.active_tab = Tab::Editor;
+
+                let path_clone = path.clone();
+                return Task::future(async move {
+                    let result = tokio::fs::read_to_string(&path_clone).await;
+                    match result {
+                        Ok(content) => AppMessage::System(SystemMessage::FileContentLoaded {
+                            path: path_clone,
+                            content,
+                        }),
+                        Err(_) => AppMessage::System(SystemMessage::FileContentLoaded {
+                            path: path_clone,
+                            content: String::new(),
+                        }),
+                    }
+                });
             }
             FileMessage::Close(path) => {
                 self.editor_states.retain(|e| e.path != path);
@@ -470,6 +485,11 @@ impl CortexApp {
             SystemMessage::FileTreeLoaded(root) => {
                 if let Some(node) = root {
                     self.file_tree = FileTreeState::new().with_root(node);
+                }
+            }
+            SystemMessage::FileContentLoaded { path, content } => {
+                if let Some(editor) = self.editor_states.iter_mut().find(|e| e.path == path) {
+                    editor.buffer = EditorBuffer::from_text(&content);
                 }
             }
             SystemMessage::Shutdown

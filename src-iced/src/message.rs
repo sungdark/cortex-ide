@@ -248,6 +248,8 @@ pub enum SystemMessage {
     FileSelected(Option<String>),
     /// File tree was loaded from disk
     FileTreeLoaded(Option<crate::widgets::workspace::FileNode>),
+    /// File content was loaded from disk
+    FileContentLoaded { path: String, content: String },
 }
 
 // =============================================================================
