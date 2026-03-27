@@ -79,8 +79,8 @@ pub const TAB_BUTTON_HEIGHT: u16 = 24;
 /// Open file button width (97px from Figma spec line 286)
 pub const OPEN_FILE_BUTTON_WIDTH: u16 = 97;
 
-/// Window control button size (40x48 from Figma spec line 1030)
-pub const WINDOW_CONTROL_WIDTH: u16 = 40;
+/// Window control button size (48x48, matching header height)
+pub const WINDOW_CONTROL_WIDTH: u16 = 48;
 
 // ============================================================================
 // SIDEBAR DIMENSIONS

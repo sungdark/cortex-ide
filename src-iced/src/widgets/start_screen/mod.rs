@@ -125,9 +125,8 @@ impl StartScreen {
                 ));
 
             let positioned_dropdown = container(dropdown_area)
-                .padding(iced::Padding::new(0.0).left(x_offset).top(0.0))
-                .width(Length::Fill)
-                .height(Length::Fixed(0.0));
+                .padding(iced::Padding::new(0.0).left(x_offset))
+                .width(Length::Shrink);
 
             content_col = content_col.push(positioned_dropdown);
         }

@@ -172,7 +172,8 @@ impl StartHeader {
     pub fn menu_item_offset(menu_index: usize) -> f32 {
         use crate::theme::tokens::SPACE_12;
 
-        let base_offset: f32 = (LOGO_SIZE
+        let base_offset: f32 = (SPACE_12
+            + LOGO_SIZE
             + SPACE_12
             + TAB_CONTAINER_WIDTH
             + SPACE_12
@@ -250,11 +251,20 @@ impl StartHeader {
         let left_section = self.view_left_section();
         let right_section = self.view_right_section();
 
-        let content = row![left_section, right_section]
-            .spacing(HEADER_GAP)
-            .align_y(Alignment::Center)
-            .width(Length::Fill)
-            .height(Length::Fixed(HEADER_HEIGHT as f32));
+        let content = row![
+            left_section,
+            iced::widget::horizontal_space(),
+            right_section,
+        ]
+        .spacing(0)
+        .align_y(Alignment::Center)
+        .width(Length::Fill)
+        .height(Length::Fixed(HEADER_HEIGHT as f32))
+        .padding(
+            iced::Padding::new(0.0)
+                .left(SPACE_12 as f32)
+                .right(SPACE_12 as f32),
+        );
 
         mouse_area(content)
             .on_press(StartHeaderMessage::DragWindow)
