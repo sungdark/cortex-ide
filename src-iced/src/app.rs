@@ -10,6 +10,7 @@ use crate::message::{
 use crate::screenshot::{new_shared_screenshot, Screenshot, SharedScreenshot};
 use crate::theme::CortexTheme;
 use crate::widgets::a11y::{FocusRingMessage, FocusState, KeyboardNavMessage};
+use crate::widgets::clone_dialog::{CloneDialog, CloneDialogMessage, CloneStatus};
 use crate::widgets::debug::{
     BreakpointInfo, BreakpointManager, DapCallStackState, DapVariablesState, WatchPanelState,
 };
@@ -32,6 +33,7 @@ pub struct CortexApp {
     focus_state: FocusState,
     active_sidebar_section: SidebarSection,
     start_screen: StartScreen,
+    clone_dialog: Option<CloneDialog>,
     screenshot: SharedScreenshot,
     main_window_id: Option<window::Id>,
     _api_server_handle: thread::JoinHandle<()>,
@@ -103,6 +105,7 @@ impl Default for CortexApp {
             focus_state: FocusState::default(),
             active_sidebar_section: SidebarSection::Explorer,
             start_screen: StartScreen::new(),
+            clone_dialog: None,
             screenshot,
             main_window_id: None,
             _api_server_handle,
@@ -150,6 +153,9 @@ impl CortexApp {
             // Accessibility
             AppMessage::Accessibility(msg) => self.handle_accessibility_message(msg),
 
+            // Clone dialog
+            AppMessage::CloneDialog(msg) => self.handle_clone_dialog_message(msg),
+
             // Start screen - always update state first, then handle app-level side effects
             AppMessage::StartScreen(msg) => {
                 let task = self
@@ -193,6 +199,10 @@ impl CortexApp {
                         StartWorkspaceMessage::CardClicked(index) => match index {
                             0 => Task::done(AppMessage::System(SystemMessage::ShowOpenFolderDialog)),
                             1 => Task::done(AppMessage::System(SystemMessage::ShowOpenFileDialog)),
+                            2 => {
+                                self.clone_dialog = Some(CloneDialog::new());
+                                Task::none()
+                            }
                             _ => task,
                         },
                         _ => task,
@@ -393,8 +403,15 @@ impl CortexApp {
             }
             GitMessage::StashPop => {}
             GitMessage::Clone { .. } => {}
-            GitMessage::CloneCompleted { .. } => {}
-            GitMessage::CloneFailed { .. } => {}
+            GitMessage::CloneCompleted { path } => {
+                self.clone_dialog = None;
+                self.workspace = Some(path);
+            }
+            GitMessage::CloneFailed { error } => {
+                if let Some(dialog) = &mut self.clone_dialog {
+                    dialog.status = CloneStatus::Error(error);
+                }
+            }
         }
         Task::none()
     }
@@ -690,9 +707,103 @@ impl CortexApp {
         Task::none()
     }
 
+    fn handle_clone_dialog_message(&mut self, msg: CloneDialogMessage) -> Task<AppMessage> {
+        match msg {
+            CloneDialogMessage::UrlChanged(url) => {
+                if let Some(dialog) = &mut self.clone_dialog {
+                    let _ = dialog.update(CloneDialogMessage::UrlChanged(url));
+                }
+                Task::none()
+            }
+            CloneDialogMessage::BrowseClicked => {
+                Task::future(async {
+                    use crate::dialog::pick_clone_target;
+                    let result = tokio::task::spawn_blocking(|| pick_clone_target()).await;
+                    match result {
+                        Ok(Some(path)) => AppMessage::CloneDialog(CloneDialogMessage::TargetSelected(
+                            Some(path.to_string_lossy().to_string()),
+                        )),
+                        _ => AppMessage::CloneDialog(CloneDialogMessage::TargetSelected(None)),
+                    }
+                })
+            }
+            CloneDialogMessage::TargetSelected(path) => {
+                if let Some(dialog) = &mut self.clone_dialog {
+                    let _ = dialog.update(CloneDialogMessage::TargetSelected(path));
+                }
+                Task::none()
+            }
+            CloneDialogMessage::CloneClicked => {
+                if let Some(dialog) = &self.clone_dialog {
+                    let url = dialog.url.clone();
+                    let target = dialog.target_path.clone().unwrap_or_else(|| {
+                        let repo_name = url
+                            .trim_end_matches(".git")
+                            .rsplit('/')
+                            .next()
+                            .unwrap_or("repo");
+                        format!("./{}", repo_name)
+                    });
+
+                    if let Some(dialog) = &mut self.clone_dialog {
+                        dialog.status = CloneStatus::Cloning;
+                    }
+
+                    let url_for_task = url.clone();
+                    let target_for_task = target.clone();
+
+                    return Task::future(async move {
+                        let result = tokio::task::spawn_blocking(move || {
+                            std::process::Command::new("git")
+                                .args(["clone", &url_for_task, &target_for_task])
+                                .output()
+                        })
+                        .await;
+
+                        match result {
+                            Ok(Ok(output)) if output.status.success() => {
+                                AppMessage::Git(GitMessage::CloneCompleted { path: target })
+                            }
+                            Ok(Ok(output)) => {
+                                let err = String::from_utf8_lossy(&output.stderr).to_string();
+                                AppMessage::Git(GitMessage::CloneFailed { error: err })
+                            }
+                            Ok(Err(e)) => AppMessage::Git(GitMessage::CloneFailed {
+                                error: e.to_string(),
+                            }),
+                            Err(e) => AppMessage::Git(GitMessage::CloneFailed {
+                                error: e.to_string(),
+                            }),
+                        }
+                    });
+                }
+                Task::none()
+            }
+            CloneDialogMessage::CancelClicked => {
+                self.clone_dialog = None;
+                Task::none()
+            }
+            CloneDialogMessage::UrlFocused | CloneDialogMessage::UrlBlurred => {
+                if let Some(dialog) = &mut self.clone_dialog {
+                    let _ = dialog.update(msg);
+                }
+                Task::none()
+            }
+        }
+    }
+
     pub fn view(&self) -> Element<'_, AppMessage> {
         if self.workspace.is_none() {
-            return self.start_screen.view().map(AppMessage::StartScreen);
+            let start_screen = self.start_screen.view().map(AppMessage::StartScreen);
+
+            if let Some(dialog) = &self.clone_dialog {
+                return column![start_screen, dialog.view().map(AppMessage::CloneDialog)]
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .into();
+            }
+
+            return start_screen;
         }
 
         let toks = tokens::tokens();

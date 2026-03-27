@@ -22,6 +22,7 @@
 
 use crate::app::Tab;
 use crate::widgets::a11y::{FocusRingMessage, KeyboardNavMessage};
+use crate::widgets::clone_dialog::CloneDialogMessage;
 use crate::widgets::start_screen::StartScreenMessage;
 use iced::window;
 
@@ -65,6 +66,8 @@ pub enum AppMessage {
     Accessibility(AccessibilityMessage),
     /// Start screen: welcome page actions when no workspace is open
     StartScreen(StartScreenMessage),
+    /// Clone dialog: repository cloning operations
+    CloneDialog(CloneDialogMessage),
     /// Request a screenshot capture for the given window
     CaptureScreenshot(window::Id),
     /// Window screenshot captured
