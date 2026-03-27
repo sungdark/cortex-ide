@@ -1,5 +1,6 @@
 //! File tree widget with expand/collapse and icons
 
+use crate::theme::tokens::{SPACE_2, SPACE_4};
 use crate::theme::{CortexTheme, ThemeColors};
 use iced::widget::{column, container, row, scrollable, text};
 use iced::{Element, Length};
@@ -280,9 +281,9 @@ impl FileTree {
                                 colors.text
                             }),
                         ]
-                        .spacing(4),
+                        .spacing(SPACE_4),
                     )
-                    .padding([2, 4]),
+                    .padding([SPACE_2, SPACE_4]),
                 );
             }
             tree
@@ -291,7 +292,7 @@ impl FileTree {
         };
 
         container(scrollable(content))
-            .padding(4)
+            .padding(SPACE_4)
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
