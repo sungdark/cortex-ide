@@ -19,7 +19,7 @@ use iced::border;
 use crate::icons::ai::SEND_CIRCLE;
 use crate::icons::brand::GITHUB;
 use crate::icons::footer::CHEVRON_RIGHT;
-use crate::icons::header::{CHEVRON_DOWN, PAPERCLIP};
+use crate::icons::header::{CHEVRON_DOWN, CLOSE_16, PAPERCLIP};
 use crate::icons::sidebar::{FILE, FOLDER};
 
 use iced::widget::{button, column, container, mouse_area, row, svg, text, text_input, Space};
@@ -39,6 +39,8 @@ static SEND_CIRCLE_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(SEND_CIRCLE.as_bytes().to_vec()));
 static CHEVRON_DOWN_HANDLE: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(CHEVRON_DOWN.as_bytes().to_vec()));
+static CLOSE_16_HANDLE: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(CLOSE_16.as_bytes().to_vec()));
 
 #[derive(Debug, Clone, Default)]
 pub struct StartWorkspace {
@@ -426,6 +428,26 @@ impl StartWorkspace {
                 .into();
         }
 
+        let close_svg = svg::Svg::new(CLOSE_16_HANDLE.clone())
+            .width(Length::Fixed(16.0))
+            .height(Length::Fixed(16.0))
+            .style(|_theme: &Theme, _status: svg::Status| svg::Style {
+                color: Some(parse_color(TEXT_SECONDARY)),
+            });
+
+        let close_button = button(close_svg)
+            .on_press(StartWorkspaceMessage::BannerDismissed)
+            .padding(0)
+            .style(|_theme: &Theme, _status: button::Status| button::Style {
+                background: Some(Background::Color(Color::TRANSPARENT)),
+                border: Border {
+                    radius: 0.0.into(),
+                    width: 0.0,
+                    color: Color::TRANSPARENT,
+                },
+                ..Default::default()
+            });
+
         let pro_badge = container(text("PRO").font(FONT_FIGTREE).size(10.0).style(
             |_theme: &Theme| text::Style {
                 color: Some(parse_color(PRO_TEXT_DARK)),
@@ -470,6 +492,7 @@ impl StartWorkspace {
             });
 
         let content = row![
+            close_button,
             message_text,
             pro_badge,
             Space::new().width(Length::Fill),
