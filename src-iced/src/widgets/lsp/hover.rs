@@ -1,5 +1,6 @@
 //! Tooltip for hover information
 
+use crate::theme::tokens::{SPACE_12, SPACE_8};
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::shared::container::panel_container_style;
 use iced::widget::{column, container, row, text};
@@ -186,7 +187,7 @@ impl Hover {
 
         let base_style = panel_container_style(6.0);
         container(content)
-            .padding([8, 12])
+            .padding([SPACE_8, SPACE_12])
             .max_width(400)
             .style(move |_theme: &Theme| container::Style {
                 background: base_style.background,
