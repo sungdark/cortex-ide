@@ -104,17 +104,28 @@ impl StartScreen {
     }
 
     pub fn view(&self) -> Element<'_, StartScreenMessage> {
+        use iced::widget::stack;
+
         let header = self.header.view().map(StartScreenMessage::Header);
         let main_content = self.view_main();
         let footer = self.footer.view().map(StartScreenMessage::Footer);
 
-        // Build the main content column
         let mut content_col = column![].spacing(0).align_x(Alignment::Center);
         content_col = content_col.push(header);
-        content_col = content_col.push(main_content);
+
+        if self.header.active_dropdown().is_some() {
+            let main_with_close =
+                mouse_area(container(main_content).style(|_t| container::Style::default()))
+                    .on_press(StartScreenMessage::Header(
+                        StartHeaderMessage::DropdownClosed,
+                    ));
+            content_col = content_col.push(main_with_close);
+        } else {
+            content_col = content_col.push(main_content);
+        }
+
         content_col = content_col.push(footer);
 
-        // Create the main container
         let main_container = container(content_col)
             .width(Length::Fill)
             .height(Length::Fill)
@@ -128,8 +139,6 @@ impl StartScreen {
                 ..Default::default()
             });
 
-        // If dropdown is active, we need to handle it separately
-        // Use a layered approach where dropdown is NOT inside the mouse_area that closes it
         if let Some(dropdown_idx) = self.header.active_dropdown() {
             let dropdown = StartHeader::view_dropdown(dropdown_idx).map(StartScreenMessage::Header);
             let x_offset = StartHeader::menu_item_offset(dropdown_idx);
@@ -142,29 +151,14 @@ impl StartScreen {
                     StartHeaderMessage::DropdownExited,
                 ));
 
-            // Position dropdown below header with correct x-offset
             let positioned_dropdown = container(dropdown_area)
                 .padding(iced::Padding::new(0.0).left(x_offset))
                 .width(Length::Shrink);
 
-            // Create a layer: dropdown on top, main content below with onclick to close
-            let main_with_close = mouse_area(main_container).on_press(StartScreenMessage::Header(
-                StartHeaderMessage::DropdownClosed,
-            ));
-
-            // Stack dropdown above main content
-            let layered = column![positioned_dropdown, main_with_close]
-                .spacing(0)
-                .align_x(Alignment::Start);
-
-            return layered.into();
+            stack![main_container, positioned_dropdown].into()
+        } else {
+            main_container.into()
         }
-
-        mouse_area(main_container)
-            .on_press(StartScreenMessage::Header(
-                StartHeaderMessage::DropdownClosed,
-            ))
-            .into()
     }
 
     fn view_main(&self) -> Element<'_, StartScreenMessage> {

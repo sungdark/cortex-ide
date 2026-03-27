@@ -274,21 +274,20 @@ impl StartHeader {
         let left_section = self.view_left_section();
         let right_section = self.view_right_section();
 
-        row![
-            left_section,
-            Space::new().width(Length::Fill),
-            right_section,
-        ]
-        .spacing(0.0)
-        .align_y(Alignment::Center)
-        .width(Length::Fill)
-        .height(Length::Fixed(HEADER_HEIGHT as f32))
-        .padding(
-            iced::Padding::new(0.0)
-                .left(SPACE_12 as f32)
-                .right(SPACE_12 as f32),
-        )
-        .into()
+        let drag_region = mouse_area(Space::new().width(Length::Fill).height(Length::Fill))
+            .on_press(StartHeaderMessage::DragWindow);
+
+        row![left_section, drag_region, right_section,]
+            .spacing(0.0)
+            .align_y(Alignment::Center)
+            .width(Length::Fill)
+            .height(Length::Fixed(HEADER_HEIGHT as f32))
+            .padding(
+                iced::Padding::new(0.0)
+                    .left(SPACE_12 as f32)
+                    .right(SPACE_12 as f32),
+            )
+            .into()
     }
 
     fn view_left_section(&self) -> Element<'_, StartHeaderMessage> {
