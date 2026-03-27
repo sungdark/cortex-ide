@@ -1,5 +1,6 @@
 //! Variables tree with expansion widget
 
+use crate::theme::tokens::SPACE_4;
 use crate::theme::{CortexTheme, ThemeColors};
 use iced::widget::{column, container, scrollable, text};
 use iced::{Element, Length};
@@ -115,7 +116,7 @@ impl Variables {
         }
 
         container(scrollable(content))
-            .padding(4)
+            .padding(SPACE_4)
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
@@ -162,7 +163,7 @@ mod tests {
     fn test_variables_state_total() {
         let mut state = VariablesState::new();
         state.set_scopes(vec![
-            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")]),
+            Scope::new("Locals").with_variables(vec![Variable::new("a", "1", "i32")])
         ]);
         assert_eq!(state.total_variables(), 1);
     }
