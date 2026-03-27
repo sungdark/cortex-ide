@@ -3,7 +3,7 @@
 //! Provides a centered layout with an icon placeholder, message text,
 //! and an optional action button for user interaction.
 
-use crate::theme::tokens::{ACCENT_LIME, FONT_SIZE_BODY, TEXT_SECONDARY};
+use crate::theme::tokens::{parse_color, ACCENT_LIME, FONT_SIZE_BODY, TEXT_SECONDARY};
 use iced::widget::{button, column, container, text};
 use iced::{Alignment, Length, Padding};
 
@@ -172,15 +172,6 @@ impl<'a, M: Clone + 'static> EmptyState<'a, M> {
             .align_y(Alignment::Center)
             .into()
     }
-}
-
-/// Parse a hex color string into an iced Color.
-fn parse_color(hex: &str) -> iced::Color {
-    let hex = hex.trim_start_matches('#');
-    let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-    let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-    let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-    iced::Color::from_rgb8(r, g, b)
 }
 
 /// Builder for creating empty states with a fluent API.

@@ -1,6 +1,7 @@
 //! Call stack frames widget
 
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::button::{ButtonStyle, ButtonStyleFn};
 use iced::widget::{button, column, container, row, scrollable, text};
 use iced::{Element, Length};
 
@@ -232,18 +233,31 @@ impl CallStack {
                     .on_press(CallStackMessage::SelectFrame(frame.id))
                     .padding([4, 8])
                     .width(Length::Fill)
-                    .style(move |_, _| button::Style {
-                        background: Some(iced::Background::Color(if is_selected {
+                    .style(move |_theme, status: button::Status| {
+                        let base_style = ButtonStyleFn::appearance(ButtonStyle::Ghost, status);
+                        let bg_color = if is_selected {
                             colors.elevated
                         } else {
-                            colors.surface
-                        })),
-                        border: iced::Border {
-                            radius: 2.0.into(),
-                            width: 0.0,
-                            color: iced::Color::TRANSPARENT,
-                        },
-                        ..Default::default()
+                            match status {
+                                button::Status::Hovered => {
+                                    iced::Color::from_rgba8(0xFF, 0xFF, 0xFF, 0.05)
+                                }
+                                button::Status::Pressed => {
+                                    iced::Color::from_rgba8(0xFF, 0xFF, 0xFF, 0.08)
+                                }
+                                _ => colors.surface,
+                            }
+                        };
+                        button::Style {
+                            background: Some(iced::Background::Color(bg_color)),
+                            border: iced::Border {
+                                radius: 2.0.into(),
+                                width: 0.0,
+                                color: iced::Color::TRANSPARENT,
+                            },
+                            text_color: base_style.text_color,
+                            ..Default::default()
+                        }
                     });
 
                 content = content.push(frame_btn);

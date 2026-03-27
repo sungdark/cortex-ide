@@ -15,7 +15,8 @@
 use crate::fonts::FONT_FIGTREE;
 use crate::message::{FileMessage, GitMessage, SystemMessage};
 use crate::theme::tokens::{
-    ACCENT_LIME, BG_SURFACE, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, TEXT_PRIMARY,
+    parse_color, ACCENT_LIME, BG_SURFACE, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16,
+    TEXT_PRIMARY,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
@@ -227,12 +228,6 @@ impl QuickActionMessage {
             _ => None,
         }
     }
-}
-
-/// Parses a hex color string to a Color.
-/// Expects format "#RRGGBB" or named color.
-fn parse_color(hex: &str) -> Color {
-    crate::theme::tokens::parse_color(hex)
 }
 
 #[cfg(test)]

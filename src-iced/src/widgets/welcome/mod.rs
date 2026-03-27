@@ -11,8 +11,8 @@ pub mod quick_actions;
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    ACCENT_LIME, BORDER_DEFAULT, RADIUS_8, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_24,
-    SPACE_32, TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color, ACCENT_LIME, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, SPACE_24, SPACE_32,
+    SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
@@ -313,12 +313,6 @@ impl WelcomeScreen {
             .align_x(iced::alignment::Horizontal::Center)
             .into()
     }
-}
-
-/// Parses a hex color string to a Color.
-/// Expects format "#RRGGBB" or named color.
-fn parse_color(hex: &str) -> Color {
-    crate::theme::tokens::parse_color(hex)
 }
 
 #[cfg(test)]
