@@ -1,6 +1,7 @@
 //! Breakpoint list management widget
 
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::empty_state::EmptyState;
 use iced::widget::{button, column, container, row, scrollable, text};
 use iced::{Element, Length};
 
@@ -272,17 +273,10 @@ impl Breakpoints {
     }
 
     pub fn view(&self) -> Element<'_, BreakpointsMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
-
         let mut content = column![].spacing(2);
 
         if self.state.breakpoints.is_empty() {
-            content = content.push(
-                container(text("No breakpoints").color(colors.text_muted))
-                    .padding(16)
-                    .width(Length::Fill)
-                    .align_x(iced::alignment::Horizontal::Center),
-            );
+            content = content.push(EmptyState::new("breakpoint", "No breakpoints").view());
         } else {
             for bp in &self.state.breakpoints {
                 content = content.push(

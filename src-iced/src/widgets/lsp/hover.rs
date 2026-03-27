@@ -1,8 +1,9 @@
 //! Tooltip for hover information
 
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::container::panel_container_style;
 use iced::widget::{column, container, row, text};
-use iced::{Color, Element, Length, Theme};
+use iced::{Color, Element, Length, Shadow, Theme};
 
 #[derive(Debug, Clone)]
 pub struct HoverContent {
@@ -183,17 +184,14 @@ impl Hover {
             row![].into()
         };
 
+        let base_style = panel_container_style(6.0);
         container(content)
             .padding([8, 12])
             .max_width(400)
             .style(move |_theme: &Theme| container::Style {
-                background: Some(iced::Background::Color(colors.elevated)),
-                border: iced::Border {
-                    radius: 6.0.into(),
-                    width: 1.0,
-                    color: colors.border,
-                },
-                shadow: iced::Shadow {
+                background: base_style.background,
+                border: base_style.border,
+                shadow: Shadow {
                     color: Color::from_rgba(0.0, 0.0, 0.0, 0.3),
                     offset: iced::Vector::new(2.0, 4.0),
                     blur_radius: 8.0,

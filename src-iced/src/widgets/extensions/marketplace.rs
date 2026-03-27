@@ -1,6 +1,7 @@
 //! Extension marketplace widget
 
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::{elevated_container_style, surface_container_style};
 use iced::widget::{button, column, container, row, scrollable, text, text_input};
 use iced::{Element, Length};
 
@@ -400,13 +401,12 @@ impl Marketplace {
             .align_y(iced::Alignment::Center);
 
             ext_list = ext_list.push(container(ext_row).padding(8).width(Length::Fill).style(
-                move |_theme| container::Style {
-                    background: Some(iced::Background::Color(if is_selected {
-                        colors.elevated
+                move |_theme| {
+                    if is_selected {
+                        elevated_container_style(0.0)
                     } else {
-                        colors.surface
-                    })),
-                    ..Default::default()
+                        surface_container_style(0.0)
+                    }
                 },
             ));
         }

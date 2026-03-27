@@ -1,6 +1,7 @@
 //! Git status list panel
 
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::empty_state::EmptyState;
 use cortex_git_ui::status::{
     FileStatus as CrateFileStatus, GitStatusState as CrateGitStatusState, WorktreeStatus,
 };
@@ -433,12 +434,7 @@ impl GitStatusPanel {
         }
 
         if self.state.total_changes() == 0 {
-            content = content.push(
-                container(text("No changes").size(12).color(colors.text_muted))
-                    .padding(16)
-                    .width(Length::Fill)
-                    .align_x(iced::alignment::Horizontal::Center),
-            );
+            content = content.push(EmptyState::new("git", "No changes").view());
         }
 
         container(scrollable(content))

@@ -1,6 +1,8 @@
 //! Message rendering for AI chat
 
+use crate::theme::tokens::RADIUS_8;
 use crate::theme::ThemeColors;
+use crate::widgets::shared::{elevated_container_style, surface_container_style};
 use iced::widget::{column, container, text};
 use iced::{Element, Length};
 
@@ -139,8 +141,6 @@ impl ChatMessage {
         };
 
         let is_user = self.role.is_user();
-        let user_bg = colors.elevated;
-        let other_bg = colors.surface;
 
         container(
             column![
@@ -153,13 +153,12 @@ impl ChatMessage {
         )
         .padding(12)
         .width(Length::Fill)
-        .style(move |_theme| container::Style {
-            background: Some(iced::Background::Color(if is_user {
-                user_bg
+        .style(move |_theme| {
+            if is_user {
+                elevated_container_style(RADIUS_8)
             } else {
-                other_bg
-            })),
-            ..Default::default()
+                surface_container_style(RADIUS_8)
+            }
         })
         .into()
     }
