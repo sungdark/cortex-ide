@@ -24,13 +24,14 @@
 //! - Fills remaining height
 //! - Placeholder: "No file selected"
 
-use crate::theme::tokens::{parse_color, BG_ELEVATED, BG_SURFACE, SPACE_2, TEXT_SECONDARY};
+use crate::theme::editor_tokens;
+use crate::theme::tokens::SPACE_2;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, container, row, scrollable, text, Column};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Tab height in pixels.
-pub const TAB_HEIGHT: f32 = 32.0;
+pub const TAB_HEIGHT: f32 = 40.0;
 
 /// Tab padding (horizontal).
 pub const TAB_PADDING: f32 = 8.0;
@@ -284,9 +285,9 @@ impl EditorPanel {
         is_hovered: bool,
     ) -> Element<'_, EditorPanelMessage> {
         let bg_color = if is_active {
-            parse_color(BG_ELEVATED)
+            editor_tokens::SURFACE_2
         } else if is_hovered {
-            parse_color(BG_SURFACE)
+            editor_tokens::SURFACE_1
         } else {
             Color::TRANSPARENT
         };
@@ -306,7 +307,7 @@ impl EditorPanel {
                     .style(move |_, _| button::Style {
                         background: Some(Background::Color(Color::TRANSPARENT)),
                         border: Border::default(),
-                        text_color: parse_color(TEXT_SECONDARY),
+                        text_color: editor_tokens::TEXT_SECONDARY,
                         ..Default::default()
                     }),
             );
@@ -335,11 +336,11 @@ impl EditorPanel {
                     text(&tab.filename).size(14).into(),
                     text(&tab.path)
                         .size(12)
-                        .color(parse_color(TEXT_SECONDARY))
+                        .color(editor_tokens::TEXT_SECONDARY)
                         .into(),
                     text("(Editor content placeholder)")
                         .size(12)
-                        .color(parse_color(TEXT_SECONDARY))
+                        .color(editor_tokens::TEXT_SECONDARY)
                         .into(),
                 ])
                 .spacing(8.0)
@@ -355,7 +356,7 @@ impl EditorPanel {
             None => {
                 let placeholder = Column::with_children(vec![text("No file selected")
                     .size(16)
-                    .color(parse_color(TEXT_SECONDARY))
+                    .color(editor_tokens::TEXT_SECONDARY)
                     .into()])
                 .spacing(8.0)
                 .align_x(Alignment::Center);
@@ -371,10 +372,10 @@ impl EditorPanel {
         }
     }
 
-    /// Editor area styling (matches Figma BG_ELEVATED #252528).
+    /// Editor area styling (matches Figma BG #141415).
     fn editor_area_style(_theme: &Theme) -> container::Style {
         container::Style {
-            background: Some(Background::Color(parse_color(BG_ELEVATED))),
+            background: Some(Background::Color(editor_tokens::BG)),
             snap: true,
             ..Default::default()
         }
@@ -394,7 +395,6 @@ impl Default for EditorPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::theme::tokens::{ACCENT_BLUE, TEXT_PRIMARY};
 
     /// Test tab gap is 2px matching SPACE_2 token.
     #[test]
@@ -402,39 +402,51 @@ mod tests {
         assert_eq!(SPACE_2, 2.0, "Tab gap must be 2px per Figma spec");
     }
 
-    /// Test active tab background matches Figma.
+    /// Test active tab background matches Figma SURFACE_2.
     #[test]
     fn test_active_tab_background() {
-        assert_eq!(BG_ELEVATED, "#252528", "Active tab bg must be #252528");
-    }
-
-    /// Test accent color for active border.
-    #[test]
-    fn test_active_tab_border_color() {
-        assert_eq!(ACCENT_BLUE, "#266FCF", "Active border must be #266FCF");
-    }
-
-    /// Test inactive/hover background.
-    #[test]
-    fn test_hover_background() {
-        assert_eq!(BG_SURFACE, "#1C1C1D", "Hover bg must be #1C1C1D");
-    }
-
-    /// Test close button default color.
-    #[test]
-    fn test_close_button_color() {
+        // SURFACE_2: #2e2f31
+        let expected = iced::Color::from_rgb8(0x2e, 0x2f, 0x31);
         assert_eq!(
-            TEXT_SECONDARY, "#8C8D8F",
-            "Close button default color must be #8C8D8F"
+            editor_tokens::SURFACE_2,
+            expected,
+            "Active tab bg must be #2e2f31"
         );
     }
 
-    /// Test close button hover color.
+    /// Test inactive/hover background matches Figma SURFACE_1.
+    #[test]
+    fn test_hover_background() {
+        // SURFACE_1: #1c1c1d
+        let expected = iced::Color::from_rgb8(0x1c, 0x1c, 0x1d);
+        assert_eq!(
+            editor_tokens::SURFACE_1,
+            expected,
+            "Hover bg must be #1c1c1d"
+        );
+    }
+
+    /// Test close button default color matches editor_tokens.
+    #[test]
+    fn test_close_button_color() {
+        // TEXT_SECONDARY: #98989a
+        let expected = iced::Color::from_rgb8(0x98, 0x98, 0x9a);
+        assert_eq!(
+            editor_tokens::TEXT_SECONDARY,
+            expected,
+            "Close button default color must be #98989a"
+        );
+    }
+
+    /// Test close button hover color matches editor_tokens.
     #[test]
     fn test_close_button_hover_color() {
+        // TEXT_PRIMARY: #fcfcfc
+        let expected = iced::Color::from_rgb8(0xfc, 0xfc, 0xfc);
         assert_eq!(
-            TEXT_PRIMARY, "#FCFCFC",
-            "Close button hover must be #FCFCFC"
+            editor_tokens::TEXT_PRIMARY,
+            expected,
+            "Close button hover must be #fcfcfc"
         );
     }
 
@@ -450,7 +462,7 @@ mod tests {
     /// Test tab height.
     #[test]
     fn test_tab_height() {
-        assert_eq!(TAB_HEIGHT, 32.0, "Tab height must be 32px");
+        assert_eq!(TAB_HEIGHT, 40.0, "Tab height must be 40px per Figma spec");
     }
 
     /// Test EditorTab creation.
