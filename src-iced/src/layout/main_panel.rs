@@ -1,8 +1,8 @@
 use crate::message::AppMessage;
 use crate::theme::tokens::{
-    BG_PRIMARY, BORDER_DEFAULT, CONTENT_HEIGHT, MAIN_PANEL_WIDTH, RADIUS_24,
+    parse_color, BG_PRIMARY, BORDER_DEFAULT, CONTENT_HEIGHT, MAIN_PANEL_WIDTH, RADIUS_24,
 };
-use iced::widget::{Container, column, container};
+use iced::widget::{column, container, Container};
 use iced::{Background, Border, Color, Element, Length, Theme};
 
 /// Main panel container matching Figma spec (5:10352).
@@ -95,15 +95,6 @@ impl MainPanel {
             .height(Length::Fixed(self.footer_height))
             .width(Length::Fill)
     }
-}
-
-/// Parses a hex color string (e.g., "#141415") into an Iced Color.
-fn parse_color(hex: &str) -> Color {
-    let hex = hex.strip_prefix('#').unwrap_or(hex);
-    let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0);
-    let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0);
-    let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0);
-    Color::from_rgb8(r, g, b)
 }
 
 #[cfg(test)]
