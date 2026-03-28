@@ -501,14 +501,7 @@ export function TerminalSettingsPanel(props: TerminalSettingsPanelProps) {
             <kbd class="px-1.5 py-0.5 rounded bg-background text-foreground">Ctrl+C</kbd>
             <span>Interrupt (Send SIGINT)</span>
           </div>
-          <div class="flex items-center gap-2">
-            <kbd class="px-1.5 py-0.5 rounded bg-background text-foreground">Ctrl+↑/↓</kbd>
-            <span>Navigate command history (accessibility)</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <kbd class="px-1.5 py-0.5 rounded bg-background text-foreground">Ctrl+A</kbd>
-            <span>Select all terminal content</span>
-          </div>
+
         </div>
       </div>
 
