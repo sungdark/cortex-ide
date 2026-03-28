@@ -193,8 +193,8 @@ pub const SIDEBAR_CONTAINER_WIDTH: f32 = 40.0;
 /// Sidebar container height (480px from Figma)
 pub const SIDEBAR_CONTAINER_HEIGHT: f32 = 480.0;
 
-/// Header height (56px from Figma)
-pub const HEADER_HEIGHT: f32 = 56.0;
+/// Header height (48px from Figma Node 1182:27531)
+pub const HEADER_HEIGHT: f32 = 48.0;
 
 /// Footer height (42px from Figma)
 pub const FOOTER_HEIGHT: f32 = 42.0;
@@ -202,8 +202,23 @@ pub const FOOTER_HEIGHT: f32 = 42.0;
 /// Sidebar icon size
 pub const ICON_SIZE: f32 = 20.0;
 
-/// Logo container size
-pub const LOGO_SIZE: f32 = 40.0;
+/// Logo container size (32px from Figma Node 1182:27531)
+pub const LOGO_SIZE: f32 = 32.0;
+
+/// Header tab height (32px - different from editor tabs which are 40px)
+pub const HEADER_TAB_HEIGHT: f32 = 32.0;
+
+/// Gap between Vibe/IDE toggle buttons (6px from Figma)
+pub const HEADER_TOGGLE_GAP: f32 = 6.0;
+
+/// DR Badge background color (purple)
+pub const DR_BADGE_BG: &str = "#AE22FF";
+
+/// DR Badge text color (white)
+pub const DR_BADGE_TEXT: &str = "#FFFFFF";
+
+/// DR Badge size (16x16 from Figma)
+pub const DR_BADGE_SIZE: f32 = 16.0;
 
 /// Toggle height
 pub const TOGGLE_HEIGHT: f32 = 32.0;
@@ -391,7 +406,7 @@ mod tests {
             "SIDEBAR_ITEM_SIZE must match Figma"
         );
         assert_eq!(ICON_SIZE, 20.0, "ICON_SIZE must match Figma");
-        assert_eq!(LOGO_SIZE, 40.0, "LOGO_SIZE must match Figma");
+        assert_eq!(LOGO_SIZE, 32.0, "LOGO_SIZE must match Figma");
         assert_eq!(TOGGLE_HEIGHT, 32.0, "TOGGLE_HEIGHT must match Figma");
         assert_eq!(
             TOGGLE_SEGMENT_WIDTH, 46.0,

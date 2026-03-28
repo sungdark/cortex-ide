@@ -4,6 +4,16 @@
 //! Padding: 0px 0px 0px 8px
 //! Width: 1543px (fill within main panel)
 
+pub mod config_button;
+pub mod dr_badge;
+pub mod menu_bar;
+pub mod tab_toggle;
+
+pub use config_button::ConfigButton;
+pub use dr_badge::DRBadge;
+pub use menu_bar::MenuBar;
+pub use tab_toggle::{TabMode, TabToggle};
+
 use crate::theme::tokens::{
     parse_color, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_12, RADIUS_6, SPACE_12, SPACE_16,
     SPACE_20, SPACE_4, SPACE_44, SPACE_8,
@@ -237,11 +247,11 @@ mod tests {
     }
 
     #[test]
-    fn logo_container_is_40x40() {
+    fn logo_container_is_32x32() {
         assert_eq!(
             Header::logo_size(),
-            40.0,
-            "Logo container must be 40x40px from Figma spec"
+            32.0,
+            "Logo container must be 32x32px from Figma spec"
         );
     }
 
