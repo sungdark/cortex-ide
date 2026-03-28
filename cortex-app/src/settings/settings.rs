@@ -342,9 +342,11 @@ mod tests {
         assert!(entry.schema.validate(&SettingsValue::Integer(72)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(7)));
         assert!(!entry.schema.validate(&SettingsValue::Integer(73)));
-        assert!(!entry
-            .schema
-            .validate(&SettingsValue::String("large".to_string())));
+        assert!(
+            !entry
+                .schema
+                .validate(&SettingsValue::String("large".to_string()))
+        );
     }
 
     #[test]
