@@ -21,6 +21,7 @@ use crate::widgets::shared::{EmptyState, FileIcon, FolderIcon};
 use iced::widget::{button, column, container, row, scrollable, svg, text};
 use iced::{Background, Border, Color, Element, Length, Theme};
 use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GitFileStatus {
@@ -178,6 +179,70 @@ impl FileTreeState {
     pub fn collapse_all(&mut self) {
         self.expanded_paths.clear();
     }
+
+    pub fn set_item_hovered(&mut self, item_index: usize, _hovered: bool) {
+        let _path = self.find_path_at_index(item_index);
+    }
+
+    pub fn set_item_selected(&mut self, item_index: usize) {
+        let path = self.find_path_at_index(item_index);
+        self.selected_path = path;
+    }
+
+    pub fn set_item_expanded(&mut self, item_index: usize, expanded: bool) {
+        let path = self.find_path_at_index(item_index);
+        if let Some(path) = path {
+            if expanded {
+                self.expanded_paths.insert(path);
+            } else {
+                self.expanded_paths.remove(&path);
+            }
+        }
+    }
+
+    fn find_path_at_index(&self, target_index: usize) -> Option<String> {
+        if let Some(root) = &self.root {
+            self.find_path_at_index_recursive(root, &mut 0, target_index)
+        } else {
+            None
+        }
+    }
+
+    fn find_path_at_index_recursive(
+        &self,
+        node: &FileNode,
+        current_index: &mut usize,
+        target_index: usize,
+    ) -> Option<String> {
+        if *current_index == target_index {
+            return Some(node.path.clone());
+        }
+        *current_index += 1;
+
+        if self.expanded_paths.contains(&node.path) {
+            for child in &node.children {
+                if let Some(path) =
+                    self.find_path_at_index_recursive(child, current_index, target_index)
+                {
+                    return Some(path);
+                }
+            }
+        }
+        None
+    }
+}
+
+/// Shared file tree state for thread-safe access from API
+pub type SharedFileTreeState = Arc<Mutex<FileTreeState>>;
+
+/// Create a new shared file tree state
+pub fn new_shared_file_tree_state() -> SharedFileTreeState {
+    Arc::new(Mutex::new(FileTreeState::new()))
+}
+
+/// Create a shared file tree state with initial content
+pub fn shared_file_tree_state_with_root(root: FileNode) -> SharedFileTreeState {
+    Arc::new(Mutex::new(FileTreeState::new().with_root(root)))
 }
 
 #[derive(Debug, Clone)]

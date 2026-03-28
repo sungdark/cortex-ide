@@ -3,8 +3,8 @@
 use std::thread;
 use tiny_http::{Method, Request, Response, Server, StatusCode};
 
+use super::handlers::{self, parse_compare_request, parse_test_state_request};
 use super::ServerState;
-use super::handlers::{self, parse_compare_request};
 
 pub struct ApiServer {
     server: Server,
@@ -37,6 +37,18 @@ impl ApiServer {
                 let body = Self::read_body(&mut request);
                 let compare_req = parse_compare_request(&body);
                 handlers::compare_handler(&self.state, compare_req)
+            }
+            (Method::Post, "/test/state") => {
+                let body = Self::read_body(&mut request);
+                match parse_test_state_request(&body) {
+                    Some(test_req) => handlers::test_state_handler(&self.state, test_req),
+                    None => {
+                        let json = br#"{"success":false,"message":"Invalid JSON body"}"#;
+                        Response::from_data(json.to_vec())
+                            .with_status_code(StatusCode(400))
+                            .boxed()
+                    }
+                }
             }
             _ => Response::from_data(b"Not Found".to_vec())
                 .with_status_code(StatusCode(404))

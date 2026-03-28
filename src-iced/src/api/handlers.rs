@@ -25,6 +25,19 @@ pub struct CompareResponse {
     pub match_score: Option<f32>,
 }
 
+#[derive(Deserialize)]
+pub struct TestStateRequest {
+    pub widget: String,
+    pub item_index: usize,
+    pub state: String,
+}
+
+#[derive(Serialize)]
+pub struct TestStateResponse {
+    pub success: bool,
+    pub message: String,
+}
+
 pub fn screenshot_handler(state: &ServerState) -> Response<Box<dyn std::io::Read + Send>> {
     let guard = state.screenshot.lock().unwrap();
 
@@ -83,6 +96,83 @@ pub fn parse_compare_request(body: &[u8]) -> CompareRequest {
     serde_json::from_slice(body).unwrap_or_default()
 }
 
+pub fn test_state_handler(
+    state: &ServerState,
+    test_req: TestStateRequest,
+) -> Response<Box<dyn std::io::Read + Send>> {
+    if test_req.widget != "file-tree" {
+        let response = TestStateResponse {
+            success: false,
+            message: format!(
+                "Unknown widget: {}. Only 'file-tree' is supported.",
+                test_req.widget
+            ),
+        };
+        let json = serde_json::to_vec(&response).unwrap_or_default();
+        return Response::from_data(json)
+            .with_status_code(StatusCode(400))
+            .boxed();
+    }
+
+    let valid_states = [
+        "default",
+        "hover",
+        "selected",
+        "hover-selected",
+        "expanded",
+        "collapsed",
+    ];
+    if !valid_states.contains(&test_req.state.as_str()) {
+        let response = TestStateResponse {
+            success: false,
+            message: format!(
+                "Invalid state: {}. Valid states: default, hover, selected, hover-selected, expanded, collapsed",
+                test_req.state
+            ),
+        };
+        let json = serde_json::to_vec(&response).unwrap_or_default();
+        return Response::from_data(json)
+            .with_status_code(StatusCode(400))
+            .boxed();
+    }
+
+    let mut file_tree = state.file_tree.lock().unwrap();
+
+    match test_req.state.as_str() {
+        "default" => {
+            file_tree.selected_path = None;
+        }
+        "hover" | "hover-selected" => {
+            file_tree.set_item_selected(test_req.item_index);
+        }
+        "selected" => {
+            file_tree.set_item_selected(test_req.item_index);
+        }
+        "expanded" => {
+            file_tree.set_item_expanded(test_req.item_index, true);
+        }
+        "collapsed" => {
+            file_tree.set_item_expanded(test_req.item_index, false);
+        }
+        _ => unreachable!(),
+    }
+
+    let response = TestStateResponse {
+        success: true,
+        message: format!(
+            "Set {}[{}] to {}",
+            test_req.widget, test_req.item_index, test_req.state
+        ),
+    };
+    let json = serde_json::to_vec(&response).unwrap_or_default();
+    let header = Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap();
+    Response::from_data(json).with_header(header).boxed()
+}
+
+pub fn parse_test_state_request(body: &[u8]) -> Option<TestStateRequest> {
+    serde_json::from_slice(body).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,5 +224,43 @@ mod tests {
         let req = parse_compare_request(body);
         assert!(req.node_id.is_none());
         assert!(req.file_url.is_none());
+    }
+
+    #[test]
+    fn test_test_state_request_deserialization() {
+        let json = r#"{"widget":"file-tree","item_index":0,"state":"selected"}"#;
+        let req: TestStateRequest = serde_json::from_str(json).unwrap();
+        assert_eq!(req.widget, "file-tree");
+        assert_eq!(req.item_index, 0);
+        assert_eq!(req.state, "selected");
+    }
+
+    #[test]
+    fn test_parse_test_state_request() {
+        let body = br#"{"widget":"file-tree","item_index":2,"state":"expanded"}"#;
+        let req = parse_test_state_request(body);
+        assert!(req.is_some());
+        let req = req.unwrap();
+        assert_eq!(req.widget, "file-tree");
+        assert_eq!(req.item_index, 2);
+        assert_eq!(req.state, "expanded");
+    }
+
+    #[test]
+    fn test_parse_test_state_request_invalid() {
+        let body = b"invalid json";
+        let req = parse_test_state_request(body);
+        assert!(req.is_none());
+    }
+
+    #[test]
+    fn test_test_state_response_format() {
+        let resp = TestStateResponse {
+            success: true,
+            message: "Set file-tree[0] to selected".to_string(),
+        };
+        let json = serde_json::to_string(&resp).unwrap();
+        assert!(json.contains("\"success\":true"));
+        assert!(json.contains("Set file-tree[0] to selected"));
     }
 }

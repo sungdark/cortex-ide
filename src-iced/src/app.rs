@@ -20,7 +20,7 @@ use crate::widgets::sidebar::SidebarItemKind;
 use crate::widgets::start_screen::{
     StartHeaderMessage, StartScreen, StartScreenMessage, StartWorkspaceMessage,
 };
-use crate::widgets::workspace::{FileNode, FileTreeState};
+use crate::widgets::workspace::{FileNode, FileTreeState, SharedFileTreeState, new_shared_file_tree_state};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, text};
@@ -29,7 +29,7 @@ use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window}
 pub struct CortexApp {
     theme: CortexTheme,
     workspace: Option<String>,
-    file_tree: FileTreeState,
+    file_tree: SharedFileTreeState,
     active_tab: Tab,
     editor_states: Vec<EditorState>,
     debug_state: DebugState,
@@ -96,13 +96,14 @@ impl EditorState {
 impl Default for CortexApp {
     fn default() -> Self {
         let screenshot = new_shared_screenshot();
-        let api_state = ServerState::new(screenshot.clone());
+        let file_tree = new_shared_file_tree_state();
+        let api_state = ServerState::new(screenshot.clone()).with_file_tree(file_tree.clone());
         let _api_server_handle = start_server(api_state, crate::api::API_PORT);
 
         Self {
             theme: CortexTheme::default(),
             workspace: None,
-            file_tree: FileTreeState::new(),
+            file_tree,
             active_tab: Tab::default(),
             editor_states: Vec::new(),
             debug_state: DebugState::default(),
@@ -454,7 +455,7 @@ impl CortexApp {
             SystemMessage::CloseWorkspace => {
                 self.workspace = None;
                 self.editor_states.clear();
-                self.file_tree = FileTreeState::new();
+                *self.file_tree.lock().unwrap() = FileTreeState::new();
             }
             SystemMessage::ShowOpenFolderDialog => {
                 return Task::future(async {
@@ -489,7 +490,7 @@ impl CortexApp {
             SystemMessage::FileSelected(None) => {}
             SystemMessage::FileTreeLoaded(root) => {
                 if let Some(node) = root {
-                    self.file_tree = FileTreeState::new().with_root(node);
+                    *self.file_tree.lock().unwrap() = FileTreeState::new().with_root(node);
                 }
             }
             SystemMessage::FileContentLoaded { path, content } => {
@@ -987,16 +988,22 @@ impl CortexApp {
         use iced::widget::scrollable;
 
         let colors = ThemeColors::from_theme(self.theme.clone());
+        
+        let (root_clone, selected_path) = {
+            let file_tree = self.file_tree.lock().unwrap();
+            (file_tree.root.clone(), file_tree.selected_path.clone())
+        };
 
-        let content = if let Some(root) = &self.file_tree.root {
+        let content = if let Some(root) = root_clone {
             let mut tree = column![].spacing(0);
-            for child in &root.children {
-                let is_selected = self.file_tree.selected_path.as_deref() == Some(&child.path);
+            let children: Vec<_> = root.children.into_iter().collect();
+            for child in children {
+                let is_selected = selected_path.as_deref() == Some(&child.path);
                 tree = tree.push(
                     container(
                         row![
                             text("📄").size(14),
-                            text(&child.name).size(13).color(if is_selected {
+                            text(child.name).size(13).color(if is_selected {
                                 colors.accent
                             } else {
                                 colors.text
