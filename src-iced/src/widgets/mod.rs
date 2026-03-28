@@ -61,7 +61,7 @@ pub use settings::{
     SettingsMessage, SettingsPanel, SettingsPanelState, ThemeDefinition, ThemePreviewColors,
     ThemeSelector, ThemeSelectorMessage, ThemeSelectorState,
 };
-pub use shared::{EmptyState, EmptyStateAction, EmptyStateBuilder};
+pub use shared::{EmptyState, EmptyStateAction, EmptyStateBuilder, FileIcon};
 pub use sidebar::Sidebar;
 pub use sidebar::SidebarContainer;
 pub use start_screen::{
@@ -70,8 +70,8 @@ pub use start_screen::{
     SCREEN_HEIGHT, SCREEN_RADIUS, SCREEN_WIDTH,
 };
 pub use tabs::{
-    FileIcon as EditorFileIcon, TabBar as EditorTabBar, TabBarMessage as EditorTabBarMessage,
-    TabBarState as EditorTabBarState, TabItem,
+    TabBar as EditorTabBar, TabBarMessage as EditorTabBarMessage, TabBarState as EditorTabBarState,
+    TabItem,
 };
 pub use terminal::{
     Key, KeyModifiers, ScrollMessage, ScrollState, ScrollbackBuffer, TerminalCell, TerminalColor,
@@ -85,7 +85,7 @@ pub use welcome::{
 };
 pub use workspace::{
     fuzzy_filter_items, ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState,
-    FileIcon, FileNode, FileTree, FileTreeMessage, FileTreeState, QuickOpen, QuickOpenItem,
-    QuickOpenMessage, QuickOpenState, SplitConstraints, SplitDirection, SplitPaneState, Tab,
-    TabBar, TabBarMessage, TabBarState,
+    FileNode, FileTree, FileTreeMessage, FileTreeState, QuickOpen, QuickOpenItem, QuickOpenMessage,
+    QuickOpenState, SplitConstraints, SplitDirection, SplitPaneState, Tab, TabBar, TabBarMessage,
+    TabBarState,
 };

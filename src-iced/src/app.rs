@@ -982,7 +982,7 @@ fn tab_button(
                 tree = tree.push(
                     container(
                         row![
-                            text(child.icon.glyph()).size(14),
+                            text("📄").size(14),
                             text(&child.name).size(13).color(if is_selected {
                                 colors.accent
                             } else {

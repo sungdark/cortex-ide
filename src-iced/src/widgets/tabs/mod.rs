@@ -14,6 +14,7 @@
 //! - Divider: 1px, #2E2F31 (BORDER_DEFAULT)
 
 use crate::theme::tokens::{self, parse_color, RADIUS_8, SPACE_4, SPACE_8};
+use crate::widgets::shared::FileIcon;
 use iced::widget::{button, container, row, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
@@ -84,75 +85,6 @@ fn inactive_text_color() -> Color {
 /// Divider color (#2E2F31).
 fn divider_color() -> Color {
     parse_color(tokens::BORDER_DEFAULT)
-}
-
-// ============================================================================
-// FILE ICON ENUM
-// ============================================================================
-
-/// File icon types for different file extensions.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum FileIcon {
-    /// React/TypeScript (.tsx, .jsx)
-    React,
-    /// Rust (.rs)
-    Rust,
-    /// TOML (.toml)
-    Toml,
-    /// JSON (.json)
-    Json,
-    /// Markdown (.md)
-    Markdown,
-    /// Python (.py)
-    Python,
-    /// JavaScript (.js, .ts)
-    JavaScript,
-    /// Default/unknown file type
-    #[default]
-    Default,
-    /// AI/chat tab (claude icon)
-    Claude,
-}
-
-impl FileIcon {
-    /// Returns the icon character/emoji for display.
-    pub fn display(&self) -> &'static str {
-        match self {
-            FileIcon::React => "⚛",       // React atom symbol
-            FileIcon::Rust => "🦀",       // Rust crab
-            FileIcon::Toml => "📄",       // Document icon
-            FileIcon::Json => "{ }",      // JSON braces
-            FileIcon::Markdown => "📝",   // Memo
-            FileIcon::Python => "🐍",     // Python snake
-            FileIcon::JavaScript => "JS", // JS text
-            FileIcon::Claude => "✨",     // Sparkles for AI
-            FileIcon::Default => "📄",    // Default document
-        }
-    }
-
-    /// Infers the file icon from a filename extension.
-    pub fn from_filename(filename: &str) -> Self {
-        let lower = filename.to_lowercase();
-        if lower.ends_with(".tsx") || lower.ends_with(".jsx") {
-            FileIcon::React
-        } else if lower.ends_with(".rs") {
-            FileIcon::Rust
-        } else if lower.ends_with(".toml") {
-            FileIcon::Toml
-        } else if lower.ends_with(".json") {
-            FileIcon::Json
-        } else if lower.ends_with(".md") || lower.ends_with(".markdown") {
-            FileIcon::Markdown
-        } else if lower.ends_with(".py") {
-            FileIcon::Python
-        } else if lower.ends_with(".ts") || lower.ends_with(".js") {
-            FileIcon::JavaScript
-        } else if lower.contains("chat") || lower.contains("claude") {
-            FileIcon::Claude
-        } else {
-            FileIcon::Default
-        }
-    }
 }
 
 // ============================================================================
@@ -696,13 +628,17 @@ mod tests {
     #[test]
     fn test_file_icon_javascript() {
         assert_eq!(FileIcon::from_filename("index.js"), FileIcon::JavaScript);
-        assert_eq!(FileIcon::from_filename("utils.ts"), FileIcon::JavaScript);
+    }
+
+    #[test]
+    fn test_file_icon_typescript() {
+        assert_eq!(FileIcon::from_filename("utils.ts"), FileIcon::TypeScript);
     }
 
     #[test]
     fn test_file_icon_default() {
-        assert_eq!(FileIcon::from_filename("README"), FileIcon::Default);
-        assert_eq!(FileIcon::from_filename("unknown.xyz"), FileIcon::Default);
+        assert_eq!(FileIcon::from_filename("README"), FileIcon::Markdown);
+        assert_eq!(FileIcon::from_filename("unknown.xyz"), FileIcon::File);
     }
 
     /// Test TabItem creation.

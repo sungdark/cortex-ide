@@ -5,7 +5,7 @@ pub mod split_pane;
 pub mod tab_bar;
 
 pub use context_menu::{ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState};
-pub use filetree::{FileIcon, FileNode, FileTree, FileTreeMessage, FileTreeState, GitFileStatus};
+pub use filetree::{FileNode, FileTree, FileTreeMessage, FileTreeState, GitFileStatus};
 pub use quick_open::{
     fuzzy_filter_items, QuickOpen, QuickOpenItem, QuickOpenMessage, QuickOpenState,
 };

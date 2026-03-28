@@ -70,6 +70,7 @@ impl FileIcon {
     ///
     /// # Examples
     /// ```
+    /// use cortex_iced::widgets::shared::FileIcon;
     /// assert_eq!(FileIcon::from_filename("main.rs"), FileIcon::Rust);
     /// assert_eq!(FileIcon::from_filename("App.tsx"), FileIcon::React);
     /// assert_eq!(FileIcon::from_filename("component.jsx"), FileIcon::React);
@@ -164,6 +165,37 @@ impl FileIcon {
 
             // Default
             _ => FileIcon::File,
+        }
+    }
+}
+
+impl FileIcon {
+    /// Returns a display string (emoji/text) for the icon.
+    pub fn display(&self) -> &'static str {
+        match self {
+            FileIcon::Folder => "📁",
+            FileIcon::FolderOpen => "📂",
+            FileIcon::File => "📄",
+            FileIcon::Rust => "🦀",
+            FileIcon::TypeScript => "TS",
+            FileIcon::JavaScript => "JS",
+            FileIcon::React => "⚛",
+            FileIcon::Python => "🐍",
+            FileIcon::Json => "{ }",
+            FileIcon::Markdown => "📝",
+            FileIcon::Html => "🌐",
+            FileIcon::Css => "🎨",
+            FileIcon::Go => "🔵",
+            FileIcon::Java => "☕",
+            FileIcon::Docker => "🐳",
+            FileIcon::Yaml => "⚙",
+            FileIcon::Git => "📦",
+            FileIcon::Image => "🖼",
+            FileIcon::Config => "⚙",
+            FileIcon::Document => "📄",
+            FileIcon::Hidden => "🔒",
+            FileIcon::Shell => "💻",
+            FileIcon::Toml => "📄",
         }
     }
 }

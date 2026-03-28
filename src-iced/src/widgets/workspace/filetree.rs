@@ -2,6 +2,7 @@
 
 use crate::theme::tokens::{SPACE_2, SPACE_4};
 use crate::theme::{CortexTheme, ThemeColors};
+use crate::widgets::shared::FileIcon;
 use iced::widget::{column, container, row, scrollable, text};
 use iced::{Element, Length};
 use std::collections::HashSet;
@@ -31,62 +32,6 @@ impl GitFileStatus {
             GitFileStatus::Ignored => "!",
             GitFileStatus::Conflicted => "X",
             GitFileStatus::Unmodified => " ",
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FileIcon {
-    Folder,
-    FolderOpen,
-    File,
-    Rust,
-    TypeScript,
-    JavaScript,
-    Python,
-    Json,
-    Markdown,
-    Image,
-    Config,
-    Git,
-}
-
-impl FileIcon {
-    pub fn from_filename(filename: &str) -> Self {
-        let lower = filename.to_lowercase();
-        if lower.ends_with(".rs") {
-            FileIcon::Rust
-        } else if lower.ends_with(".ts") || lower.ends_with(".tsx") {
-            FileIcon::TypeScript
-        } else if lower.ends_with(".js") || lower.ends_with(".jsx") {
-            FileIcon::JavaScript
-        } else if lower.ends_with(".py") {
-            FileIcon::Python
-        } else if lower.ends_with(".json") {
-            FileIcon::Json
-        } else if lower.ends_with(".md") {
-            FileIcon::Markdown
-        } else if lower.ends_with(".toml") || lower.ends_with(".yaml") || lower.ends_with(".yml") {
-            FileIcon::Config
-        } else {
-            FileIcon::File
-        }
-    }
-
-    pub fn glyph(&self) -> &'static str {
-        match self {
-            FileIcon::Folder => "📁",
-            FileIcon::FolderOpen => "📂",
-            FileIcon::File => "📄",
-            FileIcon::Rust => "🦀",
-            FileIcon::TypeScript => "🔷",
-            FileIcon::JavaScript => "🟨",
-            FileIcon::Python => "🐍",
-            FileIcon::Json => "📋",
-            FileIcon::Markdown => "📝",
-            FileIcon::Image => "🖼️",
-            FileIcon::Config => "⚙️",
-            FileIcon::Git => "🌿",
         }
     }
 }
@@ -274,7 +219,8 @@ impl FileTree {
                 tree = tree.push(
                     container(
                         row![
-                            text(child.icon.glyph()).size(14),
+                            // TODO(Task 13): Replace with SVG icon rendering via IconRegistry
+                            text("📄").size(14),
                             text(&child.name).size(13).color(if is_selected {
                                 colors.accent
                             } else {
