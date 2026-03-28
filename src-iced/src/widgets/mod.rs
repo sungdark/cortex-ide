@@ -13,6 +13,7 @@ pub mod settings;
 pub mod shared;
 pub mod sidebar;
 pub mod start_screen;
+pub mod tabs;
 pub mod terminal;
 pub mod toggle;
 pub mod welcome;
@@ -67,6 +68,10 @@ pub use start_screen::{
     ActionCard, StartFooter, StartFooterMessage, StartHeader, StartHeaderMessage, StartScreen,
     StartScreenMessage, StartSidebar, StartSidebarMessage, StartWorkspace, StartWorkspaceMessage,
     SCREEN_HEIGHT, SCREEN_RADIUS, SCREEN_WIDTH,
+};
+pub use tabs::{
+    FileIcon as EditorFileIcon, TabBar as EditorTabBar, TabBarMessage as EditorTabBarMessage,
+    TabBarState as EditorTabBarState, TabItem,
 };
 pub use terminal::{
     Key, KeyModifiers, ScrollMessage, ScrollState, ScrollbackBuffer, TerminalCell, TerminalColor,
