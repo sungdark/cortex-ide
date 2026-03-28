@@ -1,0 +1,65 @@
+name: Visual Tests
+
+on:
+  pull_request:
+    paths:
+      - 'src-iced/**'
+      - 'tests/visual/**'
+      - '.github/workflows/visual-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src-iced/**'
+      - 'tests/visual/**'
+      - '.github/workflows/visual-tests.yml'
+
+jobs:
+  visual-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.85'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers
+
+      - name: Cache Cargo artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Build project
+        run: cargo build --release
+
+      - name: Run visual tests
+        env:
+          WGPU_BACKEND: gl
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+        run: ./tests/visual/run_all_tests.sh
+
+      - name: Upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-test-failures
+          path: |
+            .sisyphus/evidence/*.png
+            .sisyphus/evidence/*.log
+            .sisyphus/evidence/*.xml
+          retention-days: 7
