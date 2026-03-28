@@ -20,7 +20,7 @@ use crate::widgets::shared::icon_registry::IconRegistry;
 use crate::widgets::shared::{EmptyState, FileIcon, FolderIcon};
 use crate::widgets::workspace::{SCROLLBAR_OPACITY, SCROLLBAR_WIDTH};
 use iced::widget::scrollable;
-use iced::widget::scrollable::{Rail, Scroller, Style, AutoScroll, Status};
+use iced::widget::scrollable::{AutoScroll, Rail, Scroller, Status, Style};
 use iced::widget::{button, column, container, row, svg, text};
 use iced::Shadow;
 use iced::{Background, Border, Color, Element, Length, Theme};
@@ -267,7 +267,7 @@ const FILE_TREE_ITEM_ICON_SIZE: f32 = 16.0;
 ///
 /// Matches Figma specs (node-id=903-16033):
 /// - Default: transparent bg, #E9E9EA text
-/// - Hover: #2E2F31 bg, #E9E9EA text, 4px radius
+/// - Hover: #2E2F31 bg, 4px radius (text preserves selected accent if applicable)
 /// - Selected: transparent bg, #B2FF22 text
 fn file_tree_item_style(
     theme: CortexTheme,
@@ -276,6 +276,9 @@ fn file_tree_item_style(
     move |_theme: &Theme, status: button::Status| {
         let colors = ThemeColors::from_theme(theme);
         let (bg, text_color) = match status {
+            button::Status::Hovered | button::Status::Pressed if is_selected => {
+                (colors.border, colors.accent)
+            }
             button::Status::Hovered | button::Status::Pressed => (colors.border, colors.text),
             _ if is_selected => (Color::TRANSPARENT, colors.accent),
             _ => (Color::TRANSPARENT, colors.text),
@@ -390,11 +393,11 @@ impl FileTree {
                 },
                 gap: None,
                 auto_scroll: AutoScroll {
-                        background: Background::Color(Color::TRANSPARENT),
-                        border: Border::default(),
-                        shadow: Shadow::default(),
-                        icon: Color::TRANSPARENT,
-                    },
+                    background: Background::Color(Color::TRANSPARENT),
+                    border: Border::default(),
+                    shadow: Shadow::default(),
+                    icon: Color::TRANSPARENT,
+                },
             });
 
         container(styled_scrollable)
@@ -402,6 +405,31 @@ impl FileTree {
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
+    }
+
+    /// Creates a chevron button for folder expand/collapse.
+    ///
+    /// - Hit area: 20x20px (ICON_SIZE)
+    /// - Uses rotation: 90° when expanded, 0° when collapsed
+    /// - On click: emits ToggleExpand message
+    fn view_chevron_button<'a>(
+        &'a self,
+        path: String,
+        is_expanded: bool,
+        icon_color: Color,
+    ) -> Element<'a, FileTreeMessage> {
+        // Use rotated chevron: chevron-right rotated 90° when expanded
+        let chevron_handle = IconRegistry::themed_chevron_with_rotation(icon_color, is_expanded);
+
+        button(
+            svg(chevron_handle)
+                .width(Length::Fixed(ICON_SIZE))
+                .height(Length::Fixed(ICON_SIZE)),
+        )
+        .on_press(FileTreeMessage::ToggleExpand(path))
+        .padding(0)
+        .style(chevron_button_style)
+        .into()
     }
 
     fn view_node<'a>(&'a self, node: &'a FileNode, depth: usize) -> Element<'a, FileTreeMessage> {
@@ -413,28 +441,7 @@ impl FileTree {
         let icon_color = colors.text_muted;
 
         let chevron: Element<'a, FileTreeMessage> = if node.is_dir {
-            let chevron_name = if is_expanded {
-                "chevron-down"
-            } else {
-                "chevron-right"
-            };
-
-            let chevron_handle = IconRegistry::themed_ui_icon(chevron_name, icon_color)
-                .unwrap_or_else(|| {
-                    IconRegistry::get_ui_icon_handle(chevron_name)
-                        .expect("chevron icon must exist")
-                        .clone()
-                });
-
-            button(
-                svg(chevron_handle)
-                    .width(Length::Fixed(ICON_SIZE))
-                    .height(Length::Fixed(ICON_SIZE)),
-            )
-            .on_press(FileTreeMessage::ToggleExpand(node.path.clone()))
-            .padding(0)
-            .style(chevron_button_style)
-            .into()
+            self.view_chevron_button(node.path.clone(), is_expanded, icon_color)
         } else {
             container(text(""))
                 .width(Length::Fixed(ICON_SIZE))
@@ -453,13 +460,39 @@ impl FileTree {
             IconRegistry::get_file_icon_handle(node.icon)
         };
 
-        let colors = ThemeColors::from_theme(self.theme);
         let text_color = if is_selected {
             colors.accent
         } else {
             colors.text
         };
 
+        // Status dot: colored circle based on git status
+        let status_dot: Element<'a, FileTreeMessage> = if let Some(git_status) = &node.git_status {
+            let dot_color = match git_status {
+                GitFileStatus::Modified => colors.warning,
+                GitFileStatus::Added => colors.success,
+                GitFileStatus::Deleted => colors.error,
+                GitFileStatus::Untracked => colors.text_muted,
+                GitFileStatus::Renamed => colors.warning,
+                GitFileStatus::Copied => colors.success,
+                GitFileStatus::Ignored => colors.text_muted,
+                GitFileStatus::Conflicted => colors.error,
+                GitFileStatus::Unmodified => colors.text_muted,
+            };
+            container(text("●").size(8.0).color(dot_color))
+                .width(Length::Fixed(8.0))
+                .height(Length::Fixed(8.0))
+                .align_x(iced::Alignment::Center)
+                .align_y(iced::Alignment::Center)
+                .into()
+        } else {
+            container(text(""))
+                .width(Length::Fixed(8.0))
+                .height(Length::Fixed(8.0))
+                .into()
+        };
+
+        // Row layout: [chevron] [icon] [filename] [status_dot]
         let item = button(
             row![
                 chevron,
@@ -470,6 +503,7 @@ impl FileTree {
                     .size(FONT_SIZE_BODY)
                     .font(iced::Font::with_name(FONT_FAMILY))
                     .color(text_color),
+                status_dot,
             ]
             .spacing(SPACE_4)
             .align_y(iced::Alignment::Center),
@@ -483,11 +517,7 @@ impl FileTree {
             left: indent,
         })
         .style(file_tree_item_style(self.theme, is_selected))
-        .on_press(if node.is_dir {
-            FileTreeMessage::ToggleExpand(node.path.clone())
-        } else {
-            FileTreeMessage::SelectFile(node.path.clone())
-        });
+        .on_press(FileTreeMessage::SelectFile(node.path.clone()));
 
         let mut content = column![].spacing(0);
         content = content.push(item);

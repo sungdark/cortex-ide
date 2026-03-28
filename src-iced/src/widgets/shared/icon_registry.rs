@@ -479,6 +479,34 @@ impl IconRegistry {
         let themed = content.replace("currentColor", &hex);
         Some(Handle::from_memory(themed.into_bytes()))
     }
+    /// Create a theme-aware, optionally rotated chevron SVG handle.
+    ///
+    /// Uses the chevron-right icon and rotates it 90° when expanded.
+    /// Replaces `currentColor` with the provided color.
+    ///
+    /// # Arguments
+    /// * `color` - The color to apply to the chevron
+    /// * `is_expanded` - If true, rotates 90° (pointing down); if false, no rotation (pointing right)
+    ///
+    /// # Returns
+    /// A new SVG handle with color and optional rotation applied.
+    pub fn themed_chevron_with_rotation(color: Color, is_expanded: bool) -> Handle {
+        let hex = color_to_hex(color);
+        let themed = CHEVRON_RIGHT_CONTENT.replace("currentColor", &hex);
+
+        // Apply rotation if expanded (90° around center point 12,12)
+        let final_svg = if is_expanded {
+            // Add rotation transform to the polyline element
+            themed.replace(
+                "<polyline points=",
+                "<polyline transform=\"rotate(90 12 12)\" points=",
+            )
+        } else {
+            themed
+        };
+
+        Handle::from_memory(final_svg.into_bytes())
+    }
 
     /// Create a theme-aware SVG handle for the folder outline icon.
     ///
