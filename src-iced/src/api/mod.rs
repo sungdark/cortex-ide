@@ -10,15 +10,27 @@ pub use handlers::{
 };
 pub use server::{start_server, ApiServer};
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use crate::screenshot::SharedScreenshot;
 use crate::widgets::workspace::{new_shared_file_tree_state, SharedFileTreeState};
 
 pub const API_PORT: u16 = 9876;
 
+/// Shared boolean flag for cross-thread state signaling
+pub type SharedFlag = Arc<AtomicBool>;
+
+/// Create a new shared flag (default: false)
+pub fn new_shared_flag() -> SharedFlag {
+    Arc::new(AtomicBool::new(false))
+}
+
 #[derive(Clone)]
 pub struct ServerState {
     pub screenshot: SharedScreenshot,
     pub file_tree: SharedFileTreeState,
+    /// Flag to signal that mock workspace is loaded for visual testing
+    pub mock_workspace_loaded: SharedFlag,
 }
 
 impl ServerState {
@@ -26,11 +38,17 @@ impl ServerState {
         Self {
             screenshot,
             file_tree: new_shared_file_tree_state(),
+            mock_workspace_loaded: new_shared_flag(),
         }
     }
 
     pub fn with_file_tree(mut self, file_tree: SharedFileTreeState) -> Self {
         self.file_tree = file_tree;
+        self
+    }
+
+    pub fn with_mock_flag(mut self, flag: SharedFlag) -> Self {
+        self.mock_workspace_loaded = flag;
         self
     }
 }

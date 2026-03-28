@@ -6,6 +6,8 @@ use tiny_http::{Header, Response, StatusCode};
 use super::layout_constants;
 use super::ServerState;
 use crate::screenshot::encode_region;
+use crate::widgets::workspace::{FileNode, FileTreeState};
+use std::sync::atomic::Ordering;
 
 #[derive(Serialize)]
 pub struct ScreenshotResponse {
@@ -98,6 +100,29 @@ pub fn parse_compare_request(body: &[u8]) -> CompareRequest {
     serde_json::from_slice(body).unwrap_or_default()
 }
 
+/// Create mock file tree data for visual testing
+fn create_mock_file_tree() -> FileNode {
+    FileNode::dir("src", "/src")
+        .with_children(vec![
+            FileNode::dir("components", "/src/components")
+                .with_children(vec![
+                    FileNode::file("Button.tsx", "/src/components/Button.tsx"),
+                    FileNode::file("Input.tsx", "/src/components/Input.tsx"),
+                ]),
+            FileNode::file("App.tsx", "/src/App.tsx"),
+            FileNode::file("index.tsx", "/src/index.tsx"),
+        ])
+}
+
+/// Ensure file tree has mock data for testing
+fn ensure_mock_data(file_tree: &mut FileTreeState, mock_flag: &std::sync::atomic::AtomicBool) {
+    if file_tree.root.is_none() {
+        let mock_root = create_mock_file_tree();
+        *file_tree = FileTreeState::new().with_root(mock_root);
+        mock_flag.store(true, Ordering::SeqCst);
+    }
+}
+
 pub fn test_state_handler(
     state: &ServerState,
     test_req: TestStateRequest,
@@ -139,6 +164,7 @@ pub fn test_state_handler(
     }
 
     let mut file_tree = state.file_tree.lock().unwrap();
+    ensure_mock_data(&mut file_tree, &state.mock_workspace_loaded);
 
     match test_req.state.as_str() {
         "default" => {
