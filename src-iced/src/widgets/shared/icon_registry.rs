@@ -424,8 +424,31 @@ impl IconRegistry {
     /// Get a cached SVG handle for a file icon.
     ///
     /// Returns the default document icon for unknown file types.
-    pub fn get_file_icon_handle(_icon: FileIcon) -> &'static Handle {
-        &DOCUMENT_HANDLE
+    pub fn get_file_icon_handle(icon: FileIcon) -> &'static Handle {
+        match icon {
+            FileIcon::Folder | FileIcon::FolderOpen => &FOLDER_BASE_HANDLE,
+            FileIcon::File => &DOCUMENT_HANDLE,
+            FileIcon::Rust => &RUST_HANDLE,
+            FileIcon::TypeScript => &TYPESCRIPT_HANDLE,
+            FileIcon::JavaScript => &JAVASCRIPT_HANDLE,
+            FileIcon::React => &REACT_HANDLE,
+            FileIcon::Python => &PYTHON_HANDLE,
+            FileIcon::Json => &JSON_HANDLE,
+            FileIcon::Markdown => &MARKDOWN_HANDLE,
+            FileIcon::Html => &HTML_HANDLE,
+            FileIcon::Css => &CSS_HANDLE,
+            FileIcon::Go => &GO_HANDLE,
+            FileIcon::Java => &JAVA_HANDLE,
+            FileIcon::Docker => &DOCKER_HANDLE,
+            FileIcon::Yaml => &CONFIG_HANDLE,
+            FileIcon::Git => &GIT_HANDLE,
+            FileIcon::Image => &IMAGE_HANDLE,
+            FileIcon::Config => &CONFIG_HANDLE,
+            FileIcon::Document => &DOCUMENT_HANDLE,
+            FileIcon::Hidden => &LOCK_HANDLE,
+            FileIcon::Shell => &SHELL_HANDLE,
+            FileIcon::Toml => &CONFIG_HANDLE,
+        }
     }
 
     /// Get a cached SVG handle for a folder icon.

@@ -17,6 +17,7 @@ use crate::widgets::shared::{IconRegistry, IconSize, IconRadius, ButtonStyleFn, 
 // Re-export for message wrapping
 pub use super::filetree::FileTreeMessage;
 
+
 // ============================================================================
 // DESIGN TOKENS - Panel Dimensions
 // ============================================================================
@@ -290,20 +291,45 @@ impl FileExplorerPanel {
     /// - Layout: vertical column, header at top, scrollable area below
     pub fn view(&self) -> Element<'_, FileExplorerMessage> {
         let colors = ThemeColors::from_theme(self.theme);
-
-        // Header with project name and action buttons
         let header = self.view_header();
 
-        // Tree placeholder - will be scrollable file tree
-        let tree_placeholder = text("Files will appear here")
-            .size(FONT_SIZE_CAPTION)
-            .color(colors.text_muted);
+        // Get file tree data - clone everything needed
+        let children: Vec<_> = {
+            let tree_state = self.file_tree.lock().unwrap();
+            match &tree_state.root {
+                Some(root) => root.children.iter().map(|c| (c.name.clone(), c.is_dir)).collect(),
+                None => vec![]
+            }
+        };
+        
+        let tree_content: Element<'_, FileExplorerMessage> = if !children.is_empty() {
+            let mut col = column![].spacing(2);
+            for (name, is_dir) in children {
+                let icon_handle = if is_dir {
+                    IconRegistry::get_folder_icon_handle(crate::widgets::shared::FolderIcon::from_foldername(&name)).clone()
+                } else {
+                    IconRegistry::get_file_icon_handle(crate::widgets::shared::FileIcon::from_filename(&name)).clone()
+                };
+                
+                let text_color = colors.text;
+                col = col.push(
+                    row![
+                        svg(icon_handle).width(Length::Fixed(16.0)).height(Length::Fixed(16.0)),
+                        text(name).color(text_color),
+                    ]
+                    .spacing(4)
+                    .align_y(iced::Alignment::Center)
+                );
+            }
+            col.into()
+        } else {
+            text("Open a folder to see files")
+                .size(FONT_SIZE_CAPTION)
+                .color(colors.text_muted)
+                .into()
+        };
 
-        let content = column![header, tree_placeholder]
-            .spacing(SPACE_8)
-            .padding(SPACE_8);
-
-        container(content)
+        container(column![header, tree_content].spacing(SPACE_8).padding(SPACE_8))
             .width(Length::Fixed(PANEL_WIDTH))
             .height(Length::Fill)
             .style(move |_| panel_container_style(colors))
