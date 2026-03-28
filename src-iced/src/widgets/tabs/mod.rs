@@ -13,9 +13,10 @@
 //! - Right section: "Edit in AI" button + more menu icon
 //! - Divider: 1px, #2E2F31 (BORDER_DEFAULT)
 
-use crate::theme::tokens::{self, RADIUS_8, SPACE_4, SPACE_8, parse_color};
+use crate::theme::tokens::{self, parse_color, RADIUS_8, SPACE_4, SPACE_8};
+use crate::widgets::shared::icon_registry::IconRegistry;
 use crate::widgets::shared::FileIcon;
-use iced::widget::{Space, button, container, row, text};
+use iced::widget::{button, container, row, svg, text, Space};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 // ============================================================================
@@ -379,8 +380,10 @@ impl TabBar {
             inactive_text_color()
         };
 
-        // Icon
-        let icon = text(tab.icon_type.display()).size(12.0).color(text_color);
+        let icon_handle = IconRegistry::get_file_icon_handle(tab.icon_type);
+        let icon = svg(icon_handle.clone())
+            .width(Length::Fixed(ICON_SIZE))
+            .height(Length::Fixed(ICON_SIZE));
 
         // Filename
         let filename = text(&tab.file_name).size(TAB_FONT_SIZE).color(text_color);
