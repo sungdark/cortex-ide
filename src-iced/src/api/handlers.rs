@@ -3,7 +3,9 @@
 use serde::{Deserialize, Serialize};
 use tiny_http::{Header, Response, StatusCode};
 
+use super::layout_constants;
 use super::ServerState;
+use crate::screenshot::encode_region;
 
 #[derive(Serialize)]
 pub struct ScreenshotResponse {
@@ -171,6 +173,61 @@ pub fn test_state_handler(
 
 pub fn parse_test_state_request(body: &[u8]) -> Option<TestStateRequest> {
     serde_json::from_slice(body).ok()
+}
+
+pub fn screenshot_component_handler(
+    state: &ServerState,
+    widget: &str,
+    index: usize,
+) -> Response<Box<dyn std::io::Read + Send>> {
+    // Calculate bounds based on widget type
+    let (x, y, w, h) = match widget {
+        "filetree-item" => layout_constants::filetree_item_bounds(index),
+        _ => {
+            let response = TestStateResponse {
+                success: false,
+                message: format!("Unknown widget: {}. Supported: filetree-item", widget),
+            };
+            let json = serde_json::to_vec(&response).unwrap_or_default();
+            return Response::from_data(json)
+                .with_status_code(StatusCode(400))
+                .boxed();
+        }
+    };
+
+    // Get full screenshot
+    let screenshot = state.screenshot.lock().unwrap();
+    let sc = match screenshot.as_ref() {
+        Some(s) => s,
+        None => {
+            let response = TestStateResponse {
+                success: false,
+                message: "No screenshot available. Capture one first.".to_string(),
+            };
+            let json = serde_json::to_vec(&response).unwrap_or_default();
+            return Response::from_data(json)
+                .with_status_code(StatusCode(404))
+                .boxed();
+        }
+    };
+
+    // Crop using encode_region()
+    match encode_region(sc.width, sc.height, &sc.rgba, x, y, w, h) {
+        Ok(cropped_png) => {
+            let header = Header::from_bytes(&b"Content-Type"[..], &b"image/png"[..]).unwrap();
+            Response::from_data(cropped_png).with_header(header).boxed()
+        }
+        Err(e) => {
+            let response = TestStateResponse {
+                success: false,
+                message: format!("Crop failed: {}", e),
+            };
+            let json = serde_json::to_vec(&response).unwrap_or_default();
+            Response::from_data(json)
+                .with_status_code(StatusCode(500))
+                .boxed()
+        }
+    }
 }
 
 #[cfg(test)]

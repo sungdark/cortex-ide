@@ -3,7 +3,9 @@
 use std::thread;
 use tiny_http::{Method, Request, Response, Server, StatusCode};
 
-use super::handlers::{self, parse_compare_request, parse_test_state_request};
+use super::handlers::{
+    self, parse_compare_request, parse_test_state_request, screenshot_component_handler,
+};
 use super::ServerState;
 
 pub struct ApiServer {
@@ -50,6 +52,14 @@ impl ApiServer {
                     }
                 }
             }
+            (Method::Get, path) if path.starts_with("/screenshot/component") => {
+                let url = request.url().to_string();
+                let widget = Self::parse_query_param(&url, "widget").unwrap_or_default();
+                let index: usize = Self::parse_query_param(&url, "index")
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(0);
+                screenshot_component_handler(&self.state, &widget, index)
+            }
             _ => Response::from_data(b"Not Found".to_vec())
                 .with_status_code(StatusCode(404))
                 .boxed(),
@@ -67,6 +77,17 @@ impl ApiServer {
         let mut body = Vec::with_capacity(body_length);
         request.as_reader().read_to_end(&mut body).ok();
         body
+    }
+
+    fn parse_query_param(url: &str, param: &str) -> Option<String> {
+        url.split('?').nth(1)?.split('&').find_map(|kv| {
+            let mut parts = kv.split('=');
+            if parts.next()? == param {
+                Some(parts.next()?.to_string())
+            } else {
+                None
+            }
+        })
     }
 
     pub fn port(&self) -> u16 {

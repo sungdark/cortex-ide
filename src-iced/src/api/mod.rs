@@ -1,10 +1,12 @@
 //! HTTP API server for screenshot capture and comparison
 
 mod handlers;
+pub mod layout_constants;
 mod server;
 
 pub use handlers::{
-    compare_handler, parse_test_state_request, screenshot_handler, test_state_handler,
+    compare_handler, parse_test_state_request, screenshot_component_handler, screenshot_handler,
+    test_state_handler,
 };
 pub use server::{start_server, ApiServer};
 

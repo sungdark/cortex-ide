@@ -98,10 +98,16 @@ log ""
 # Brief pause to let UI update
 sleep 0.5
 
-# Step 2: Capture screenshot
-log "Step 2: Capturing screenshot..."
+# Step 2: Capture component screenshot (cropped to widget bounds)
+# Parse widget type and index from state_json
+WIDGET=$(echo "$STATE_JSON" | jq -r '.widget // "filetree-item"' | sed 's/file-tree/filetree-item/')
+ITEM_INDEX=$(echo "$STATE_JSON" | jq -r '.item_index // 0')
+
+log "Step 2: Capturing component screenshot..."
+log "  Widget: ${WIDGET}"
+log "  Index: ${ITEM_INDEX}"
 HTTP_CODE=$(curl -s -w "%{http_code}" -o "$TEMP_SCREENSHOT" \
-    "${BASE_URL}/screenshot")
+    "${BASE_URL}/screenshot/component?widget=${WIDGET}&index=${ITEM_INDEX}")
 
 if [ "$HTTP_CODE" != "200" ]; then
     log "ERROR: Screenshot capture failed with HTTP $HTTP_CODE"

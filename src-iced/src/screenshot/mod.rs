@@ -7,7 +7,7 @@ mod capture;
 
 use std::sync::{Arc, Mutex};
 
-pub use capture::encode_png;
+pub use capture::{encode_png, encode_region};
 
 /// Raw screenshot data captured from Iced window
 #[derive(Debug, Clone)]
