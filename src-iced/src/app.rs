@@ -1,7 +1,6 @@
 use std::thread;
 
-use crate::api::{ServerState, start_server, new_shared_flag, SharedFlag};
-use std::sync::atomic::Ordering;
+use crate::api::{ServerState, start_server};
 use crate::dialog::{pick_file, pick_folder};
 use crate::message::{
     AccessibilityMessage, AppMessage, ChatAction, DebugAction, EditorMessage, ExtensionsAction,
@@ -28,7 +27,6 @@ use iced::widget::{button, column, container, row, svg, text};
 use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
 
 pub struct CortexApp {
-    mock_workspace_loaded: SharedFlag,
     theme: CortexTheme,
     workspace: Option<String>,
     file_tree: SharedFileTreeState,
@@ -99,17 +97,14 @@ impl EditorState {
 impl Default for CortexApp {
     fn default() -> Self {
         let screenshot = new_shared_screenshot();
-        let mock_workspace_loaded = new_shared_flag();
         let file_tree = new_shared_file_tree_state();
         let file_explorer_panel = FileExplorerPanel::new()
             .with_shared_tree(file_tree.clone());
         let api_state = ServerState::new(screenshot.clone())
-            .with_file_tree(file_tree.clone())
-            .with_mock_flag(mock_workspace_loaded.clone());
+            .with_file_tree(file_tree.clone());
         let _api_server_handle = start_server(api_state, crate::api::API_PORT);
 
         Self {
-            mock_workspace_loaded,
             theme: CortexTheme::default(),
             workspace: None,
             file_tree,
@@ -939,7 +934,7 @@ impl CortexApp {
     }
 
     pub fn view(&self) -> Element<'_, AppMessage> {
-        if self.workspace.is_none() && !self.mock_workspace_loaded.load(Ordering::SeqCst) {
+        if self.workspace.is_none() {
             let start_screen = self.start_screen.view().map(AppMessage::StartScreen);
 
             if let Some(dialog) = &self.clone_dialog {

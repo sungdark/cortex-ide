@@ -379,6 +379,22 @@ static CIRCLE_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
     )
 });
 
+static PLUS_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
+    Handle::from_memory(
+        include_str!("../../../assets/icons/footer/plus.svg")
+            .as_bytes()
+            .to_vec(),
+    )
+});
+
+static REFRESH_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
+    Handle::from_memory(
+        include_str!("../../../assets/icons/ui/refresh.svg")
+            .as_bytes()
+            .to_vec(),
+    )
+});
+
 static CHEVRON_RIGHT_CONTENT: &str = include_str!("../../../assets/icons/ui/chevron-right.svg");
 static CHEVRON_DOWN_CONTENT: &str = include_str!("../../../assets/icons/ui/chevron-down.svg");
 static CIRCLE_CONTENT: &str = include_str!("../../../assets/icons/ui/circle.svg");
@@ -459,6 +475,22 @@ impl IconRegistry {
     /// Get all available UI icon names.
     pub const fn ui_icon_names() -> &'static [&'static str] {
         &["chevron-right", "chevron-down", "circle"]
+    }
+
+    /// Get a cached SVG handle for header action icons.
+    ///
+    /// # Supported Names
+    ///
+    /// - `"plus"` - Plus icon for new file/folder actions
+    /// - `"refresh"` - Refresh icon for reload actions
+    ///
+    /// Returns `None` for unknown icon names.
+    pub fn get_header_icon_handle(name: &str) -> Option<&'static Handle> {
+        match name {
+            "plus" => Some(&PLUS_HANDLE),
+            "refresh" => Some(&REFRESH_HANDLE),
+            _ => None,
+        }
     }
 
     /// Create a theme-aware SVG handle for a UI icon.

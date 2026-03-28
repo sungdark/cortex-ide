@@ -3,7 +3,6 @@
 //! Design reference: Figma node 1060:33330
 //! Panel dimensions: 320x804px (desktop sidebar width)
 
-use std::sync::LazyLock;
 
 use crate::theme::tokens::{FONT_SIZE_BODY, FONT_SIZE_CAPTION, INNER_ICON_SIZE, SPACE_4, SPACE_8};
 use crate::theme::{CortexTheme, ThemeColors};
@@ -35,34 +34,6 @@ pub const SCROLLBAR_WIDTH: f32 = 5.0;
 pub const SCROLLBAR_OPACITY: f32 = 0.12;
 
 // ============================================================================
-// HEADER ACTION ICONS
-// ============================================================================
-
-/// SVG content for the new file icon.
-const NEW_FILE_ICON_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.17 11.47V4.54c0-.55 0-.98.03-1.34.03-.36.1-.67.26-.97a2.67 2.67 0 0 1 1.1-1.1c.3-.15.6-.23.96-.26.36-.03.8-.03 1.34-.03h2.13c.47 0 .78 0 1.08.07.3.07.58.18.83.35.36.24.65.57.98.9l2.13 2.13c.33.33.66.62.9.98.17.25.28.53.35.83.07.3.07.61.07 1.08v4.23c0 .55 0 .98-.03 1.34-.03.36-.1.67-.26.97a2.67 2.67 0 0 1-1.1 1.1c-.3.15-.6.23-.96.26-.36.03-.8.03-1.34.03H4.57c-.55 0-.98 0-1.34-.03-.36-.03-.67-.1-.97-.26a2.67 2.67 0 0 1-1.1-1.1c-.15-.3-.23-.6-.26-.96-.03-.36-.03-.8-.03-1.34zm1.33-6.93v6.93c0 .57 0 .9.03 1.15.02.24.07.38.13.49.09.18.23.32.41.41.11.06.25.1.49.13.25.02.58.03 1.15.03h4.26c.57 0 .9-.01 1.15-.03.24-.03.38-.07.49-.13a.93.93 0 0 0 .41-.41c.06-.11.1-.25.13-.49.02-.25.03-.58.03-1.15V7.66h-2.4c-.22 0-.41 0-.58-.02a1.4 1.4 0 0 1-.6-.19 1.37 1.37 0 0 1-.53-.54 1.4 1.4 0 0 1-.2-.6c-.01-.16-.02-.35-.02-.57V3.67H4.87c-.57 0-.9 0-1.15.03-.24.02-.38.07-.49.13a.93.93 0 0 0-.41.41c-.06.11-.1.25-.13.49-.02.25-.03.58-.03 1.15zM8.6 3.87v2.4c0 .17 0 .27.01.34a.28.28 0 0 0 .03.09c0 .01.01.02.04.04a.2.2 0 0 0 .1.03c.06.01.16.01.33.01h2.4c-.02-.14-.04-.28-.08-.42-.06-.2-.15-.37-.3-.51l-2-2a.95.95 0 0 0-.52-.3 2.33 2.33 0 0 0-.4-.08h.4v2.3z" fill="currentColor"/></svg>"#;
-
-/// SVG content for the new folder icon.
-const NEW_FOLDER_ICON_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 4.5v8a1.5 1.5 0 001.5 1.5h11a1.5 1.5 0 001.5-1.5v-6a1.5 1.5 0 00-1.5-1.5H7.5l-1.5-2h-4A1.5 1.5 0 001 4.5z" fill="currentColor"/></svg>"#;
-
-/// SVG content for the refresh icon.
-const REFRESH_ICON_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.65 2.35A8 8 0 1 0 15.94 7H8v2h7.94A8 8 0 0 1 .59 5.59 8 8 0 0 1 13.65 2.35z" fill="currentColor" transform="rotate(90 8 8)"/><path d="M8 1l2 2-2 2V1z" fill="currentColor"/><path d="M14 8l-2 2 2 2V8z" fill="currentColor"/></svg>"#;
-
-/// Lazy-loaded SVG handle for new file icon.
-static NEW_FILE_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
-    Handle::from_memory(NEW_FILE_ICON_SVG.as_bytes().to_vec())
-});
-
-/// Lazy-loaded SVG handle for new folder icon.
-static NEW_FOLDER_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
-    Handle::from_memory(NEW_FOLDER_ICON_SVG.as_bytes().to_vec())
-});
-
-/// Lazy-loaded SVG handle for refresh icon.
-static REFRESH_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
-    Handle::from_memory(REFRESH_ICON_SVG.as_bytes().to_vec())
-});
-
-// ============================================================================
 // HEADER ACTIONS
 // ============================================================================
 
@@ -86,13 +57,14 @@ pub enum HeaderButton {
 /// Get the SVG handle for a header button icon.
 fn header_button_icon(button: HeaderButton) -> &'static Handle {
     match button {
-        HeaderButton::NewFile => &NEW_FILE_HANDLE,
-        HeaderButton::NewFolder => &NEW_FOLDER_HANDLE,
+        HeaderButton::NewFile | HeaderButton::NewFolder => IconRegistry::get_header_icon_handle("plus")
+            .expect("plus icon must exist"),
         HeaderButton::Collapse => IconRegistry::get_ui_icon_handle("chevron-down")
             .expect("chevron-down icon must exist"),
         HeaderButton::Expand => IconRegistry::get_ui_icon_handle("chevron-right")
             .expect("chevron-right icon must exist"),
-        HeaderButton::Refresh => &REFRESH_HANDLE,
+        HeaderButton::Refresh => IconRegistry::get_header_icon_handle("refresh")
+            .expect("refresh icon must exist"),
     }
 }
 
