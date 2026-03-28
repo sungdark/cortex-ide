@@ -1,12 +1,15 @@
 //! Shared widgets and UI primitives.
 //!
 //! This module contains reusable UI components that follow the
-//! design tokens from Figma specs.
+//! design tokens from Figma specs, including icon systems and empty states.
 
 pub mod badge;
 pub mod button;
 pub mod container;
 pub mod empty_state;
+pub mod file_icon;
+pub mod folder_icon;
+pub mod icon_registry;
 pub mod input;
 pub mod interactable;
 pub mod text;
@@ -21,6 +24,9 @@ pub use container::{
     panel_with_header, scrollable_panel, surface_container_style,
 };
 pub use empty_state::{EmptyState, EmptyStateAction, EmptyStateBuilder};
+pub use file_icon::FileIcon;
+pub use folder_icon::FolderIcon;
+pub use icon_registry::IconRegistry;
 pub use input::{styled_input_style, styled_text_input};
 pub use interactable::{Interactable, InteractionState};
 pub use text::{
