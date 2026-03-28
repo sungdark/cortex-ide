@@ -848,10 +848,10 @@ impl CortexApp {
         let toks = tokens::tokens();
         let bg_hex = toks.colors.background;
 
-        let titlebar = self.view_titlebar(&toks);
-        let sidebar = self.view_sidebar(&toks);
+        let titlebar = self.start_screen.header.view().map(|m| AppMessage::StartScreen(StartScreenMessage::Header(m)));
+        let sidebar = self.view_workspace_sidebar(&toks);
         let main_content = self.view_main_content(&toks);
-        let statusbar = self.view_statusbar(&toks);
+        let statusbar = self.start_screen.footer.view().map(|m| AppMessage::StartScreen(StartScreenMessage::Footer(m)));
 
         let body = row![sidebar, main_content].spacing(0).height(Length::Fill);
 
@@ -951,6 +951,20 @@ fn tab_button(
                 background: Some(iced::Background::Color(parse_color_static(bg_hex))),
                 ..Default::default()
             })
+            .into()
+    }
+
+    fn view_workspace_sidebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+        use crate::theme::tokens::SPACE_8;
+
+        let activity_bar = self.start_screen.sidebar.view().map(|m| {
+            AppMessage::StartScreen(StartScreenMessage::Sidebar(m))
+        });
+        let file_tree_view = self.view_file_tree(toks);
+
+        container(row![activity_bar, file_tree_view].spacing(SPACE_8))
+            .width(Length::Fixed(tokens::TOTAL_SIDEBAR_WIDTH))
+            .height(Length::Fill)
             .into()
     }
 

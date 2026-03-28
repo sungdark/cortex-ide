@@ -22,10 +22,10 @@ use iced::{Alignment, Background, Border, Color, Element, Length, Task, Theme};
 
 #[derive(Debug, Clone, Default)]
 pub struct StartScreen {
-    header: StartHeader,
-    sidebar: StartSidebar,
+    pub header: StartHeader,
+    pub sidebar: StartSidebar,
     workspace: StartWorkspace,
-    footer: StartFooter,
+    pub footer: StartFooter,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
