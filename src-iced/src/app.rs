@@ -21,7 +21,7 @@ use crate::widgets::sidebar::SidebarItemKind;
 use crate::widgets::start_screen::{
     StartHeaderMessage, StartScreen, StartScreenMessage, StartWorkspaceMessage,
 };
-use crate::widgets::workspace::{FileNode, FileTreeState, SharedFileTreeState, new_shared_file_tree_state};
+use crate::widgets::workspace::{FileExplorerMessage, FileExplorerPanel, FileNode, FileTreeState, SharedFileTreeState, new_shared_file_tree_state};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
 use iced::widget::{button, column, container, row, svg, text};
@@ -32,6 +32,7 @@ pub struct CortexApp {
     theme: CortexTheme,
     workspace: Option<String>,
     file_tree: SharedFileTreeState,
+    file_explorer_panel: FileExplorerPanel,
     active_tab: Tab,
     editor_states: Vec<EditorState>,
     debug_state: DebugState,
@@ -100,6 +101,8 @@ impl Default for CortexApp {
         let screenshot = new_shared_screenshot();
         let mock_workspace_loaded = new_shared_flag();
         let file_tree = new_shared_file_tree_state();
+        let file_explorer_panel = FileExplorerPanel::new()
+            .with_shared_tree(file_tree.clone());
         let api_state = ServerState::new(screenshot.clone())
             .with_file_tree(file_tree.clone())
             .with_mock_flag(mock_workspace_loaded.clone());
@@ -110,6 +113,7 @@ impl Default for CortexApp {
             theme: CortexTheme::default(),
             workspace: None,
             file_tree,
+            file_explorer_panel,
             active_tab: Tab::default(),
             editor_states: Vec::new(),
             debug_state: DebugState::default(),
@@ -167,6 +171,8 @@ impl CortexApp {
 
             // Clone dialog
             AppMessage::CloneDialog(msg) => self.handle_clone_dialog_message(msg),
+            // File explorer panel
+            AppMessage::FileExplorer(msg) => self.handle_file_explorer_message(msg),
 
             // Start screen - always update state first, then handle app-level side effects
             AppMessage::StartScreen(msg) => {
@@ -436,6 +442,7 @@ impl CortexApp {
             GitMessage::CloneCompleted { path } => {
                 self.clone_dialog = None;
                 self.workspace = Some(path);
+                self.update_file_explorer_panel();
             }
             GitMessage::CloneFailed { error } => {
                 if let Some(dialog) = &mut self.clone_dialog {
@@ -456,6 +463,7 @@ impl CortexApp {
             }
             SystemMessage::OpenWorkspace(path) => {
                 self.workspace = Some(path.clone());
+                self.update_file_explorer_panel();
                 return self.scan_workspace(&path);
             }
             SystemMessage::CloseWorkspace => {
@@ -487,6 +495,7 @@ impl CortexApp {
             }
             SystemMessage::FolderSelected(Some(path)) => {
                 self.workspace = Some(path.clone());
+                self.update_file_explorer_panel();
                 return self.scan_workspace(&path);
             }
             SystemMessage::FolderSelected(None) => {}
@@ -833,6 +842,94 @@ impl CortexApp {
         }
     }
 
+    fn handle_file_explorer_message(&mut self, msg: FileExplorerMessage) -> Task<AppMessage> {
+        use crate::widgets::workspace::filetree::FileTreeMessage;
+        match msg {
+            FileExplorerMessage::HeaderButtonClicked(btn) => {
+                match btn {
+                    crate::widgets::workspace::HeaderButton::NewFile => {
+                        // TODO: Create new file in current directory
+                    }
+                    crate::widgets::workspace::HeaderButton::NewFolder => {
+                        // TODO: Create new folder in current directory
+                    }
+                    crate::widgets::workspace::HeaderButton::Collapse => {
+                        if let Ok(mut tree) = self.file_tree.lock() {
+                            tree.collapse_all();
+                        }
+                    }
+                    crate::widgets::workspace::HeaderButton::Expand => {
+                        if let Ok(mut tree) = self.file_tree.lock() {
+                            tree.expand_all();
+                        }
+                    }
+                    crate::widgets::workspace::HeaderButton::Refresh => {
+                        if let Some(path) = self.workspace.clone() {
+                            return self.scan_workspace(&path);
+                        }
+                    }
+                }
+                Task::none()
+            }
+            FileExplorerMessage::TreeMessage(tree_msg) => {
+                match tree_msg {
+                    FileTreeMessage::SelectFile(path) => {
+                        if let Ok(mut tree) = self.file_tree.lock() {
+                            tree.select(&path);
+                        }
+                    }
+                    FileTreeMessage::ToggleExpand(path) => {
+                        if let Ok(mut tree) = self.file_tree.lock() {
+                            tree.toggle_expand(&path);
+                        }
+                    }
+                    FileTreeMessage::DoubleClick(path) => {
+                        return Task::done(AppMessage::File(FileMessage::Open(path)));
+                    }
+                    FileTreeMessage::Refresh => {
+                        if let Some(path) = self.workspace.clone() {
+                            return self.scan_workspace(&path);
+                        }
+                    }
+                }
+                Task::none()
+            }
+            FileExplorerMessage::CollapseAll => {
+                if let Ok(mut tree) = self.file_tree.lock() {
+                    tree.collapse_all();
+                }
+                Task::none()
+            }
+            FileExplorerMessage::ExpandAll => {
+                if let Ok(mut tree) = self.file_tree.lock() {
+                    tree.expand_all();
+                }
+                Task::none()
+            }
+            FileExplorerMessage::Refresh => {
+                if let Some(path) = self.workspace.clone() {
+                    return self.scan_workspace(&path);
+                }
+                Task::none()
+            }
+            FileExplorerMessage::ProjectSelected(path) => {
+                self.workspace = Some(path.clone());
+                self.update_file_explorer_panel();
+                return self.scan_workspace(&path);
+            }
+        }
+    }
+
+
+    /// Update the file explorer panel with current workspace info
+    fn update_file_explorer_panel(&mut self) {
+        if let Some(path) = &self.workspace {
+            let name = path.rsplit('/').next().unwrap_or("Project");
+            self.file_explorer_panel.project_name = name.to_string();
+            self.file_explorer_panel.project_path = path.clone();
+        }
+    }
+
     fn scan_workspace(&self, path: &str) -> Task<AppMessage> {
         let path = path.to_string();
         Task::future(async move {
@@ -972,7 +1069,7 @@ impl CortexApp {
             .into()
     }
 
-    fn view_workspace_sidebar(&self, toks: &tokens::Tokens) -> Element<'_, AppMessage> {
+    fn view_workspace_sidebar(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
         use crate::theme::tokens::SPACE_8;
 
         let activity_bar = self
@@ -980,9 +1077,12 @@ impl CortexApp {
             .sidebar
             .view()
             .map(|m| AppMessage::StartScreen(StartScreenMessage::Sidebar(m)));
-        let file_tree_view = self.view_file_tree(toks);
 
-        container(row![activity_bar, file_tree_view].spacing(SPACE_8))
+        // Use the stored FileExplorerPanel
+        let file_explorer_view = self.file_explorer_panel.view()
+            .map(|m| AppMessage::FileExplorer(m));
+
+        container(row![activity_bar, file_explorer_view].spacing(SPACE_8))
             .width(Length::Fixed(tokens::TOTAL_SIDEBAR_WIDTH))
             .height(Length::Fill)
             .into()
@@ -991,8 +1091,8 @@ impl CortexApp {
     fn view_file_tree(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
         use crate::theme::ThemeColors;
         use crate::theme::tokens::{SPACE_4, SPACE_8, RADIUS_4};
-        use crate::widgets::shared::icon_registry::IconRegistry;
         use crate::widgets::shared::FileIcon;
+        use crate::widgets::shared::icon_registry::IconRegistry;
         use iced::widget::scrollable;
         use iced::widget::button as iced_button;
 

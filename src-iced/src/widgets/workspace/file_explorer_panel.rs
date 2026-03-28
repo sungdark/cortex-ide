@@ -187,6 +187,12 @@ impl FileExplorerPanel {
         self
     }
 
+
+    /// Set the shared file tree state directly (shares Arc reference)
+    pub fn with_shared_tree(mut self, state: SharedFileTreeState) -> Self {
+        self.file_tree = state;
+        self
+    }
     /// Get a clone of the underlying file tree state
     pub fn file_tree_state(&self) -> super::filetree::FileTreeState {
         self.file_tree.lock().unwrap().clone()
@@ -196,6 +202,22 @@ impl FileExplorerPanel {
     pub fn set_file_tree_state(&self, state: super::filetree::FileTreeState) {
         let mut tree = self.file_tree.lock().unwrap();
         *tree = state;
+    }
+
+    /// Set the project name
+    pub fn set_project_name(&mut self, name: impl Into<String>) {
+        self.project_name = name.into();
+    }
+
+    /// Set the project path
+    pub fn set_project_path(&mut self, path: impl Into<String>) {
+        self.project_path = path.into();
+    }
+
+    /// Set project name and path together
+    pub fn set_project(&mut self, name: impl Into<String>, path: impl Into<String>) {
+        self.project_name = name.into();
+        self.project_path = path.into();
     }
 
     /// Render a single header icon button (24x24px, radius 8px)

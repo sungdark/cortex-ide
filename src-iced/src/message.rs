@@ -24,6 +24,7 @@ use crate::app::Tab;
 use crate::widgets::a11y::{FocusRingMessage, KeyboardNavMessage};
 use crate::widgets::clone_dialog::CloneDialogMessage;
 use crate::widgets::start_screen::StartScreenMessage;
+use crate::widgets::workspace::FileExplorerMessage;
 use iced::window;
 
 // =============================================================================
@@ -68,6 +69,8 @@ pub enum AppMessage {
     StartScreen(StartScreenMessage),
     /// Clone dialog: repository cloning operations
     CloneDialog(CloneDialogMessage),
+    /// File explorer panel: header actions, tree navigation
+    FileExplorer(FileExplorerMessage),
     /// Request a screenshot capture for the given window
     CaptureScreenshot(window::Id),
     /// Window screenshot captured
