@@ -1,6 +1,6 @@
 //! Settings editor panel widget
 
-use crate::theme::tokens::{SPACE_12, SPACE_8};
+use crate::theme::tokens::{SPACE_8, SPACE_12};
 use crate::theme::{CortexTheme, ThemeColors};
 use iced::widget::{column, container, scrollable, text, text_input};
 use iced::{Element, Length};

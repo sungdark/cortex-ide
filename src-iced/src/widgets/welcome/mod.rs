@@ -11,8 +11,8 @@ pub mod quick_actions;
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_LIME, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, SPACE_24, SPACE_32,
-    SPACE_4, SPACE_8, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_LIME, BORDER_DEFAULT, RADIUS_8, SPACE_4, SPACE_8, SPACE_12, SPACE_16, SPACE_24,
+    SPACE_32, TEXT_PRIMARY, TEXT_SECONDARY, parse_color,
 };
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};

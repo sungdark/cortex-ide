@@ -1,8 +1,8 @@
 use crate::message::AppMessage;
 use crate::theme::tokens::{
-    parse_color, BG_PRIMARY, BORDER_DEFAULT, CONTENT_HEIGHT, MAIN_PANEL_WIDTH, RADIUS_24,
+    BG_PRIMARY, BORDER_DEFAULT, CONTENT_HEIGHT, MAIN_PANEL_WIDTH, RADIUS_24, parse_color,
 };
-use iced::widget::{column, container, Container};
+use iced::widget::{Container, column, container};
 use iced::{Background, Border, Element, Length, Theme};
 
 /// Main panel container matching Figma spec (5:10352).

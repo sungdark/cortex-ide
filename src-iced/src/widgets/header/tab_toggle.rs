@@ -2,8 +2,8 @@
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, BG_SEGMENT, FONT_SIZE_BODY_COMPACT, HEADER_TOGGLE_GAP, RADIUS_6, TEXT_PRIMARY,
-    TEXT_SECONDARY,
+    BG_SEGMENT, FONT_SIZE_BODY_COMPACT, HEADER_TOGGLE_GAP, RADIUS_6, TEXT_PRIMARY, TEXT_SECONDARY,
+    parse_color,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};

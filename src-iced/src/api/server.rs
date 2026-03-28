@@ -3,8 +3,8 @@
 use std::thread;
 use tiny_http::{Method, Request, Response, Server, StatusCode};
 
-use super::handlers::{self, parse_compare_request};
 use super::ServerState;
+use super::handlers::{self, parse_compare_request};
 
 pub struct ApiServer {
     server: Server,

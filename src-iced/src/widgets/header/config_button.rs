@@ -2,7 +2,7 @@
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, FONT_SIZE_BODY_COMPACT, ICON_ACTION, INNER_ICON_SIZE, RADIUS_8, SPACE_4, SPACE_8,
+    FONT_SIZE_BODY_COMPACT, ICON_ACTION, INNER_ICON_SIZE, RADIUS_8, SPACE_4, SPACE_8, parse_color,
 };
 use iced::widget::{button, row, text};
 use iced::{Background, Border, Color, Element, Theme};

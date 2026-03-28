@@ -15,8 +15,8 @@
 use crate::fonts::FONT_FIGTREE;
 use crate::message::{FileMessage, GitMessage, SystemMessage};
 use crate::theme::tokens::{
-    parse_color, ACCENT_LIME, BG_SURFACE, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16,
-    TEXT_PRIMARY,
+    ACCENT_LIME, BG_SURFACE, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, TEXT_PRIMARY,
+    parse_color,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};

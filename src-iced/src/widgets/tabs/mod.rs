@@ -13,9 +13,9 @@
 //! - Right section: "Edit in AI" button + more menu icon
 //! - Divider: 1px, #2E2F31 (BORDER_DEFAULT)
 
-use crate::theme::tokens::{self, parse_color, RADIUS_8, SPACE_4, SPACE_8};
+use crate::theme::tokens::{self, RADIUS_8, SPACE_4, SPACE_8, parse_color};
 use crate::widgets::shared::FileIcon;
-use iced::widget::{button, container, row, text, Space};
+use iced::widget::{Space, button, container, row, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 // ============================================================================

@@ -1,8 +1,8 @@
 //! Git Panel - Unified Git status and commit interface
 
 use crate::theme::tokens::{
-    parse_color, ACCENT_LIME, BG_PRIMARY, BORDER_DEFAULT, RADIUS_8, SPACE_12, SPACE_16, SPACE_4,
-    SPACE_8,
+    ACCENT_LIME, BG_PRIMARY, BORDER_DEFAULT, RADIUS_8, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
+    parse_color,
 };
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::git::{

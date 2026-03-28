@@ -1,7 +1,7 @@
 //! Focus indicator widget for accessibility
 
-use crate::theme::tokens::{parse_color, ACCENT_LIME};
 use crate::theme::CortexTheme;
+use crate::theme::tokens::{ACCENT_LIME, parse_color};
 use iced::{Border, Color};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

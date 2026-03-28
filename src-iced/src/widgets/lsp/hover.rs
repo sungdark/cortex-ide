@@ -1,6 +1,6 @@
 //! Tooltip for hover information
 
-use crate::theme::tokens::{SPACE_12, SPACE_8};
+use crate::theme::tokens::{SPACE_8, SPACE_12};
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::shared::container::panel_container_style;
 use iced::widget::{column, container, row, text};

@@ -15,8 +15,8 @@ pub use menu_bar::MenuBar;
 pub use tab_toggle::{TabMode, TabToggle};
 
 use crate::theme::tokens::{
-    parse_color, BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_12, RADIUS_6, SPACE_12, SPACE_16,
-    SPACE_20, SPACE_4, SPACE_44, SPACE_8,
+    BG_SEGMENT, ICON_ACTION, LOGO_SIZE, RADIUS_6, RADIUS_12, SPACE_4, SPACE_8, SPACE_12, SPACE_16,
+    SPACE_20, SPACE_44, parse_color,
 };
 use iced::widget::{container, row, text};
 use iced::{Background, Border, Color, Element, Length, Theme};

@@ -1,6 +1,6 @@
 //! DR Badge widget - Purple decorative badge for header.
 
-use crate::theme::tokens::{parse_color, DR_BADGE_BG, DR_BADGE_SIZE, DR_BADGE_TEXT, RADIUS_4};
+use crate::theme::tokens::{DR_BADGE_BG, DR_BADGE_SIZE, DR_BADGE_TEXT, RADIUS_4, parse_color};
 use iced::widget::{container, text};
 use iced::{Background, Border, Element, Length, Theme};
 

@@ -1,7 +1,7 @@
 //! Message rendering for AI chat
 
-use crate::theme::tokens::RADIUS_8;
 use crate::theme::ThemeColors;
+use crate::theme::tokens::RADIUS_8;
 use crate::widgets::shared::{elevated_container_style, surface_container_style};
 use iced::widget::{column, container, text};
 use iced::{Element, Length};

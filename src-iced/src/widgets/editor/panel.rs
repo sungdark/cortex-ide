@@ -27,7 +27,7 @@
 use crate::theme::editor_tokens;
 use crate::theme::tokens::SPACE_2;
 use cortex_editor::EditorBuffer;
-use iced::widget::{button, container, row, scrollable, text, Column};
+use iced::widget::{Column, button, container, row, scrollable, text};
 use iced::{Alignment, Background, Border, Color, Element, Length, Theme};
 
 /// Tab height in pixels.
@@ -354,10 +354,12 @@ impl EditorPanel {
                     .into()
             }
             None => {
-                let placeholder = Column::with_children(vec![text("No file selected")
-                    .size(16)
-                    .color(editor_tokens::TEXT_SECONDARY)
-                    .into()])
+                let placeholder = Column::with_children(vec![
+                    text("No file selected")
+                        .size(16)
+                        .color(editor_tokens::TEXT_SECONDARY)
+                        .into(),
+                ])
                 .spacing(8.0)
                 .align_x(Alignment::Center);
 

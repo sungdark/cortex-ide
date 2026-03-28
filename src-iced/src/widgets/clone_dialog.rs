@@ -6,11 +6,11 @@
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_BLUE, ACCENT_FOCUS, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT,
-    BORDER_HOVER, RADIUS_12, RADIUS_8, SELECTION_BG, SPACE_12, SPACE_16, SPACE_24, SPACE_8,
-    TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY,
+    ACCENT_BLUE, ACCENT_FOCUS, BG_ELEVATED, BG_PRIMARY, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER,
+    RADIUS_8, RADIUS_12, SELECTION_BG, SPACE_8, SPACE_12, SPACE_16, SPACE_24, TEXT_PLACEHOLDER,
+    TEXT_PRIMARY, TEXT_SECONDARY, parse_color,
 };
-use iced::widget::{button, column, container, row, text, text_input, Space};
+use iced::widget::{Space, button, column, container, row, text, text_input};
 use iced::{Background, Border, Color, Element, Length, Task, Theme};
 
 /// Modal dialog for Git clone operations.
