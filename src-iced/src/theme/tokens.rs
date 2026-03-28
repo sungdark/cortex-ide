@@ -196,8 +196,8 @@ pub const SIDEBAR_CONTAINER_HEIGHT: f32 = 480.0;
 /// Header height (48px from Figma Node 1182:27531)
 pub const HEADER_HEIGHT: f32 = 48.0;
 
-/// Footer height (42px from Figma)
-pub const FOOTER_HEIGHT: f32 = 42.0;
+/// Footer height (48px from Figma Node 1125:18294)
+pub const FOOTER_HEIGHT: f32 = 48.0;
 
 /// Sidebar icon size
 pub const ICON_SIZE: f32 = 20.0;
