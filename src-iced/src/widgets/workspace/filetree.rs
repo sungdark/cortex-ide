@@ -18,7 +18,11 @@ use crate::theme::tokens::{FONT_FAMILY, FONT_SIZE_BODY, ICON_SIZE, RADIUS_4, SPA
 use crate::theme::{CortexTheme, ThemeColors};
 use crate::widgets::shared::icon_registry::IconRegistry;
 use crate::widgets::shared::{EmptyState, FileIcon, FolderIcon};
-use iced::widget::{button, column, container, row, scrollable, svg, text};
+use crate::widgets::workspace::{SCROLLBAR_OPACITY, SCROLLBAR_WIDTH};
+use iced::widget::scrollable;
+use iced::widget::scrollable::{Rail, Scroller, Style, AutoScroll, Status};
+use iced::widget::{button, column, container, row, svg, text};
+use iced::Shadow;
 use iced::{Background, Border, Color, Element, Length, Theme};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -343,7 +347,57 @@ impl FileTree {
                 .map(|_| FileTreeMessage::Refresh)
         };
 
-        container(scrollable(content))
+        let colors = ThemeColors::from_theme(self.theme);
+        let thumb_color = Color {
+            r: colors.text.r,
+            g: colors.text.g,
+            b: colors.text.b,
+            a: SCROLLBAR_OPACITY,
+        };
+
+        // Styled scrollbar: 5px width, fully rounded thumb, text color at 12% opacity
+        let styled_scrollable = scrollable(content)
+            .direction(scrollable::Direction::Vertical(
+                scrollable::Scrollbar::new()
+                    .width(SCROLLBAR_WIDTH)
+                    .scroller_width(SCROLLBAR_WIDTH),
+            ))
+            .style(move |_theme: &Theme, _status: Status| Style {
+                container: iced::widget::container::Style::default(),
+                vertical_rail: Rail {
+                    background: None,
+                    border: Border::default(),
+                    scroller: Scroller {
+                        background: Background::Color(thumb_color),
+                        border: Border {
+                            color: Color::TRANSPARENT,
+                            width: 0.0,
+                            radius: 999.0.into(),
+                        },
+                    },
+                },
+                horizontal_rail: Rail {
+                    background: None,
+                    border: Border::default(),
+                    scroller: Scroller {
+                        background: Background::Color(thumb_color),
+                        border: Border {
+                            color: Color::TRANSPARENT,
+                            width: 0.0,
+                            radius: 999.0.into(),
+                        },
+                    },
+                },
+                gap: None,
+                auto_scroll: AutoScroll {
+                        background: Background::Color(Color::TRANSPARENT),
+                        border: Border::default(),
+                        shadow: Shadow::default(),
+                        icon: Color::TRANSPARENT,
+                    },
+            });
+
+        container(styled_scrollable)
             .padding(SPACE_4)
             .width(Length::Fill)
             .height(Length::Fill)
