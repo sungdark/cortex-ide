@@ -352,8 +352,6 @@ static FOLDER_DOCKER_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
             .to_vec(),
     )
 });
-
-// ============================================================================
 // UI ICON HANDLES
 // ============================================================================
 
@@ -384,6 +382,8 @@ static CIRCLE_HANDLE: LazyLock<Handle> = LazyLock::new(|| {
 static CHEVRON_RIGHT_CONTENT: &str = include_str!("../../../assets/icons/ui/chevron-right.svg");
 static CHEVRON_DOWN_CONTENT: &str = include_str!("../../../assets/icons/ui/chevron-down.svg");
 static CIRCLE_CONTENT: &str = include_str!("../../../assets/icons/ui/circle.svg");
+static FOLDER_OUTLINE_CONTENT: &str = include_str!("../../../assets/icons/folder/folder-outline.svg");
+
 
 // ============================================================================
 // ICON REGISTRY
@@ -478,6 +478,16 @@ impl IconRegistry {
         let hex = color_to_hex(color);
         let themed = content.replace("currentColor", &hex);
         Some(Handle::from_memory(themed.into_bytes()))
+    }
+
+    /// Create a theme-aware SVG handle for the folder outline icon.
+    ///
+    /// Replaces `currentColor` in the SVG with the provided color,
+    /// creating a new handle on each call (not cached).
+    pub fn themed_folder_outline(color: Color) -> Handle {
+        let hex = color_to_hex(color);
+        let themed = FOLDER_OUTLINE_CONTENT.replace("currentColor", &hex);
+        Handle::from_memory(themed.into_bytes())
     }
 }
 

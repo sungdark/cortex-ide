@@ -24,7 +24,7 @@ use crate::widgets::start_screen::{
 use crate::widgets::workspace::{FileNode, FileTreeState, SharedFileTreeState, new_shared_file_tree_state};
 use cortex_app::design::tokens;
 use cortex_editor::EditorBuffer;
-use iced::widget::{button, column, container, row, text};
+use iced::widget::{button, column, container, row, svg, text};
 use iced::{Alignment, Color, Element, Length, Subscription, Task, Theme, window};
 
 pub struct CortexApp {
@@ -990,8 +990,11 @@ impl CortexApp {
 
     fn view_file_tree(&self, _toks: &tokens::Tokens) -> Element<'_, AppMessage> {
         use crate::theme::ThemeColors;
-        use crate::theme::tokens::SPACE_4;
+        use crate::theme::tokens::{SPACE_4, SPACE_8, RADIUS_4};
+        use crate::widgets::shared::icon_registry::IconRegistry;
+        use crate::widgets::shared::FileIcon;
         use iced::widget::scrollable;
+        use iced::widget::button as iced_button;
 
         let colors = ThemeColors::from_theme(self.theme.clone());
         
@@ -1005,19 +1008,118 @@ impl CortexApp {
             let children: Vec<_> = root.children.into_iter().collect();
             for child in children {
                 let is_selected = selected_path.as_deref() == Some(&child.path);
+                let is_expanded = false;
+                
+                // Chevron button for directories with #1C1C1D background and 4px radius
+                let chevron: Element<'_, AppMessage> = if child.is_dir {
+                    let chevron_name = if is_expanded {
+                        "chevron-down"
+                    } else {
+                        "chevron-right"
+                    };
+                    
+                    let icon_color = if is_selected {
+                        colors.accent
+                    } else {
+                        colors.text_muted
+                    };
+                    
+                    let chevron_handle = IconRegistry::themed_ui_icon(chevron_name, icon_color)
+                        .unwrap_or_else(|| {
+                            IconRegistry::get_ui_icon_handle(chevron_name)
+                                .expect("chevron icon must exist")
+                                .clone()
+                        });
+                    
+                    let text_color = if is_selected {
+                        colors.accent
+                    } else {
+                        colors.text
+                    };
+                    
+                    iced_button(
+                        svg(chevron_handle)
+                            .width(Length::Fixed(16.0))
+                            .height(Length::Fixed(16.0)),
+                    )
+                    .padding(0)
+                    .style(move |_theme: &Theme, _status: iced_button::Status| {
+                        iced_button::Style {
+                            background: Some(iced::Background::Color(
+                                Color::from_rgb8(28, 28, 29)
+                            )),
+                            text_color,
+                            border: iced::Border {
+                                radius: RADIUS_4.into(),
+                                width: 0.0,
+                                color: Color::TRANSPARENT,
+                            },
+                            ..Default::default()
+                        }
+                    })
+                    .into()
+                } else {
+                    container(text(""))
+                        .width(Length::Fixed(16.0))
+                        .height(Length::Fixed(16.0))
+                        .into()
+                };
+                
+                // Get appropriate icon handle with themed coloring for folders
+                // Folders: #8C8D8F default, accent color when selected
+                // Files: Use standard icon handle
+                let icon_handle = if child.is_dir {
+                    let folder_color = if is_selected {
+                        colors.accent
+                    } else {
+                        Color::from_rgb8(0x8C, 0x8D, 0x8F) // #8C8D8F
+                    };
+                    IconRegistry::themed_folder_outline(folder_color)
+                } else {
+                    let file_icon = FileIcon::from_filename(&child.name);
+                    IconRegistry::get_file_icon_handle(file_icon).clone()
+                };
+                
+                // Use correct colors: #E9E9EA default, #B1FF22 (accent) selected
+                let text_color = if is_selected {
+                    colors.accent
+                } else {
+                    colors.text
+                };
+                
+                // Status indicator dot (4x4px green, #B2FF22)
+                let status_dot = container(text(""))
+                    .width(Length::Fixed(4.0))
+                    .height(Length::Fixed(4.0))
+                    .style(move |_theme: &Theme| {
+                        container::Style {
+                            background: Some(iced::Background::Color(
+                                Color::from_rgb8(0xB2, 0xFF, 0x22) // #B2FF22 green
+                            )),
+                            border: iced::Border {
+                                radius: 2.0.into(),
+                                width: 0.0,
+                                color: Color::TRANSPARENT,
+                            },
+                            ..Default::default()
+                        }
+                    });
+
                 tree = tree.push(
                     container(
                         row![
-                            text("📄").size(14),
-                            text(child.name).size(13).color(if is_selected {
-                                colors.accent
-                            } else {
-                                colors.text
-                            }),
+                            chevron,
+                            svg(icon_handle)
+                                .width(Length::Fixed(16.0))
+                                .height(Length::Fixed(16.0)),
+                            text(child.name).size(13).color(text_color),
+                            container(text("")).width(Length::Fill), // Spacer
+                            status_dot,
                         ]
-                        .spacing(SPACE_4),
+                        .spacing(SPACE_4)
+                        .align_y(Alignment::Center),
                     )
-                    .padding([4, SPACE_4 as u16]),
+                    .padding([4, SPACE_8 as u16]),
                 );
             }
             tree
