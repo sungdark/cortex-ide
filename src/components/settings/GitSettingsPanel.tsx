@@ -290,7 +290,7 @@ export function GitSettingsPanel(props: GitSettingsPanelProps) {
       <SectionHeader 
         title="Commit" 
         description="Settings for committing changes"
-        icon={<Icon name="upload" class="h-4 w-4" />}
+        icon={<Icon name="check" class="h-4 w-4" />}
       />
       <FormGroup>
         <SettingRowWithOverride 

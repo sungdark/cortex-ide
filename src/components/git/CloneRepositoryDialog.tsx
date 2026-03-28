@@ -31,6 +31,7 @@ const GIT_URL_PATTERNS = [
   /^https?:\/\/github\.com\/[^\/]+\/[^\/]+/i,
   /^https?:\/\/gitlab\.com\/[^\/]+\/[^\/]+/i,
   /^https?:\/\/bitbucket\.org\/[^\/]+\/[^\/]+/i,
+  /^https?:\/\/dev\.azure\.com\/[^\/]+\/[^\/]+\/_git\/[^\/]+/i,
   /^git@[^\s]+:[^\s]+\.git$/i,
   /^git@github\.com:[^\/]+\/[^\/]+/i,
   /^git@gitlab\.com:[^\/]+\/[^\/]+/i,
