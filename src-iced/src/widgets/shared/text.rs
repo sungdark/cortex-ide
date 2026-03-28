@@ -4,7 +4,7 @@
 //! using design tokens from Figma specs.
 
 use crate::theme::tokens::{
-    parse_color, TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY,
+    TEXT_PLACEHOLDER, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY, parse_color,
 };
 use iced::widget::text;
 

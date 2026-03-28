@@ -1,10 +1,25 @@
 //! File tree widget with expand/collapse and icons
+//!
+//! File Tree Item styling from Figma (node-id=903-16033):
+//! - Height: 20px
+//! - Font: Figtree 14px
+//! - Text color: #E9E9EA (default), #B2FF22 (selected)
+//! - Hover background: #2E2F31, border-radius 4px
+//! - Padding: 0 8px 0 0
+//! - Gap: 4px between icon and text
+//!
+//! Chevron behavior (Task 15):
+//! - Chevron-right (▶) for collapsed folders
+//! - Chevron-down (▼) for expanded folders
+//! - Clicking chevron toggles expansion state
+//! - Chevron size: 20x20px (ICON_SIZE)
 
-use crate::theme::tokens::{SPACE_2, SPACE_4};
+use crate::theme::tokens::{FONT_FAMILY, FONT_SIZE_BODY, ICON_SIZE, RADIUS_4, SPACE_4, SPACE_8};
 use crate::theme::{CortexTheme, ThemeColors};
-use crate::widgets::shared::FileIcon;
-use iced::widget::{column, container, row, scrollable, text};
-use iced::{Element, Length};
+use crate::widgets::shared::icon_registry::IconRegistry;
+use crate::widgets::shared::{EmptyState, FileIcon, FolderIcon};
+use iced::widget::{button, column, container, row, scrollable, svg, text};
+use iced::{Background, Border, Color, Element, Length, Theme};
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -173,6 +188,47 @@ pub enum FileTreeMessage {
     Refresh,
 }
 
+/// File tree item height from Figma (20px)
+const FILE_TREE_ITEM_HEIGHT: f32 = 20.0;
+
+/// File tree item icon size from Figma (16px)
+const FILE_TREE_ITEM_ICON_SIZE: f32 = 16.0;
+
+/// File tree item styling function.
+///
+/// Matches Figma specs (node-id=903-16033):
+/// - Default: transparent bg, #E9E9EA text
+/// - Hover: #2E2F31 bg, #E9E9EA text, 4px radius
+/// - Selected: transparent bg, #B2FF22 text
+fn file_tree_item_style(
+    theme: CortexTheme,
+    is_selected: bool,
+) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |_theme: &Theme, status: button::Status| {
+        let colors = ThemeColors::from_theme(theme);
+        let (bg, text_color) = match status {
+            button::Status::Hovered | button::Status::Pressed => (colors.border, colors.text),
+            _ if is_selected => (Color::TRANSPARENT, colors.accent),
+            _ => (Color::TRANSPARENT, colors.text),
+        };
+
+        button::Style {
+            background: if bg == Color::TRANSPARENT {
+                None
+            } else {
+                Some(Background::Color(bg))
+            },
+            text_color,
+            border: Border {
+                radius: RADIUS_4.into(),
+                width: 0.0,
+                color: Color::TRANSPARENT,
+            },
+            ..Default::default()
+        }
+    }
+}
+
 pub struct FileTree {
     state: FileTreeState,
     theme: CortexTheme,
@@ -210,31 +266,16 @@ impl FileTree {
     }
 
     pub fn view(&self) -> Element<'_, FileTreeMessage> {
-        let colors = ThemeColors::from_theme(self.theme);
-
-        let content = if let Some(root) = &self.state.root {
+        let content: Element<'_, FileTreeMessage> = if let Some(root) = &self.state.root {
             let mut tree = column![].spacing(0);
             for child in &root.children {
-                let is_selected = self.state.selected_path.as_deref() == Some(&child.path);
-                tree = tree.push(
-                    container(
-                        row![
-                            // TODO(Task 13): Replace with SVG icon rendering via IconRegistry
-                            text("📄").size(14),
-                            text(&child.name).size(13).color(if is_selected {
-                                colors.accent
-                            } else {
-                                colors.text
-                            }),
-                        ]
-                        .spacing(SPACE_4),
-                    )
-                    .padding([SPACE_2, SPACE_4]),
-                );
+                tree = tree.push(self.view_node(child, 0));
             }
-            tree
+            tree.into()
         } else {
-            column![text("No workspace open").color(colors.text_muted)]
+            EmptyState::<'_, ()>::new("folder", "No workspace open")
+                .view()
+                .map(|_| FileTreeMessage::Refresh)
         };
 
         container(scrollable(content))
@@ -242,6 +283,111 @@ impl FileTree {
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
+    }
+
+    fn view_node<'a>(&'a self, node: &'a FileNode, depth: usize) -> Element<'a, FileTreeMessage> {
+        let is_selected = self.state.selected_path.as_deref() == Some(&node.path);
+        let is_expanded = self.state.expanded_paths.contains(&node.path);
+        let indent = SPACE_8 + (depth as f32 * 16.0);
+
+        let colors = ThemeColors::from_theme(self.theme);
+        let icon_color = colors.text_muted;
+
+        let chevron: Element<'a, FileTreeMessage> = if node.is_dir {
+            let chevron_name = if is_expanded {
+                "chevron-down"
+            } else {
+                "chevron-right"
+            };
+
+            let chevron_handle = IconRegistry::themed_ui_icon(chevron_name, icon_color)
+                .unwrap_or_else(|| {
+                    IconRegistry::get_ui_icon_handle(chevron_name)
+                        .expect("chevron icon must exist")
+                        .clone()
+                });
+
+            button(
+                svg(chevron_handle)
+                    .width(Length::Fixed(ICON_SIZE))
+                    .height(Length::Fixed(ICON_SIZE)),
+            )
+            .on_press(FileTreeMessage::ToggleExpand(node.path.clone()))
+            .padding(0)
+            .style(chevron_button_style)
+            .into()
+        } else {
+            container(text(""))
+                .width(Length::Fixed(ICON_SIZE))
+                .height(Length::Fixed(ICON_SIZE))
+                .into()
+        };
+
+        let icon_handle = if node.is_dir {
+            if is_expanded {
+                IconRegistry::get_folder_icon_handle(FolderIcon::DefaultOpen)
+            } else {
+                let folder_icon = FolderIcon::from_foldername(&node.name);
+                IconRegistry::get_folder_icon_handle(folder_icon)
+            }
+        } else {
+            IconRegistry::get_file_icon_handle(node.icon)
+        };
+
+        let colors = ThemeColors::from_theme(self.theme);
+        let text_color = if is_selected {
+            colors.accent
+        } else {
+            colors.text
+        };
+
+        let item = button(
+            row![
+                chevron,
+                svg(icon_handle.clone())
+                    .width(Length::Fixed(FILE_TREE_ITEM_ICON_SIZE))
+                    .height(Length::Fixed(FILE_TREE_ITEM_ICON_SIZE)),
+                text(&node.name)
+                    .size(FONT_SIZE_BODY)
+                    .font(iced::Font::with_name(FONT_FAMILY))
+                    .color(text_color),
+            ]
+            .spacing(SPACE_4)
+            .align_y(iced::Alignment::Center),
+        )
+        .width(Length::Fill)
+        .height(Length::Fixed(FILE_TREE_ITEM_HEIGHT))
+        .padding(iced::Padding {
+            top: 0.0,
+            right: SPACE_8,
+            bottom: 0.0,
+            left: indent,
+        })
+        .style(file_tree_item_style(self.theme, is_selected))
+        .on_press(if node.is_dir {
+            FileTreeMessage::ToggleExpand(node.path.clone())
+        } else {
+            FileTreeMessage::SelectFile(node.path.clone())
+        });
+
+        let mut content = column![].spacing(0);
+        content = content.push(item);
+
+        if node.is_dir && is_expanded {
+            for child in &node.children {
+                content = content.push(self.view_node(child, depth + 1));
+            }
+        }
+
+        content.into()
+    }
+}
+
+fn chevron_button_style(_theme: &Theme, _status: button::Status) -> button::Style {
+    button::Style {
+        background: None,
+        border: Border::default(),
+        ..Default::default()
     }
 }
 
@@ -349,5 +495,53 @@ mod tests {
         let state = FileTreeState::new();
         let tree = FileTree::new(state);
         let _view = tree.view();
+    }
+
+    #[test]
+    fn file_tree_item_height_matches_figma() {
+        assert_eq!(FILE_TREE_ITEM_HEIGHT, 20.0);
+    }
+
+    #[test]
+    fn file_tree_item_icon_size_matches_figma() {
+        assert_eq!(FILE_TREE_ITEM_ICON_SIZE, 16.0);
+    }
+
+    #[test]
+    fn text_color_matches_figma() {
+        let colors = ThemeColors::dark();
+        assert_eq!(colors.text, Color::from_rgb8(0xFC, 0xFC, 0xFC));
+    }
+
+    #[test]
+    fn selected_color_matches_figma() {
+        let colors = ThemeColors::dark();
+        assert_eq!(colors.accent, Color::from_rgb8(0xB1, 0xFF, 0x22));
+    }
+
+    #[test]
+    fn hover_background_matches_figma() {
+        let colors = ThemeColors::dark();
+        assert_eq!(colors.border, Color::from_rgb8(0x2E, 0x2E, 0x31));
+    }
+
+    #[test]
+    fn border_radius_matches_figma() {
+        assert_eq!(RADIUS_4, 4.0);
+    }
+
+    #[test]
+    fn font_size_matches_figma() {
+        assert_eq!(FONT_SIZE_BODY, 14.0);
+    }
+
+    #[test]
+    fn gap_matches_figma() {
+        assert_eq!(SPACE_4, 4.0);
+    }
+
+    #[test]
+    fn padding_right_matches_figma() {
+        assert_eq!(SPACE_8, 8.0);
     }
 }

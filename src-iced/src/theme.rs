@@ -37,6 +37,7 @@ impl CortexTheme {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default)]
 pub struct ThemeColors {
     pub background: Color,
     pub surface: Color,

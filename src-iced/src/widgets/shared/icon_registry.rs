@@ -6,8 +6,8 @@
 
 use std::sync::LazyLock;
 
-use iced::widget::svg::Handle;
 use iced::Color;
+use iced::widget::svg::Handle;
 
 use super::{FileIcon, FolderIcon};
 

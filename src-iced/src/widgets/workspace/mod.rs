@@ -7,7 +7,7 @@ pub mod tab_bar;
 pub use context_menu::{ContextMenu, ContextMenuAction, ContextMenuMessage, ContextMenuState};
 pub use filetree::{FileNode, FileTree, FileTreeMessage, FileTreeState, GitFileStatus};
 pub use quick_open::{
-    fuzzy_filter_items, QuickOpen, QuickOpenItem, QuickOpenMessage, QuickOpenState,
+    QuickOpen, QuickOpenItem, QuickOpenMessage, QuickOpenState, fuzzy_filter_items,
 };
 pub use split_pane::{SplitConstraints, SplitDirection, SplitPaneMessage, SplitPaneState};
 pub use tab_bar::{Tab, TabBar, TabBarMessage, TabBarState};

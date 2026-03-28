@@ -3,7 +3,7 @@
 //! Provides pre-styled badge widgets using design tokens.
 
 use crate::fonts::FONT_FIGTREE;
-use crate::theme::tokens::{parse_color, ACCENT_YELLOW, PRO_TEXT_DARK, TAG_BG, TEXT_SECONDARY};
+use crate::theme::tokens::{ACCENT_YELLOW, PRO_TEXT_DARK, TAG_BG, TEXT_SECONDARY, parse_color};
 use iced::widget::container::Style;
 use iced::widget::{container, text};
 use iced::{Background, Border, Color, Element, Length};

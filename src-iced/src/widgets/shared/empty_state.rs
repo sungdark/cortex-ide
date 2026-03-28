@@ -3,7 +3,7 @@
 //! Provides a centered layout with an icon placeholder, message text,
 //! and an optional action button for user interaction.
 
-use crate::theme::tokens::{parse_color, ACCENT_LIME, FONT_SIZE_BODY, TEXT_SECONDARY};
+use crate::theme::tokens::{ACCENT_LIME, FONT_SIZE_BODY, TEXT_SECONDARY, parse_color};
 use iced::widget::{button, column, container, text};
 use iced::{Alignment, Length, Padding};
 

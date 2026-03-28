@@ -3,9 +3,9 @@
 //! Provides style functions that return `container::Style`
 //! using design tokens from Figma specs.
 
-use crate::theme::tokens::{parse_color, BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER};
+use crate::theme::tokens::{BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, parse_color};
 use iced::widget::container::Style;
-use iced::widget::{container, scrollable, Column, Text};
+use iced::widget::{Column, Text, container, scrollable};
 use iced::{Background, Border, Color, Element, Length};
 
 /// Elevated container style (hover/selected states)
@@ -117,7 +117,7 @@ pub fn auto_sized_container<'a, Message: 'a>() -> container::Container<'a, Messa
 mod tests {
     use super::*;
     use crate::theme::tokens::{
-        BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, RADIUS_12, RADIUS_4, RADIUS_8,
+        BG_ELEVATED, BG_SURFACE, BORDER_DEFAULT, BORDER_HOVER, RADIUS_4, RADIUS_8, RADIUS_12,
     };
 
     /// Test elevated_container_style returns correct background

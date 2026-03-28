@@ -4,8 +4,8 @@
 
 use crate::fonts::FONT_FIGTREE;
 use crate::theme::tokens::{
-    parse_color, ACCENT_FOCUS, BG_SURFACE, BORDER_DEFAULT, SELECTION_BG, TEXT_PLACEHOLDER,
-    TEXT_PRIMARY,
+    ACCENT_FOCUS, BG_SURFACE, BORDER_DEFAULT, SELECTION_BG, TEXT_PLACEHOLDER, TEXT_PRIMARY,
+    parse_color,
 };
 use iced::widget::text_input::{self, Style};
 use iced::{Element, Theme};
